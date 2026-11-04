@@ -411,3 +411,61 @@ export async function sendTicketSaleNotification(params: TicketSaleNotificationP
     text: lines.join('\n'),
   })
 }
+
+type ShopOrderEmailParams = {
+  buyerName: string
+  buyerEmail: string
+  orderNumber: string
+  items: Array<{ name: string; label: string; quantity: number }>
+  totalAmountCents: number
+}
+
+function shopItemLines(items: ShopOrderEmailParams['items']): string[] {
+  return items.map((item) => `${item.quantity} × ${item.name} (${item.label})`)
+}
+
+export async function sendShopOrderConfirmation(params: ShopOrderEmailParams) {
+  const { buyerName, buyerEmail, orderNumber, items, totalAmountCents } = params
+  const amountStr = (totalAmountCents / 100).toFixed(2).replace('.', ',')
+
+  const text = [
+    `Hallo ${buyerName},`,
+    '',
+    'danke für deine Bestellung im SOUS SOL Shop.',
+    '',
+    ...shopItemLines(items),
+    `Betrag:  ${amountStr} €`,
+    '',
+    `Bestellnummer: ${orderNumber}`,
+    'Abholung beim nächsten SOUS SOL Event — zeig einfach diese Nummer.',
+    '',
+    'Bis dann.',
+  ].join('\n')
+
+  await send({
+    from: 'SOUS SOL <noreply@soussol-archive.com>',
+    to: buyerEmail,
+    subject: `Bestellung ${orderNumber} — SOUS SOL Shop`,
+    text,
+  })
+}
+
+export async function sendShopSaleNotification(params: ShopOrderEmailParams) {
+  const { buyerName, buyerEmail, orderNumber, items, totalAmountCents } = params
+  const amountStr = (totalAmountCents / 100).toFixed(2).replace('.', ',')
+
+  await send({
+    from: 'SOUS SOL <noreply@soussol-archive.com>',
+    to: process.env.ADMIN_EMAIL!,
+    subject: `Neue Shop-Bestellung ${orderNumber}: ${buyerName}`,
+    text: [
+      'NEUE SHOP-BESTELLUNG',
+      '',
+      `Mitglied: ${buyerName}`,
+      `E-Mail:   ${buyerEmail}`,
+      `Nummer:   ${orderNumber}`,
+      ...shopItemLines(items),
+      `Betrag:   ${amountStr} €`,
+    ].join('\n'),
+  })
+}

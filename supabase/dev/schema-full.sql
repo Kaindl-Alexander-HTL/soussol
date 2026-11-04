@@ -317,3 +317,5 @@ revoke select on mementos, gallery_photos, memento_connections, api_rate_limits
 insert into storage.buckets (id, name, public)
 values ('mementos', 'mementos', false)
 on conflict (id) do update set public = false;
+
+-- Merch-Shop: danach supabase/shop.sql ausführen (Tabellen + RPCs).

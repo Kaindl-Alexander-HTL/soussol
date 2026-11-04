@@ -63,3 +63,27 @@ export type TicketOrder = {
   status: 'pending' | 'paid' | 'failed' | 'refunded'
   created_at: string
 }
+
+export type ProductStatus = 'draft' | 'teaser' | 'live' | 'sold_out'
+
+export type Product = {
+  id: string
+  name: string
+  description: string | null
+  price_cents: number
+  images: string[]
+  status: ProductStatus
+  sort_order: number
+  created_at: string
+}
+
+export type ProductVariant = {
+  id: string
+  product_id: string
+  label: string
+  stock: number | null
+  is_active: boolean
+  created_at: string
+}
+
+export type ShopOrderStatus = 'pending' | 'paid' | 'failed' | 'refunded' | 'picked_up'

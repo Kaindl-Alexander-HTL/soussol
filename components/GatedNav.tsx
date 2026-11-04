@@ -10,6 +10,7 @@ export function GatedNav({ memberName }: { memberName: string }) {
 
   const isArchive  = pathname.startsWith('/archive') || pathname.startsWith('/galerie')
   const isUpcoming = pathname.startsWith('/upcoming') || pathname.startsWith('/event')
+  const isShop     = pathname.startsWith('/shop')
 
   return (
     <>
@@ -40,6 +41,14 @@ export function GatedNav({ memberName }: { memberName: string }) {
               }`}
             >
               Upcoming
+            </Link>
+            <Link
+              href="/shop"
+              className={`font-sans text-[10px] tracking-[0.3em] uppercase transition-colors ${
+                isShop ? 'text-paper' : 'text-smoke hover:text-ash'
+              }`}
+            >
+              Shop
             </Link>
           </nav>
 
@@ -78,6 +87,19 @@ export function GatedNav({ memberName }: { memberName: string }) {
             <line x1="13" y1="1" x2="13" y2="5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
           </svg>
           <span className="font-sans text-[8px] tracking-[0.2em] uppercase">Upcoming</span>
+        </Link>
+
+        <Link
+          href="/shop"
+          className={`flex flex-1 flex-col items-center gap-1 py-4 transition-colors ${
+            isShop ? 'text-paper' : 'text-white/30'
+          }`}
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M2 6h14l-1.2 10.5H3.2L2 6Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"/>
+            <path d="M6 6V4.5a3 3 0 0 1 6 0V6" stroke="currentColor" strokeWidth="1.2"/>
+          </svg>
+          <span className="font-sans text-[8px] tracking-[0.2em] uppercase">Shop</span>
         </Link>
 
       </nav>

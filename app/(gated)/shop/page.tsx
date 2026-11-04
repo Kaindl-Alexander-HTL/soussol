@@ -14,7 +14,12 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
   return (
     <ShopView
-      products={products}
+      // Teasers are unreleased: only the first photo (shown blurred) leaves the server.
+      products={products.map((p) =>
+        p.status === 'teaser'
+          ? { ...p, name: '', description: null, price_cents: 0, variants: [], images: [], imageUrls: p.imageUrls.slice(0, 1) }
+          : p,
+      )}
       notice={order === 'success' ? 'success' : order === 'cancelled' ? 'cancelled' : null}
     />
   )

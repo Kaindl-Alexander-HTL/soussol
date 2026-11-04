@@ -138,7 +138,7 @@ create table if not exists ticket_orders (
   buyer_email text not null,
   quantity integer not null check (quantity >= 1),
   total_amount_cents integer not null check (total_amount_cents >= 0),
-  stripe_checkout_session_id text not null unique,
+  stripe_checkout_session_id text unique,
   stripe_payment_intent_id text,
   status text not null default 'pending' check (status in ('pending', 'paid', 'failed', 'refunded')),
   created_at timestamptz not null default now()
@@ -248,6 +248,60 @@ $$;
 revoke all on function check_rate_limit(text, text, integer, integer)
   from public, anon, authenticated;
 grant execute on function check_rate_limit(text, text, integer, integer) to service_role;
+
+-- Atomare Reservierung verhindert Überbuchungen durch parallele Checkouts.
+create or replace function reserve_ticket_order(
+  p_order_id uuid,
+  p_event_id uuid,
+  p_ticket_type_id uuid,
+  p_buyer_name text,
+  p_buyer_email text,
+  p_quantity integer,
+  p_total_amount_cents integer
+) returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_type ticket_types%rowtype;
+  v_reserved integer;
+  v_event_open boolean;
+begin
+  if p_quantity not between 1 and 20
+     or length(trim(p_buyer_name)) not between 1 and 200
+     or length(trim(p_buyer_email)) not between 3 and 200 then return false; end if;
+  select * into v_type from ticket_types where id = p_ticket_type_id for update;
+  if not found or v_type.event_id <> p_event_id or not v_type.is_active then return false; end if;
+  select (ticketing_enabled and status = 'upcoming') into v_event_open from events where id = p_event_id;
+  if coalesce(v_event_open, false) = false or p_total_amount_cents <> v_type.price_cents * p_quantity then return false; end if;
+  if v_type.max_tickets is not null then
+    select coalesce(sum(quantity * v_type.capacity_per_ticket), 0) into v_reserved
+      from ticket_orders where ticket_type_id = p_ticket_type_id and status in ('pending', 'paid');
+    if v_reserved + p_quantity * v_type.capacity_per_ticket > v_type.max_tickets then return false; end if;
+  end if;
+  insert into ticket_orders (id, event_id, ticket_type_id, buyer_name, buyer_email, quantity, total_amount_cents)
+    values (p_order_id, p_event_id, p_ticket_type_id, trim(p_buyer_name), lower(trim(p_buyer_email)), p_quantity, p_total_amount_cents);
+  return true;
+end;
+$$;
+
+create or replace function fulfill_ticket_order(p_order_id uuid, p_checkout_session_id text, p_payment_intent_id text)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare v_changed integer;
+begin
+  update ticket_orders set status = 'paid', stripe_checkout_session_id = p_checkout_session_id,
+    stripe_payment_intent_id = p_payment_intent_id
+  where id = p_order_id and status = 'pending' and stripe_checkout_session_id = p_checkout_session_id;
+  get diagnostics v_changed = row_count;
+  return v_changed = 1;
+end;
+$$;
+
+revoke all on function reserve_ticket_order(uuid, uuid, uuid, text, text, integer, integer) from public, anon, authenticated;
+grant execute on function reserve_ticket_order(uuid, uuid, uuid, text, text, integer, integer) to service_role;
+revoke all on function fulfill_ticket_order(uuid, text, text) from public, anon, authenticated;
+grant execute on function fulfill_ticket_order(uuid, text, text) to service_role;
 
 -- Grants. service_role (supabaseAdmin) braucht VOLLE Rechte (Admin/Inserts);
 -- anon/authenticated nur SELECT (RLS gated die Zeilen zusätzlich — sensible

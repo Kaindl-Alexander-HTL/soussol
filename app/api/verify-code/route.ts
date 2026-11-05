@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { supabaseAdmin } from '@/lib/supabase/admin'
-import { signCookie } from '@/lib/access-cookie'
+import { memberForAccessToken, setMemberCookie } from '@/lib/member'
 import { RequestBodyError, readJsonBody } from '@/lib/request-body'
 import { checkRateLimits, rateLimited, rateLimitUnavailable } from '@/lib/rate-limit'
 
@@ -34,31 +33,10 @@ export async function POST(request: NextRequest) {
 
   const { token } = parsed.data
 
-  const { data: member } = await supabaseAdmin
-    .from('members')
-    .select('id, is_active, role')
-    .eq('access_token', token)
-    .single()
+  const member = await memberForAccessToken(token)
+  if (!member) return NextResponse.json({ ok: false }, { status: 401 })
 
-  // Gleiche Prüfung wie im Link-Weg (/api/enter): nur outer/inner bekommen ein
-  // Cookie. Ohne die Rollenprüfung käme ein 'surrounding'-Token hier durch,
-  // während der Link ihn abweist.
-  if (!member || !member.is_active || (member.role !== 'outer' && member.role !== 'inner')) {
-    return NextResponse.json({ ok: false }, { status: 401 })
-  }
-
-  const signed = signCookie(member.id)
-  const expires = new Date()
-  expires.setFullYear(expires.getFullYear() + 1)
-
-  const response = NextResponse.json({ ok: true })
-  response.cookies.set('sous_pass', signed, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-    expires,
-  })
-
+  const response = NextResponse.json({ ok: true, setPassword: member.needsPassword })
+  setMemberCookie(response, member.id, member.sessionVersion)
   return response
 }

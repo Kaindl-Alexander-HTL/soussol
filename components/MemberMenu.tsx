@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 // Nur die Initialen im Kreis. Der Name steht im Dropdown, nicht in der Leiste —
@@ -77,6 +78,14 @@ export function MemberMenu({ name }: { name: string }) {
             <p className="mt-1 font-serif italic text-base text-paper">{name}</p>
           </div>
 
+          <Link
+            href="/passwort"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="block w-full px-4 py-3 text-left font-sans text-[10px] tracking-[0.25em] text-smoke uppercase transition-colors hover:bg-white/[0.04] hover:text-paper"
+          >
+            Passwort
+          </Link>
           <button
             type="button"
             role="menuitem"

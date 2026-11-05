@@ -131,8 +131,12 @@ export async function sendMemberInvite(params: MemberInviteParams) {
 // Für "Zugang verloren": schickt den bestehenden Zugang nochmal. Kein neuer
 // Token — der alte Link bleibt gültig, sonst würde ein Fremder, der nur die
 // Adresse kennt, dem Mitglied den Zugang unter den Füßen wegziehen.
-export async function sendMemberAccessReminder(params: MemberInviteParams) {
-  const { name, email, accessToken } = params
+export async function sendMemberAccessReminder(params: MemberInviteParams & { expiresInMinutes?: number }) {
+  const { name, email, accessToken, expiresInMinutes } = params
+  // One-time code (member already has a password): don't tell them to keep it.
+  const keepHint = expiresInMinutes
+    ? `Der Code gilt ${expiresInMinutes} Minuten und nur einmal. Danach legst du ein neues Passwort fest.`
+    : 'Speichere dir den Code am besten in deinen Notizen oder einem Passwortmanager, damit du ihn später einfach wieder kopieren kannst.'
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://sous.club'
   const link = `${siteUrl}/api/enter?token=${accessToken}`
@@ -146,8 +150,7 @@ export async function sendMemberAccessReminder(params: MemberInviteParams) {
     'Oder mit diesem Code auf der Seite:',
     accessToken,
     '',
-    'Speichere dir den Code am besten in deinen Notizen oder einem Passwortmanager,',
-    'damit du ihn später einfach wieder kopieren kannst.',
+    keepHint,
     '',
     'Bis bald.',
     '',
@@ -169,9 +172,7 @@ export async function sendMemberAccessReminder(params: MemberInviteParams) {
       paragraph('Gib diesen Code auf der Seite ein:'),
       codeBlock(accessToken),
       `<div style="height:14px;line-height:14px;font-size:0;">&nbsp;</div>`,
-      paragraph(
-        'Speichere dir den Code am besten in deinen Notizen oder einem Passwortmanager, damit du ihn später einfach wieder kopieren kannst.'
-      ),
+      paragraph(keepHint),
       `<div style="height:26px;line-height:26px;font-size:0;">&nbsp;</div>`,
       label('Bis bald'),
     ].join('\n'),

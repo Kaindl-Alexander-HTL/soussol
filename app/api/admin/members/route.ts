@@ -84,7 +84,7 @@ export async function PATCH(request: NextRequest) {
     const access_token = generateAccessToken()
     const { data, error } = await supabaseAdmin
       .from('members')
-      .update({ access_token })
+      .update({ access_token, access_token_expires_at: null })
       .eq('id', id)
       .select('name, email, role, access_token')
       .single()

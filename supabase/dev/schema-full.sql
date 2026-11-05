@@ -319,3 +319,4 @@ values ('mementos', 'mementos', false)
 on conflict (id) do update set public = false;
 
 -- Merch-Shop: danach supabase/shop.sql ausführen (Tabellen + RPCs).
+-- Mitglieder-Passwort: danach supabase/member-password.sql ausführen.

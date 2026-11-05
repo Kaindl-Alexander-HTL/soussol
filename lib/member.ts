@@ -63,8 +63,9 @@ export function setMemberCookie(response: NextResponse, memberId: string, sessio
 }
 
 // Shared by the mailed link (/api/enter) and the code form (/api/verify-code).
-// One-time recovery codes are burned on use (POST only, see /api/enter). The password stays as it is;
-// the caller hands this browser a reset cookie so it may set a new one without knowing the old.
+// One-time recovery codes are burned on use (POST only, see /api/enter) and log out every other
+// device. The password stays as it is; the caller hands this browser a reset cookie so it may set a
+// new one without knowing the old.
 export async function memberForAccessToken(
   token: string,
 ): Promise<{ id: string; sessionVersion: number; needsPassword: boolean; recovery: boolean } | null> {
@@ -81,7 +82,7 @@ export async function memberForAccessToken(
     if (new Date(member.access_token_expires_at) <= new Date()) return null
     const { data: burned } = await supabaseAdmin
       .from('members')
-      .update({ access_token: generateAccessToken(), access_token_expires_at: null })
+      .update({ access_token: generateAccessToken(), access_token_expires_at: null, session_version: member.session_version + 1 })
       .eq('id', member.id)
       .eq('access_token', token) // only one request can burn it
       .select('id')
@@ -91,7 +92,7 @@ export async function memberForAccessToken(
 
   return {
     id: member.id,
-    sessionVersion: member.session_version,
+    sessionVersion: oneTime ? member.session_version + 1 : member.session_version,
     needsPassword: oneTime || !member.password_hash,
     recovery: oneTime,
   }

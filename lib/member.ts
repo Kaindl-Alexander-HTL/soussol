@@ -2,7 +2,7 @@ import 'server-only'
 import { randomBytes } from 'crypto'
 import { cookies } from 'next/headers'
 import type { NextResponse } from 'next/server'
-import { signCookie, verifyCookie } from '@/lib/access-cookie'
+import { signCookie, signResetCookie, verifyCookie } from '@/lib/access-cookie'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import type { MemberRole } from '@/lib/types'
 
@@ -63,11 +63,11 @@ export function setMemberCookie(response: NextResponse, memberId: string, sessio
 }
 
 // Shared by the mailed link (/api/enter) and the code form (/api/verify-code).
-// One-time recovery codes are burned on use. Recovery = reset: the old password is cleared and
-// other devices are logged out, so the member can (and must) set a new one without knowing the old.
+// One-time recovery codes are burned on use (POST only, see /api/enter). The password stays as it is;
+// the caller hands this browser a reset cookie so it may set a new one without knowing the old.
 export async function memberForAccessToken(
   token: string,
-): Promise<{ id: string; sessionVersion: number; needsPassword: boolean } | null> {
+): Promise<{ id: string; sessionVersion: number; needsPassword: boolean; recovery: boolean } | null> {
   const { data: member } = await supabaseAdmin
     .from('members')
     .select('id, is_active, role, password_hash, access_token_expires_at, session_version')
@@ -81,12 +81,7 @@ export async function memberForAccessToken(
     if (new Date(member.access_token_expires_at) <= new Date()) return null
     const { data: burned } = await supabaseAdmin
       .from('members')
-      .update({
-        access_token: generateAccessToken(),
-        access_token_expires_at: null,
-        password_hash: null,
-        session_version: member.session_version + 1,
-      })
+      .update({ access_token: generateAccessToken(), access_token_expires_at: null })
       .eq('id', member.id)
       .eq('access_token', token) // only one request can burn it
       .select('id')
@@ -96,7 +91,21 @@ export async function memberForAccessToken(
 
   return {
     id: member.id,
-    sessionVersion: oneTime ? member.session_version + 1 : member.session_version,
+    sessionVersion: member.session_version,
     needsPassword: oneTime || !member.password_hash,
+    recovery: oneTime,
   }
+}
+
+export const RESET_COOKIE = 'sous_reset'
+
+export function setResetCookie(response: NextResponse, memberId: string) {
+  const expiresAtMs = Date.now() + 15 * 60_000
+  response.cookies.set(RESET_COOKIE, signResetCookie(memberId, expiresAtMs), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    path: '/',
+    expires: new Date(expiresAtMs),
+  })
 }

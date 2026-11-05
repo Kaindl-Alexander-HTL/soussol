@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { generateAccessToken, getCurrentMember, hasArchiveAccess, setMemberCookie } from '@/lib/member'
+import { verifyResetCookie } from '@/lib/access-cookie'
+import { RESET_COOKIE, generateAccessToken, getCurrentMember, hasArchiveAccess, setMemberCookie } from '@/lib/member'
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, hashPassword, verifyPassword } from '@/lib/password'
 import { checkRateLimits, rateLimited, rateLimitUnavailable } from '@/lib/rate-limit'
 import { RequestBodyError, readJsonBody } from '@/lib/request-body'
@@ -41,9 +42,11 @@ export async function POST(request: NextRequest) {
     .select('session_version, password_hash')
     .eq('id', member!.id)
     .single()
-  // A logged-in cookie alone must not be enough to replace an existing password.
-  // (After a one-time recovery code the hash is already cleared, so no old password is needed.)
-  if (current?.password_hash && !(await verifyPassword(parsed.data.current_password ?? '', current.password_hash))) {
+  // A logged-in cookie alone must not be enough to replace an existing password: either the current
+  // password or a fresh one-time recovery code redeemed in this very browser (reset cookie).
+  const recovering = verifyResetCookie(request.cookies.get(RESET_COOKIE)?.value, member!.id)
+  if (current?.password_hash && !recovering &&
+      !(await verifyPassword(parsed.data.current_password ?? '', current.password_hash))) {
     return NextResponse.json({ error: 'Aktuelles Passwort ist falsch.' }, { status: 403 })
   }
   const sessionVersion = (current?.session_version ?? 1) + 1
@@ -64,6 +67,7 @@ export async function POST(request: NextRequest) {
   }
 
   const response = NextResponse.json({ ok: true })
+  response.cookies.delete(RESET_COOKIE)
   setMemberCookie(response, member!.id, sessionVersion)
   return response
 }

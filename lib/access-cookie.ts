@@ -31,3 +31,22 @@ export function verifyCookie(cookieValue: string): { valid: boolean; memberId: s
 
   return { valid, memberId, version }
 }
+
+// Short-lived proof that THIS browser just redeemed a one-time recovery code. Lets the member set a
+// new password without the old one; the password itself stays untouched until they actually do.
+export function signResetCookie(memberId: string, expiresAtMs: number): string {
+  const payload = `${memberId}.${expiresAtMs}`
+  return `${payload}.${sign(`reset.${payload}`)}`
+}
+
+export function verifyResetCookie(cookieValue: string | undefined, memberId: string, nowMs = Date.now()): boolean {
+  const parts = cookieValue?.split('.') ?? []
+  if (parts.length !== 3 || parts[0] !== memberId) return false
+  const expiresAtMs = Number(parts[1])
+  if (!Number.isInteger(expiresAtMs) || expiresAtMs <= nowMs) return false
+  try {
+    return timingSafeEqual(Buffer.from(parts[2], 'hex'), Buffer.from(sign(`reset.${parts[0]}.${parts[1]}`), 'hex'))
+  } catch {
+    return false
+  }
+}

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { memberForAccessToken, setMemberCookie } from '@/lib/member'
+import { memberForAccessToken, setMemberCookie, setResetCookie } from '@/lib/member'
 import { RequestBodyError, readJsonBody } from '@/lib/request-body'
 import { checkRateLimits, rateLimited, rateLimitUnavailable } from '@/lib/rate-limit'
 
@@ -38,5 +38,6 @@ export async function POST(request: NextRequest) {
 
   const response = NextResponse.json({ ok: true, setPassword: member.needsPassword })
   setMemberCookie(response, member.id, member.sessionVersion)
+  if (member.recovery) setResetCookie(response, member.id)
   return response
 }

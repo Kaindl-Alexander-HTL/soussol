@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation'
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { safeAppRedirect } from '@/lib/safe-redirect'
 
-export function CodeGateForm({ next }: { next: string }) {
+export function CodeGateForm({ next, initialCode }: { next: string; initialCode?: string }) {
   const router = useRouter()
-  const [code, setCode] = useState('')
+  const [code, setCode] = useState(initialCode ?? '')
   const [shaking, setShaking] = useState(false)
   const [loading, setLoading] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -17,9 +17,10 @@ export function CodeGateForm({ next }: { next: string }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   useEffect(() => {
+    // A prefilled code (recovery mail link) always shows the code form.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the remembered mode
-    if (localStorage.getItem('soussol-login') === 'password') setMode('password')
-  }, [])
+    if (!initialCode && localStorage.getItem('soussol-login') === 'password') setMode('password')
+  }, [initialCode])
 
   // "Zugang verloren": Adresse eintragen, bestehenden Link nochmal zuschicken.
   const [recoverOpen, setRecoverOpen] = useState(false)

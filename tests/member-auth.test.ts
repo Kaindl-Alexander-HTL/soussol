@@ -33,3 +33,15 @@ test('legacy cookies without version stay valid as version 1', () => {
   const legacy = `${ID}.${createHmac('sha256', 'test-secret').update(ID).digest('hex')}`
   assert.deepEqual(verifyCookie(legacy), { valid: true, memberId: ID, version: 1 })
 })
+
+test('reset cookie is bound to the member and expires', async () => {
+  const { signResetCookie, verifyResetCookie } = await import('../lib/access-cookie.ts')
+  const now = 1_000_000
+  const cookie = signResetCookie(ID, now + 60_000)
+  assert.equal(verifyResetCookie(cookie, ID, now), true)
+  assert.equal(verifyResetCookie(cookie, ID, now + 60_000), false, 'expired')
+  assert.equal(verifyResetCookie(cookie, '00000000-0000-4000-8000-000000000000', now), false, 'other member')
+  assert.equal(verifyResetCookie(cookie.replace(`.${now + 60_000}.`, `.${now + 9e9}.`), ID, now), false, 'tampered expiry')
+  assert.equal(verifyResetCookie(signCookie(ID, 1), ID, now), false, 'session cookie is not a reset cookie')
+  assert.equal(verifyResetCookie(undefined, ID, now), false)
+})

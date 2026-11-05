@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { memberForAccessToken, setMemberCookie } from '@/lib/member'
+import { supabaseAdmin } from '@/lib/supabase/admin'
 import { checkRateLimits, rateLimited, rateLimitUnavailable } from '@/lib/rate-limit'
 
 export async function GET(request: NextRequest) {
@@ -19,6 +20,16 @@ export async function GET(request: NextRequest) {
   if (!token) {
     return NextResponse.redirect(new URL('/enter', origin))
   }
+
+  // One-time recovery codes are only redeemed by an explicit click (POST /api/verify-code): mail
+  // scanners prefetch links and would otherwise burn the code before the member sees it.
+  const { data: pending } = await supabaseAdmin
+    .from('members')
+    .select('id')
+    .eq('access_token', token)
+    .not('access_token_expires_at', 'is', null)
+    .maybeSingle()
+  if (pending) return NextResponse.redirect(new URL(`/enter?code=${encodeURIComponent(token)}`, origin))
 
   const member = await memberForAccessToken(token)
   if (!member) return NextResponse.redirect(new URL('/enter', origin))

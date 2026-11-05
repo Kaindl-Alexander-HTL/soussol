@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
   const { data: member } = await supabaseAdmin
     .from('members')
     .select('id, name, email, role, access_token, is_active, password_hash')
-    .ilike('email', email)
+    .ilike('email', email.replace(/[\\%_]/g, '\\$&')) // case-insensitive exact match, no wildcards
     .single()
 
   // Kein Mitglied, deaktiviert oder ohne Archivzugang: still aussteigen.

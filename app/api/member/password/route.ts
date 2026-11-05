@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { generateAccessToken, getCurrentMember, hasArchiveAccess, setMemberCookie } from '@/lib/member'
-import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, hashPassword } from '@/lib/password'
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, hashPassword, verifyPassword } from '@/lib/password'
 import { checkRateLimits, rateLimited, rateLimitUnavailable } from '@/lib/rate-limit'
 import { RequestBodyError, readJsonBody } from '@/lib/request-body'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 
-const schema = z.object({ password: z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH) })
+const schema = z.object({
+  password: z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH),
+  current_password: z.string().max(PASSWORD_MAX_LENGTH).optional(),
+})
 
 export async function POST(request: NextRequest) {
   const member = await getCurrentMember()
@@ -33,7 +36,16 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: `Mindestens ${PASSWORD_MIN_LENGTH} Zeichen.` }, { status: 400 })
   }
 
-  const { data: current } = await supabaseAdmin.from('members').select('session_version').eq('id', member!.id).single()
+  const { data: current } = await supabaseAdmin
+    .from('members')
+    .select('session_version, password_hash')
+    .eq('id', member!.id)
+    .single()
+  // A logged-in cookie alone must not be enough to replace an existing password.
+  // (After a one-time recovery code the hash is already cleared, so no old password is needed.)
+  if (current?.password_hash && !(await verifyPassword(parsed.data.current_password ?? '', current.password_hash))) {
+    return NextResponse.json({ error: 'Aktuelles Passwort ist falsch.' }, { status: 403 })
+  }
   const sessionVersion = (current?.session_version ?? 1) + 1
 
   // New password: the mailed code dies (rotated to an unknown value) and all other devices are logged out.

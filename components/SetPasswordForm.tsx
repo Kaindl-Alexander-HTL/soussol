@@ -9,6 +9,7 @@ const MIN_LENGTH = 10 // mirrors PASSWORD_MIN_LENGTH in lib/password.ts (not imp
 
 export function SetPasswordForm({ email, hasPassword }: { email: string; hasPassword: boolean }) {
   const router = useRouter()
+  const [current, setCurrent] = useState('')
   const [password, setPassword] = useState('')
   const [repeat, setRepeat] = useState('')
   const [error, setError] = useState('')
@@ -23,7 +24,7 @@ export function SetPasswordForm({ email, hasPassword }: { email: string; hasPass
     const response = await fetch('/api/member/password', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify(hasPassword ? { password, current_password: current } : { password }),
     })
     const json = await response.json().catch(() => ({}))
     if (!response.ok) {
@@ -44,17 +45,20 @@ export function SetPasswordForm({ email, hasPassword }: { email: string; hasPass
         <h1 className="font-serif italic text-3xl text-paper">{hasPassword ? 'Neues Passwort.' : 'Passwort festlegen.'}</h1>
         <p className="mt-3 font-sans text-[12px] leading-relaxed text-smoke">
           {hasPassword
-            ? 'Alle anderen Geräte werden dabei abgemeldet.'
+            ? 'Alle anderen Geräte werden dabei abgemeldet. Altes Passwort vergessen? Abmelden und auf der Login-Seite „Passwort vergessen“ wählen.'
             : 'Ab dann kommst du mit deiner E-Mail und diesem Passwort rein. Der Code aus der Mail funktioniert danach nicht mehr.'}
         </p>
         {/* Hidden username field so password managers save the right account */}
         <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
         <div className="mt-10 flex flex-col gap-6">
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={`Passwort (min. ${MIN_LENGTH} Zeichen)`} autoComplete="new-password" autoFocus disabled={loading} className={inputClass} aria-label="Neues Passwort" />
+          {hasPassword && (
+            <input type="password" value={current} onChange={(e) => setCurrent(e.target.value)} placeholder="Aktuelles Passwort" autoComplete="current-password" autoFocus disabled={loading} className={inputClass} aria-label="Aktuelles Passwort" />
+          )}
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={`Passwort (min. ${MIN_LENGTH} Zeichen)`} autoComplete="new-password" autoFocus={!hasPassword} disabled={loading} className={inputClass} aria-label="Neues Passwort" />
           <input type="password" value={repeat} onChange={(e) => setRepeat(e.target.value)} placeholder="Wiederholen" autoComplete="new-password" disabled={loading} className={inputClass} aria-label="Passwort wiederholen" />
         </div>
         {error && <p role="alert" className="mt-5 font-sans text-[12px] text-white/60">{error}</p>}
-        <button type="submit" disabled={loading || !password || !repeat} className="mt-10 w-full bg-paper py-3.5 font-sans text-[11px] tracking-[0.25em] text-ink uppercase disabled:opacity-40">
+        <button type="submit" disabled={loading || !password || !repeat || (hasPassword && !current)} className="mt-10 w-full bg-paper py-3.5 font-sans text-[11px] tracking-[0.25em] text-ink uppercase disabled:opacity-40">
           {loading ? '…' : 'Speichern'}
         </button>
         <Link href="/archive" className="mt-6 block text-center font-sans text-[10px] tracking-[0.25em] text-white/25 uppercase transition-colors hover:text-white/50">

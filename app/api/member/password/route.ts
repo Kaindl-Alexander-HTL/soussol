@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
   try {
     body = await readJsonBody(request, 2 * 1024)
   } catch (error) {
-    return NextResponse.json({ error: 'Ungültige Anfrage.' }, { status: error instanceof RequestBodyError ? error.status : 400 })
+    return NextResponse.json({ error: 'Invalid request.' }, { status: error instanceof RequestBodyError ? error.status : 400 })
   }
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
   const recovering = verifyResetCookie(request.cookies.get(RESET_COOKIE)?.value, member!.id)
   if (current?.password_hash && !recovering &&
       !(await verifyPassword(parsed.data.current_password ?? '', current.password_hash))) {
-    return NextResponse.json({ error: 'Aktuelles Passwort ist falsch.' }, { status: 403 })
+    return NextResponse.json({ error: 'Current password is incorrect.' }, { status: 403 })
   }
   const sessionVersion = (current?.session_version ?? 1) + 1
 
@@ -62,8 +62,8 @@ export async function POST(request: NextRequest) {
     })
     .eq('id', member!.id)
   if (error) {
-    console.error('[set-password] Speichern fehlgeschlagen:', error.message)
-    return NextResponse.json({ error: 'Passwort konnte nicht gespeichert werden.' }, { status: 500 })
+    console.error('[set-password] Save failed:', error.message)
+    return NextResponse.json({ error: 'Could not save password.' }, { status: 500 })
   }
 
   const response = NextResponse.json({ ok: true })

@@ -13,7 +13,7 @@ export async function PATCH(request: NextRequest) {
   try {
     body = await readJsonBody(request, 2 * 1024)
   } catch (error) {
-    return NextResponse.json({ error: 'Ungültige Anfrage.' }, { status: error instanceof RequestBodyError ? error.status : 400 })
+    return NextResponse.json({ error: 'Invalid request.' }, { status: error instanceof RequestBodyError ? error.status : 400 })
   }
   const parsed = schema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 })
@@ -26,7 +26,7 @@ export async function PATCH(request: NextRequest) {
     .eq('status', picked_up ? 'paid' : 'picked_up')
     .select('id, status')
     .maybeSingle()
-  if (error) return NextResponse.json({ error: 'Fehler beim Speichern.' }, { status: 500 })
-  if (!data) return NextResponse.json({ error: 'Bestellung ist nicht bezahlt oder wurde schon geändert.' }, { status: 409 })
+  if (error) return NextResponse.json({ error: 'Could not save.' }, { status: 500 })
+  if (!data) return NextResponse.json({ error: 'Order is unpaid or has already changed.' }, { status: 409 })
   return NextResponse.json(data)
 }

@@ -24,22 +24,22 @@ async function parse(request: NextRequest) {
 export async function POST(request: NextRequest) {
   if (!(await getAdminUser())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const result = await parse(request)
-  if ('error' in result) return NextResponse.json({ error: 'Ungültige Anfrage.' }, { status: result.error })
+  if ('error' in result) return NextResponse.json({ error: 'Invalid request.' }, { status: result.error })
   const parsed = createSchema.safeParse(result.body)
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 })
   const { data, error } = await supabaseAdmin.from('product_variants').insert(parsed.data).select().single()
-  if (error) return NextResponse.json({ error: 'Fehler beim Speichern.' }, { status: 500 })
+  if (error) return NextResponse.json({ error: 'Could not save.' }, { status: 500 })
   return NextResponse.json(data, { status: 201 })
 }
 
 export async function PATCH(request: NextRequest) {
   if (!(await getAdminUser())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const result = await parse(request)
-  if ('error' in result) return NextResponse.json({ error: 'Ungültige Anfrage.' }, { status: result.error })
+  if ('error' in result) return NextResponse.json({ error: 'Invalid request.' }, { status: result.error })
   const parsed = updateSchema.safeParse(result.body)
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 })
   const { id, ...updates } = parsed.data
   const { data, error } = await supabaseAdmin.from('product_variants').update(updates).eq('id', id).select().single()
-  if (error) return NextResponse.json({ error: 'Fehler beim Speichern.' }, { status: 500 })
+  if (error) return NextResponse.json({ error: 'Could not save.' }, { status: 500 })
   return NextResponse.json(data)
 }

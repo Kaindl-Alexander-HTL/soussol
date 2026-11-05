@@ -6,7 +6,7 @@ import { SetPasswordForm } from '@/components/SetPasswordForm'
 import { RESET_COOKIE, getCurrentMember, hasArchiveAccess } from '@/lib/member'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 
-export const metadata: Metadata = { title: 'Passwort — SOUS SOL', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: 'Password — SOUS SOL', robots: { index: false, follow: false } }
 
 export default async function PasswordPage() {
   const member = await getCurrentMember()

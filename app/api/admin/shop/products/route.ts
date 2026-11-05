@@ -29,7 +29,7 @@ async function parse(request: NextRequest) {
 async function handle(request: NextRequest, schema: z.ZodType) {
   if (!(await getAdminUser())) return { response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) }
   const result = await parse(request)
-  if ('error' in result) return { response: NextResponse.json({ error: 'Ungültige Anfrage.' }, { status: result.error }) }
+  if ('error' in result) return { response: NextResponse.json({ error: 'Invalid request.' }, { status: result.error }) }
   const parsed = schema.safeParse(result.body)
   if (!parsed.success) return { response: NextResponse.json({ error: parsed.error.flatten() }, { status: 400 }) }
   return { data: parsed.data as Record<string, unknown> }
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
   const r = await handle(request, createSchema)
   if (r.response) return r.response
   const { data, error } = await supabaseAdmin.from('products').insert(r.data).select().single()
-  if (error) return NextResponse.json({ error: 'Fehler beim Speichern.' }, { status: 500 })
+  if (error) return NextResponse.json({ error: 'Could not save.' }, { status: 500 })
   return NextResponse.json(data, { status: 201 })
 }
 
@@ -48,7 +48,7 @@ export async function PATCH(request: NextRequest) {
   if (r.response) return r.response
   const { id, ...updates } = r.data
   const { data, error } = await supabaseAdmin.from('products').update(updates).eq('id', id as string).select().single()
-  if (error) return NextResponse.json({ error: 'Fehler beim Speichern.' }, { status: 500 })
+  if (error) return NextResponse.json({ error: 'Could not save.' }, { status: 500 })
   return NextResponse.json(data)
 }
 
@@ -58,8 +58,8 @@ export async function DELETE(request: NextRequest) {
   const { error } = await supabaseAdmin.from('products').delete().eq('id', r.data.id as string)
   // FK from shop_order_items blocks deleting sold products — archive them via status instead.
   if (error?.code === '23503') {
-    return NextResponse.json({ error: 'Produkt hat Bestellungen — setz es stattdessen auf „Entwurf“.' }, { status: 409 })
+    return NextResponse.json({ error: 'This product has orders — set its status to draft.' }, { status: 409 })
   }
-  if (error) return NextResponse.json({ error: 'Fehler beim Löschen.' }, { status: 500 })
+  if (error) return NextResponse.json({ error: 'Could not delete.' }, { status: 500 })
   return NextResponse.json({ ok: true })
 }

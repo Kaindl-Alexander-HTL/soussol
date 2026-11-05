@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     body = await readJsonBody(request, 8 * 1024)
   } catch (error) {
     const status = error instanceof RequestBodyError ? error.status : 400
-    return NextResponse.json({ error: 'Ungültige Anfrage.' }, { status })
+    return NextResponse.json({ error: 'Invalid request.' }, { status })
   }
 
   const parsed = schema.safeParse(body)
@@ -53,10 +53,10 @@ export async function POST(request: NextRequest) {
 
   if (!event) return NextResponse.json({ error: 'Event nicht gefunden.' }, { status: 404 })
   if (!event.ticketing_enabled || event.status !== 'upcoming') {
-    return NextResponse.json({ error: 'Ticket-Verkauf nicht möglich.' }, { status: 409 })
+    return NextResponse.json({ error: 'Ticket sales are unavailable.' }, { status: 409 })
   }
   if (!ticketType || ticketType.event_id !== event_id || !ticketType.is_active) {
-    return NextResponse.json({ error: 'Ticket-Typ nicht verfügbar.' }, { status: 404 })
+    return NextResponse.json({ error: 'Ticket type unavailable.' }, { status: 404 })
   }
 
   const orderId = randomUUID()
@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Ticket konnte nicht reserviert werden.' }, { status: 500 })
   }
   if (!reserved) {
-    return NextResponse.json({ error: 'Nicht genug Plätze mehr verfügbar.' }, { status: 409 })
+    return NextResponse.json({ error: 'Not enough spots available.' }, { status: 409 })
   }
 
   try {
@@ -115,6 +115,6 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     await supabaseAdmin.from('ticket_orders').update({ status: 'failed' }).eq('id', orderId)
     console.error('[ticket-checkout] Stripe-Session fehlgeschlagen:', error instanceof Error ? error.message : error)
-    return NextResponse.json({ error: 'Checkout konnte nicht gestartet werden.' }, { status: 502 })
+    return NextResponse.json({ error: 'Could not start checkout.' }, { status: 502 })
   }
 }

@@ -4,10 +4,9 @@ import { notFound, redirect } from 'next/navigation'
 import { getAdminClient } from '@/lib/admin'
 import { EventForm } from '@/components/admin/EventForm'
 import { TicketTypesManager } from '@/components/admin/TicketTypesManager'
-import { format } from 'date-fns'
-import { de } from 'date-fns/locale'
+import { formatVienna } from '@/lib/date-time'
 
-export const metadata: Metadata = { title: 'Event bearbeiten — SOUS SOL Admin' }
+export const metadata: Metadata = { title: 'Edit event — SOUS SOL Admin' }
 
 function csvCell(value: string): string {
   const protectedValue = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
@@ -16,16 +15,16 @@ function csvCell(value: string): string {
 
 function csvExport(registrations: { guest_name: string; instagram_handle: string | null; strava_handle: string | null; phone: string | null; email: string | null; is_waitlist: boolean; notes: string | null; created_at: string }[]) {
   const rows = [
-    ['Name', 'Instagram', 'Strava', 'Telefon', 'E-Mail', 'Warteliste', 'Notiz', 'Angemeldet am'],
+    ['Name', 'Instagram', 'Strava', 'Phone', 'Email', 'Waitlist', 'Note', 'Registered at'],
     ...registrations.map((r) => [
       r.guest_name,
       r.instagram_handle ? `@${r.instagram_handle}` : '',
       r.strava_handle ?? '',
       r.phone ?? '',
       r.email ?? '',
-      r.is_waitlist ? 'Ja' : 'Nein',
+      r.is_waitlist ? 'Yes' : 'No',
       r.notes ?? '',
-      format(new Date(r.created_at), 'dd.MM.yyyy HH:mm'),
+      formatVienna(r.created_at, 'dd/MM/yyyy HH:mm'),
     ]),
   ]
   return rows.map((r) => r.map(csvCell).join(',')).join('\n')
@@ -90,8 +89,8 @@ export default async function EventEditPage({
 
       {event.ticketing_enabled && (
         <section className="mt-16">
-          <h2 className="mb-5 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Bestellungen ({ticketOrders?.length ?? 0})</h2>
-          {!ticketOrders?.length ? <p className="font-sans text-sm text-mist">Noch keine Bestellungen.</p> : (
+          <h2 className="mb-5 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Orders ({ticketOrders?.length ?? 0})</h2>
+          {!ticketOrders?.length ? <p className="font-sans text-sm text-mist">No orders yet.</p> : (
             <div className="flex flex-col divide-y divide-white/5">
               {ticketOrders.map((order) => {
                 const type = Array.isArray(order.ticket_types) ? order.ticket_types[0] : order.ticket_types
@@ -109,12 +108,12 @@ export default async function EventEditPage({
         <div className="mt-16">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
-              Anmeldungen ({registrations?.length ?? 0})
+              Registrations ({registrations?.length ?? 0})
             </h2>
             {(registrations?.length ?? 0) > 0 && (
               <a
                 href={csvHref}
-                download={`${event.slug}-registrierungen.csv`}
+                download={`${event.slug}-registrations.csv`}
                 className="font-sans text-[10px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
               >
                 CSV ↓
@@ -123,7 +122,7 @@ export default async function EventEditPage({
           </div>
 
           {!registrations?.length ? (
-            <p className="font-sans text-sm text-mist">Noch keine Anmeldungen.</p>
+            <p className="font-sans text-sm text-mist">No registrations yet.</p>
           ) : (
             <div className="flex flex-col divide-y divide-white/5">
               {registrations.map((r) => (
@@ -139,11 +138,11 @@ export default async function EventEditPage({
                   </span>
                   {r.is_waitlist && (
                     <span className="font-sans text-[9px] tracking-[0.2em] text-white/30 uppercase">
-                      Warteliste
+                      Waitlist
                     </span>
                   )}
                   <span className="font-sans text-[10px] text-white/20">
-                    {format(new Date(r.created_at), 'd. MMM', { locale: de })}
+                    {formatVienna(r.created_at, 'd MMM')}
                   </span>
                 </div>
               ))}

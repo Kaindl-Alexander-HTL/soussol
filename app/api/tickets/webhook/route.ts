@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
         .eq('id', orderId)
         .eq('status', 'pending')
       // Throw → 500 → Stripe retries; otherwise the seats stay reserved forever.
-      if (error) throw new Error(`Bestellung konnte nicht freigegeben werden: ${error.message}`)
+      if (error) throw new Error(`Order konnte nicht freigegeben werden: ${error.message}`)
     }
 
     if (action === 'fulfill') await (isShop ? fulfillShopOrder : fulfillOrder)(orderId, session)
@@ -85,7 +85,7 @@ async function fulfillOrder(orderId: string, session: Stripe.Checkout.Session) {
     p_checkout_session_id: session.id,
     p_payment_intent_id: paymentIntentId,
   })
-  if (error) throw new Error(`Bestellung konnte nicht erfüllt werden: ${error.message}`)
+  if (error) throw new Error(`Order konnte nicht erfüllt werden: ${error.message}`)
   if (!claimed) return
 
   const { data: order } = await supabaseAdmin
@@ -121,7 +121,7 @@ async function fulfillShopOrder(orderId: string, session: Stripe.Checkout.Sessio
     p_checkout_session_id: session.id,
     p_payment_intent_id: paymentIntentIdOf(session),
   })
-  if (error) throw new Error(`Shop-Bestellung konnte nicht erfüllt werden: ${error.message}`)
+  if (error) throw new Error(`Shop-Order konnte nicht erfüllt werden: ${error.message}`)
   if (!claimed) return
 
   const { data: order } = await supabaseAdmin

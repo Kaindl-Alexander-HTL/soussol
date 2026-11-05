@@ -20,7 +20,7 @@ export function TicketTypesManager({ eventId, initial }: { eventId: string; init
     const response = await fetch('/api/admin/ticket-types', { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
     const json = await response.json().catch(() => ({}))
     setLoading(false)
-    if (!response.ok) { setError(errorMessage(json.error, 'Fehler beim Speichern.')); return false }
+    if (!response.ok) { setError(errorMessage(json.error, 'Could not save.')); return false }
     router.refresh()
     return true
   }
@@ -34,24 +34,24 @@ export function TicketTypesManager({ eventId, initial }: { eventId: string; init
 
   return (
     <section className="mt-16">
-      <h2 className="mb-5 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Ticket-Typen ({initial.length})</h2>
+      <h2 className="mb-5 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Ticket typeen ({initial.length})</h2>
       <div className="mb-8 flex flex-col divide-y divide-white/5">
         {initial.map((type) => (
           <div key={type.id} className="flex flex-wrap items-center gap-4 py-3">
             <span className={`flex-1 font-sans text-sm ${type.is_active ? 'text-ash' : 'text-white/25 line-through'}`}>{type.name}</span>
-            <span className="font-sans text-[11px] text-mist">{(type.price_cents / 100).toFixed(2).replace('.', ',')} € · {type.capacity_per_ticket} {type.capacity_per_ticket === 1 ? 'Platz' : 'Plätze'}{type.max_tickets ? ` · max. ${type.max_tickets}` : ''}</span>
-            <button type="button" disabled={loading} onClick={() => call('PATCH', { id: type.id, is_active: !type.is_active })} className="font-sans text-[10px] tracking-[0.2em] text-mist uppercase hover:text-ash disabled:opacity-30">{type.is_active ? 'Deaktivieren' : 'Aktivieren'}</button>
+            <span className="font-sans text-[11px] text-mist">{(type.price_cents / 100).toFixed(2).replace('.', ',')} € · {type.capacity_per_ticket} {type.capacity_per_ticket === 1 ? 'Spot' : 'Spots'}{type.max_tickets ? ` · max. ${type.max_tickets}` : ''}</span>
+            <button type="button" disabled={loading} onClick={() => call('PATCH', { id: type.id, is_active: !type.is_active })} className="font-sans text-[10px] tracking-[0.2em] text-mist uppercase hover:text-ash disabled:opacity-30">{type.is_active ? 'Deactivate' : 'Activate'}</button>
           </div>
         ))}
       </div>
       <div className="grid grid-cols-2 gap-4">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className={inputClass} />
-        <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Preis in €" inputMode="decimal" className={inputClass} />
-        <input value={capacity} onChange={(e) => setCapacity(e.target.value)} type="number" min={1} placeholder="Plätze pro Ticket" className={inputClass} />
-        <input value={maximum} onChange={(e) => setMaximum(e.target.value)} type="number" min={1} placeholder="Max. Plätze (optional)" className={inputClass} />
+        <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price in €" inputMode="decimal" className={inputClass} />
+        <input value={capacity} onChange={(e) => setCapacity(e.target.value)} type="number" min={1} placeholder="Spots per ticket" className={inputClass} />
+        <input value={maximum} onChange={(e) => setMaximum(e.target.value)} type="number" min={1} placeholder="Max. spots (optional)" className={inputClass} />
       </div>
       {error && <p role="alert" className="mt-4 font-sans text-[11px] text-white/50">{error}</p>}
-      <button type="button" onClick={create} disabled={loading || !name || !price} className="mt-5 font-sans text-[10px] tracking-[0.2em] text-mist uppercase hover:text-ash disabled:opacity-30">{loading ? '…' : '+ Ticket-Typ hinzufügen'}</button>
+      <button type="button" onClick={create} disabled={loading || !name || !price} className="mt-5 font-sans text-[10px] tracking-[0.2em] text-mist uppercase hover:text-ash disabled:opacity-30">{loading ? '…' : '+ Add ticket type'}</button>
     </section>
   )
 }

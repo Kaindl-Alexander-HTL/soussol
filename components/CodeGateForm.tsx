@@ -107,12 +107,12 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="deine@mail.at"
+            placeholder="you@example.com"
             autoComplete="username"
             autoFocus
             disabled={loading}
             className="w-full border-b border-white/15 bg-transparent pb-2 text-center font-sans text-sm font-light text-spark placeholder-white/25 outline-none transition-colors focus:border-white/35 disabled:opacity-40"
-            aria-label="E-Mail"
+            aria-label="Email"
           />
           <div className="flex w-full items-center gap-3">
             <input
@@ -121,17 +121,17 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Passwort"
+              placeholder="Password"
               autoComplete="current-password"
               disabled={loading}
               className="w-full border-b border-white/15 bg-transparent pb-2 text-center font-sans text-sm font-light text-spark placeholder-white/25 outline-none transition-colors focus:border-white/35 disabled:opacity-40"
-              aria-label="Passwort"
+              aria-label="Password"
             />
             <button
               type="submit"
               disabled={loading || !email.trim() || !password}
               className="font-sans text-base text-white/25 transition-all duration-300 hover:text-white/70 disabled:opacity-0"
-              aria-label="Einloggen"
+              aria-label="Log in"
             >
               →
             </button>
@@ -139,7 +139,7 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
         </form>
       ) : (
       <div
-        className="flex items-center gap-5 transition-transform"
+        className="relative transition-transform"
         style={shaking ? { animation: 'shake 0.45s ease-in-out' } : undefined}
       >
         <input
@@ -157,13 +157,13 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
           spellCheck={false}
           disabled={loading}
           className="w-44 border-b border-white/15 bg-transparent pb-2 text-center font-serif italic text-2xl tracking-widest text-spark placeholder-white/25 outline-none transition-all duration-500 focus:border-white/35 disabled:opacity-40 sm:w-56 sm:text-3xl"
-          aria-label="Zugangscode oder Token eingeben"
+          aria-label="Enter access code or token"
         />
         <button
           onClick={submit}
           disabled={loading || !code.trim()}
-          className="font-sans text-base text-white/25 transition-all duration-300 hover:text-white/70 disabled:opacity-0"
-          aria-label="Bestätigen"
+          className="absolute left-full top-1/2 ml-5 -translate-y-1/2 font-sans text-base text-white/25 transition-all duration-300 hover:text-white/70 disabled:opacity-0"
+          aria-label="Confirm"
         >
           →
         </button>
@@ -175,17 +175,17 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
         onClick={() => setMode(mode === 'code' ? 'password' : 'code')}
         className="mt-10 font-sans text-[10px] tracking-[0.25em] text-white/30 uppercase transition-colors hover:text-white/60"
       >
-        {mode === 'code' ? 'Mit Passwort einloggen' : 'Mit Code einloggen'}
+        {mode === 'code' ? 'Log in with password' : 'Log in with code'}
       </button>
 
       {/* Zugang verloren — erst auf Klick, damit die Seite karg bleibt */}
       <div className="mt-8 flex min-h-[3.5rem] w-full max-w-xs flex-col items-center px-6">
         {recoverSent ? (
           <p className="text-center font-sans text-[11px] font-light leading-relaxed text-mist">
-            Falls es zu dieser Adresse einen Zugang gibt, liegt er gleich im Postfach.
+            If this address has access, the link will arrive in your inbox shortly.
           </p>
         ) : recoverOpen ? (
-          <div className="flex w-full items-center gap-3">
+          <div className="relative w-full">
             <input
               id="recovery-email"
               name="email"
@@ -193,18 +193,18 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
               value={recoverEmail}
               onChange={(e) => setRecoverEmail(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && recover()}
-              placeholder="deine@mail.at"
+              placeholder="you@example.com"
               autoComplete="email"
               autoFocus
               disabled={recoverLoading}
               className="w-full border-b border-white/15 bg-transparent pb-1.5 text-center font-sans text-xs font-light text-ash placeholder-white/20 outline-none transition-colors focus:border-white/35 disabled:opacity-40"
-              aria-label="E-Mail-Adresse für den Zugangslink"
+              aria-label="Email address for the access link"
             />
             <button
               onClick={recover}
               disabled={recoverLoading || !recoverEmail.trim()}
-              className="font-sans text-sm text-white/25 transition-colors hover:text-white/70 disabled:opacity-0"
-              aria-label="Zugang schicken"
+              className="absolute left-full top-1/2 ml-3 -translate-y-1/2 font-sans text-sm text-white/25 transition-colors hover:text-white/70 disabled:opacity-0"
+              aria-label="Send access link"
             >
               →
             </button>
@@ -214,7 +214,7 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
             onClick={() => setRecoverOpen(true)}
             className="font-sans text-[10px] tracking-[0.25em] text-white/15 uppercase transition-colors hover:text-white/35"
           >
-            Passwort / Zugang vergessen?
+            Forgot password / access?
           </button>
         )}
       </div>
@@ -224,7 +224,7 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
         href="/"
         className="absolute bottom-10 left-1/2 -translate-x-1/2 font-sans text-[10px] tracking-[0.3em] text-white/15 uppercase transition-colors hover:text-white/30"
       >
-        ← Zurück
+        ← Back
       </Link>
     </main>
   )

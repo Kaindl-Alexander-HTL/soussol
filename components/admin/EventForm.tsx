@@ -3,6 +3,7 @@
 import { errorMessage } from '@/lib/form-error'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { fromViennaDatetimeLocal, toViennaDatetimeLocal } from '@/lib/date-time'
 
 type Sport = 'running' | 'cycling' | 'volleyball' | 'other'
 type Status = 'upcoming' | 'past' | 'cancelled'
@@ -41,7 +42,7 @@ const defaultValues: EventFormValues = {
 
 const SPORTS: { value: Sport; label: string }[] = [
   { value: 'running', label: 'Running' },
-  { value: 'cycling', label: 'Rennrad' },
+  { value: 'cycling', label: 'Road cycling' },
   { value: 'volleyball', label: 'Volleyball' },
   { value: 'other', label: 'Other' },
 ]
@@ -52,18 +53,6 @@ const STATUSES: { value: Status; label: string }[] = [
   { value: 'cancelled', label: 'Cancelled' },
 ]
 
-function toLocalDatetime(iso: string): string {
-  if (!iso) return ''
-  const d = new Date(iso)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
-
-function toIso(local: string): string | null {
-  if (!local) return null
-  return new Date(local).toISOString()
-}
-
 export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { id?: string } }) {
   const router = useRouter()
   const isEdit = !!initial?.id
@@ -71,8 +60,8 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
   const [values, setValues] = useState<EventFormValues>({
     ...defaultValues,
     ...initial,
-    starts_at: toLocalDatetime(initial?.starts_at ?? ''),
-    ends_at: toLocalDatetime(initial?.ends_at ?? ''),
+    starts_at: toViennaDatetimeLocal(initial?.starts_at ?? ''),
+    ends_at: toViennaDatetimeLocal(initial?.ends_at ?? ''),
   })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -88,12 +77,23 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
     setLoading(true)
     setError('')
 
+    let startsAt: string
+    let endsAt: string | null
+    try {
+      startsAt = fromViennaDatetimeLocal(values.starts_at)
+      endsAt = values.ends_at ? fromViennaDatetimeLocal(values.ends_at) : null
+    } catch {
+      setError('Enter a valid local date and time for Vienna.')
+      setLoading(false)
+      return
+    }
+
     const payload = {
       ...(isEdit ? { id: initial!.id } : {}),
       title: values.title,
       sport: values.sport,
-      starts_at: toIso(values.starts_at)!,
-      ends_at: toIso(values.ends_at),
+      starts_at: startsAt,
+      ends_at: endsAt,
       meeting_point: values.meeting_point || null,
       description: values.description || null,
       max_participants: values.max_participants ? parseInt(values.max_participants) : null,
@@ -112,7 +112,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
 
     if (!res.ok) {
       const json = await res.json().catch(() => ({}))
-      setError(errorMessage(json.error, 'Fehler beim Speichern.'))
+      setError(errorMessage(json.error, 'Could not save.'))
       setLoading(false)
       return
     }
@@ -123,7 +123,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
 
   async function deleteEvent() {
     if (!initial?.id || deleting) return
-    if (!confirm('Event wirklich löschen?')) return
+    if (!confirm('Delete this event?')) return
     setDeleting(true)
     await fetch('/api/admin/events', {
       method: 'DELETE',
@@ -137,7 +137,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
   return (
     <form onSubmit={submit} className="flex max-w-xl flex-col gap-8">
       {/* Title */}
-      <Field label="Titel *">
+      <Field label="Title *">
         <input
           type="text"
           value={values.title}
@@ -148,7 +148,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
       </Field>
 
       {/* Sport */}
-      <Field label="Sportart">
+      <Field label="Sport">
         <div className="flex gap-2 flex-wrap">
           {SPORTS.map(({ value, label }) => (
             <button
@@ -178,7 +178,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
             className={inputClass}
           />
         </Field>
-        <Field label="Ende">
+        <Field label="End">
           <input
             type="datetime-local"
             value={values.ends_at}
@@ -189,18 +189,18 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
       </div>
 
       {/* Meeting point */}
-      <Field label="Treffpunkt">
+      <Field label="Meeting point">
         <input
           type="text"
           value={values.meeting_point}
           onChange={(e) => set('meeting_point', e.target.value)}
           className={inputClass}
-          placeholder="z.B. Stadtplatz Linz"
+          placeholder="e.g. Stadtplatz Linz"
         />
       </Field>
 
       {/* Description */}
-      <Field label="Beschreibung">
+      <Field label="Description">
         <textarea
           value={values.description}
           onChange={(e) => set('description', e.target.value)}
@@ -210,30 +210,30 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
       </Field>
 
       {/* Max participants */}
-      <Field label="Max. Teilnehmer">
+      <Field label="Max. participants">
         <input
           type="number"
           min={1}
           value={values.max_participants}
           onChange={(e) => set('max_participants', e.target.value)}
           className={inputClass}
-          placeholder="leer = unbegrenzt"
+          placeholder="empty = unlimited"
         />
       </Field>
 
       {/* External signup URL (z.B. Turnier über Partner) */}
-      <Field label="Externe Anmeldung (URL)">
+      <Field label="External registration (URL)">
         <input
           type="url"
           value={values.external_signup_url}
           onChange={(e) => set('external_signup_url', e.target.value)}
           className={inputClass}
-          placeholder="leer = interne Anmeldung. Sonst: https://…"
+          placeholder="empty = internal registration; otherwise: https://…"
         />
       </Field>
 
       {/* Registration enabled */}
-      <Field label="Ticket-Verkauf">
+      <Field label="Ticket sales">
         <button
           type="button"
           onClick={() => set('ticketing_enabled', !values.ticketing_enabled)}
@@ -242,17 +242,17 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
           }`}
         >
           <span className={`h-2 w-2 rounded-full ${values.ticketing_enabled ? 'bg-spark' : 'bg-white/15'}`} />
-          {values.ticketing_enabled ? 'Aktiv' : 'Inaktiv'}
+          {values.ticketing_enabled ? 'Active' : 'Inactive'}
         </button>
         {values.ticketing_enabled && (
           <p className="mt-2 font-sans text-[10px] leading-relaxed text-white/30">
-            Ticket-Typen nach dem Speichern unten verwalten. Die kostenlose Anmeldung wird dann ersetzt.
+            After saving, manage ticket types below. Ticket sales replace free registration.
           </p>
         )}
       </Field>
 
       {/* Registration enabled */}
-      <Field label="Anmeldung">
+      <Field label="Registration">
         <button
           type="button"
           onClick={() => set('registration_enabled', !values.registration_enabled)}
@@ -265,12 +265,12 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
               values.registration_enabled ? 'border-spark bg-spark/20' : 'border-white/20 bg-transparent'
             }`}
           />
-          {values.registration_enabled ? 'Aktiviert' : 'Deaktiviert'}
+          {values.registration_enabled ? 'Enabled' : 'Disabled'}
         </button>
       </Field>
 
       {/* Sichtbarkeit */}
-      <Field label="Sichtbarkeit">
+      <Field label="Visibility">
         <button
           type="button"
           onClick={() => set('visibility', values.visibility === 'outer' ? 'public' : 'outer')}
@@ -283,12 +283,12 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
               values.visibility === 'outer' ? 'border-spark bg-spark/20' : 'border-white/20 bg-transparent'
             }`}
           />
-          {values.visibility === 'outer' ? 'Nur Outer Circle' : 'Öffentlich'}
+          {values.visibility === 'outer' ? 'Outer Circle only' : 'Public'}
         </button>
         <p className="mt-2 font-sans text-[10px] font-light leading-relaxed text-mist">
           {values.visibility === 'outer'
-            ? 'Nur eingeloggte Mitglieder sehen dieses Event. Gäste bekommen es weder auf /upcoming noch über die direkte URL.'
-            : 'Jeder sieht dieses Event.'}
+            ? 'Only signed-in members can see this event. Guests cannot access it from /upcoming or by direct URL.'
+            : 'Everyone can see this event.'}
         </p>
       </Field>
 
@@ -323,7 +323,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
           disabled={loading}
           className="font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark disabled:opacity-30"
         >
-          {loading ? '...' : isEdit ? 'Speichern →' : 'Erstellen →'}
+          {loading ? '...' : isEdit ? 'Save →' : 'Create →'}
         </button>
         {isEdit && (
           <button
@@ -332,7 +332,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
             disabled={deleting}
             className="ml-auto font-sans text-[10px] tracking-[0.2em] text-white/20 uppercase transition-colors hover:text-white/50 disabled:opacity-30"
           >
-            {deleting ? '...' : 'Löschen'}
+            {deleting ? '...' : 'Delete'}
           </button>
         )}
       </div>

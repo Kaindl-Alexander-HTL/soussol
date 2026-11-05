@@ -46,7 +46,7 @@ export function TicketPurchaseForm({ eventId, ticketTypes }: { eventId: string; 
     })
     const json = await response.json().catch(() => ({}))
     if (!response.ok || typeof json.url !== 'string') {
-      setError(errorMessage(json.error, 'Checkout konnte nicht gestartet werden.'))
+      setError(errorMessage(json.error, 'Could not start checkout.'))
       setLoading(false)
       return
     }
@@ -57,28 +57,28 @@ export function TicketPurchaseForm({ eventId, ticketTypes }: { eventId: string; 
     <div className="border-t border-white/8 pt-12">
       <p className="mb-8 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Tickets</p>
       {!available.length ? (
-        <p className="font-sans text-sm text-mist">Ausverkauft.</p>
+        <p className="font-sans text-sm text-mist">Sold out.</p>
       ) : (
         <form onSubmit={submit} className="flex max-w-sm flex-col gap-7">
           <div className="flex flex-col gap-2">
-            <span className={labelClass}>Ticket-Typ *</span>
+            <span className={labelClass}>Ticket type *</span>
             {ticketTypes.map((type) => {
               const soldOut = type.remaining !== null && type.remaining < type.capacity_per_ticket
               return (
                 <button key={type.id} type="button" disabled={soldOut || loading} onClick={() => { setTicketTypeId(type.id); setQuantity(1) }}
                   className={`flex items-center justify-between border px-3 py-2 text-left font-sans text-sm transition-colors disabled:opacity-30 ${ticketTypeId === type.id ? 'border-white/40 text-spark' : 'border-white/10 text-mist hover:border-white/25'}`}>
                   <span>{type.name}</span>
-                  <span className="text-[11px]">{(type.price_cents / 100).toFixed(2).replace('.', ',')} €{soldOut ? ' · Ausverkauft' : ''}</span>
+                  <span className="text-[11px]">{(type.price_cents / 100).toFixed(2).replace('.', ',')} €{soldOut ? ' · Sold out' : ''}</span>
                 </button>
               )
             })}
           </div>
-          <label className="flex flex-col gap-2"><span className={labelClass}>Menge *</span><input type="number" min={1} max={maxQuantity} value={quantity} onChange={(e) => setQuantity(Math.max(1, Math.min(maxQuantity, Number(e.target.value) || 1)))} disabled={loading} className={inputClass} /></label>
+          <label className="flex flex-col gap-2"><span className={labelClass}>Quantity *</span><input type="number" min={1} max={maxQuantity} value={quantity} onChange={(e) => setQuantity(Math.max(1, Math.min(maxQuantity, Number(e.target.value) || 1)))} disabled={loading} className={inputClass} /></label>
           <label className="flex flex-col gap-2"><span className={labelClass}>Name *</span><input required maxLength={200} value={buyerName} onChange={(e) => setBuyerName(e.target.value)} disabled={loading} className={inputClass} /></label>
-          <label className="flex flex-col gap-2"><span className={labelClass}>E-Mail *</span><input type="email" required maxLength={200} value={buyerEmail} onChange={(e) => setBuyerEmail(e.target.value)} disabled={loading} className={inputClass} /></label>
+          <label className="flex flex-col gap-2"><span className={labelClass}>Email *</span><input type="email" required maxLength={200} value={buyerEmail} onChange={(e) => setBuyerEmail(e.target.value)} disabled={loading} className={inputClass} /></label>
           {error && <p role="alert" className="font-sans text-[11px] text-white/50">{error}</p>}
           <button type="submit" disabled={loading || !ticketTypeId} className="text-left font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark disabled:opacity-30">
-            {loading ? 'Weiterleitung …' : 'Sicher mit Stripe zahlen →'}
+            {loading ? 'Redirecting …' : 'Pay securely with Stripe →'}
           </button>
         </form>
       )}

@@ -21,7 +21,7 @@ const STATUS_OPTIONS: Array<{ value: ProductStatus; label: string; hint: string 
   { value: 'draft', label: 'Entwurf', hint: 'unsichtbar' },
   { value: 'teaser', label: 'Teaser', hint: 'verpixelt mit Schloss, nicht kaufbar' },
   { value: 'live', label: 'Live', hint: 'kaufbar' },
-  { value: 'sold_out', label: 'Ausverkauft', hint: 'sichtbar, nicht kaufbar' },
+  { value: 'sold_out', label: 'Sold out', hint: 'sichtbar, nicht kaufbar' },
 ]
 
 const inputClass = 'w-full border-b border-white/15 bg-transparent py-2 font-sans text-sm text-spark outline-none focus:border-white/35'
@@ -43,7 +43,7 @@ function useApi() {
     const json = await response.json().catch(() => ({}))
     setLoading(false)
     if (!response.ok) {
-      setError(errorMessage(json.error, 'Fehler beim Speichern.'))
+      setError(errorMessage(json.error, 'Could not save.'))
       return null
     }
     router.refresh()
@@ -67,7 +67,7 @@ export function NewProductForm() {
     <div>
       <div className="grid grid-cols-2 gap-4">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Produktname" className={inputClass} />
-        <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Preis in €" inputMode="decimal" className={inputClass} />
+        <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price in €" inputMode="decimal" className={inputClass} />
       </div>
       {error && <p role="alert" className="mt-4 font-sans text-[11px] text-white/50">{error}</p>}
       <button type="button" onClick={create} disabled={loading || !name || !price} className={`mt-5 ${actionClass}`}>
@@ -82,7 +82,7 @@ export function PickupButton({ orderId, pickedUp }: { orderId: string; pickedUp:
   return (
     <span className="flex flex-col items-end">
       <button type="button" disabled={loading} onClick={() => call('/api/admin/shop/orders', 'PATCH', { id: orderId, picked_up: !pickedUp })} className={actionClass}>
-        {pickedUp ? 'Rückgängig' : 'Abgeholt ✓'}
+        {pickedUp ? 'Undo' : 'Picked up ✓'}
       </button>
       {error && <span role="alert" className="mt-1 font-sans text-[10px] text-white/50">{error}</span>}
     </span>
@@ -137,7 +137,7 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
   }
 
   async function editStock(variantId: string, current: number | null) {
-    const value = prompt('Gesamtbestand (leer = unbegrenzt):', current === null ? '' : String(current))
+    const value = prompt('Gesamtbestand (leer = unlimited):', current === null ? '' : String(current))
     if (value === null) return
     await call('/api/admin/shop/variants', 'PATCH', { id: variantId, stock: value.trim() === '' ? null : Number(value) })
   }
@@ -148,7 +148,7 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className={inputClass} />
         <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Beschreibung (optional)" rows={3} className={inputClass} />
         <div className="grid grid-cols-2 gap-4">
-          <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Preis in €" inputMode="decimal" className={inputClass} />
+          <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price in €" inputMode="decimal" className={inputClass} />
           <input value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} type="number" placeholder="Reihenfolge" title="Reihenfolge im Karussell (klein = zuerst)" className={inputClass} />
         </div>
         <button
@@ -157,7 +157,7 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
           onClick={() => patch({ name, description: description.trim() || null, price_cents: euroToCents(price), sort_order: Number(sortOrder) || 0 })}
           className={`self-start ${actionClass}`}
         >
-          Speichern
+          Save
         </button>
       </section>
 
@@ -196,32 +196,32 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
       </section>
 
       <section>
-        <h2 className="mb-5 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Größen ({product.variants.length})</h2>
+        <h2 className="mb-5 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Sizes ({product.variants.length})</h2>
         <div className="mb-6 flex flex-col divide-y divide-white/5">
           {product.variants.map((variant) => (
             <div key={variant.id} className="flex flex-wrap items-center gap-4 py-3">
               <span className={`flex-1 font-sans text-sm ${variant.is_active ? 'text-ash' : 'text-white/25 line-through'}`}>{variant.label}</span>
               <span className="font-sans text-[11px] text-mist">
-                {variant.stock === null ? 'unbegrenzt' : `${variant.remaining} von ${variant.stock} übrig`}
+                {variant.stock === null ? 'unlimited' : `${variant.remaining} von ${variant.stock} left`}
               </span>
               <button type="button" disabled={loading} onClick={() => editStock(variant.id, variant.stock)} className={actionClass}>Bestand</button>
               <button type="button" disabled={loading} onClick={() => call('/api/admin/shop/variants', 'PATCH', { id: variant.id, is_active: !variant.is_active })} className={actionClass}>
-                {variant.is_active ? 'Deaktivieren' : 'Aktivieren'}
+                {variant.is_active ? 'Deactivate' : 'Activate'}
               </button>
             </div>
           ))}
         </div>
         <div className="grid grid-cols-2 gap-4">
-          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Größe (z. B. M, One Size)" className={inputClass} />
-          <input value={stock} onChange={(e) => setStock(e.target.value)} type="number" min={0} placeholder="Bestand (leer = unbegrenzt)" className={inputClass} />
+          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Size (e.g. M, One Size)" className={inputClass} />
+          <input value={stock} onChange={(e) => setStock(e.target.value)} type="number" min={0} placeholder="Bestand (leer = unlimited)" className={inputClass} />
         </div>
-        <button type="button" onClick={addVariant} disabled={loading || !label} className={`mt-5 ${actionClass}`}>+ Größe hinzufügen</button>
+        <button type="button" onClick={addVariant} disabled={loading || !label} className={`mt-5 ${actionClass}`}>+ Add size</button>
       </section>
 
       {error && <p role="alert" className="font-sans text-[11px] text-white/50">{error}</p>}
 
       <button type="button" onClick={remove} disabled={loading} className="self-start font-sans text-[10px] tracking-[0.2em] text-white/25 uppercase hover:text-white/60 disabled:opacity-30">
-        Produkt löschen
+        Delete product
       </button>
     </div>
   )

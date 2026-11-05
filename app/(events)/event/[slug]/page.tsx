@@ -3,15 +3,17 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { getEventAccess } from '@/lib/events'
+import { expirePastEvents } from '@/lib/expire-events'
+import { getCurrentMember } from '@/lib/member'
+import { findRegistrationByEmail } from '@/lib/registration'
 import { RegistrationForm } from '@/components/RegistrationForm'
 import { TicketPurchaseForm, type TicketTypeWithAvailability } from '@/components/TicketPurchaseForm'
 import { getRemainingTicketSpots } from '@/lib/tickets'
-import { format } from 'date-fns'
-import { de } from 'date-fns/locale'
+import { formatVienna } from '@/lib/date-time'
 
 const SPORT_LABELS: Record<string, string> = {
   running: 'Running',
-  cycling: 'Rennrad',
+  cycling: 'Road cycling',
   volleyball: 'Volleyball',
   other: 'Other',
 }
@@ -41,6 +43,7 @@ export default async function EventPage({
 }) {
   const { slug } = await params
   const { ticket } = await searchParams
+  await expirePastEvents()
   // Outer-Circle-Events sind auch über die direkte URL nicht erreichbar:
   // Gäste bekommen 404 statt eines Hinweises, dass es das Event gibt.
   const { db, visibilities } = await getEventAccess()
@@ -89,9 +92,21 @@ export default async function EventPage({
     spotsLeft = Math.max(0, event.max_participants - (count ?? 0))
   }
 
-  const dateStr = format(new Date(event.starts_at), 'eeee, d. MMMM yyyy', { locale: de })
-  const timeStr = format(new Date(event.starts_at), 'HH:mm')
-  const endsStr = event.ends_at ? format(new Date(event.ends_at), 'HH:mm') : null
+  // Signed-in members get a one-click sign-up instead of the guest form.
+  const member = await getCurrentMember()
+  let memberRegistration: { is_waitlist: boolean } | undefined
+  if (member && registrationOpen && !event.external_signup_url) {
+    const { data: registrations } = await supabaseAdmin
+      .from('registrations')
+      .select('email, is_waitlist')
+      .eq('event_id', event.id)
+      .not('email', 'is', null)
+    memberRegistration = findRegistrationByEmail(registrations ?? [], member.email)
+  }
+
+  const dateStr = formatVienna(event.starts_at, 'eeee, d MMMM yyyy')
+  const timeStr = formatVienna(event.starts_at, 'HH:mm')
+  const endsStr = event.ends_at ? formatVienna(event.ends_at, 'HH:mm') : null
 
   return (
     <div className="px-6 pb-32 pt-16 sm:pt-24 sm:px-12 md:px-20 lg:px-32">
@@ -133,17 +148,17 @@ export default async function EventPage({
 
       {ticket === 'success' && (
         <p className="mb-10 border border-white/10 px-4 py-3 font-sans text-sm text-ash">
-          Zahlung eingegangen. Sobald Stripe sie bestätigt, kommt dein Ticket per E-Mail.
+          Once Stripe confirms your payment, your ticket will arrive by email.
         </p>
       )}
       {ticket === 'cancelled' && (
-        <p className="mb-10 font-sans text-sm text-mist">Checkout abgebrochen — es wurde nichts verrechnet.</p>
+        <p className="mb-10 font-sans text-sm text-mist">Checkout cancelled — you have not been charged.</p>
       )}
 
       {/* Capacity hint — nur beim internen RSVP-Flow */}
       {!event.external_signup_url && registrationOpen && spotsLeft !== null && (
         <p className="mb-8 font-sans text-[11px] tracking-[0.15em] text-mist uppercase">
-          {spotsLeft === 0 ? 'Ausgebucht — Warteliste möglich' : `${spotsLeft} Plätze verfügbar`}
+          {spotsLeft === 0 ? 'Sold out — waitlist available' : `${spotsLeft} spots available`}
         </p>
       )}
 
@@ -158,7 +173,7 @@ export default async function EventPage({
             rel="noopener noreferrer"
             className="group inline-flex items-center gap-3 font-sans text-[11px] tracking-[0.35em] text-ash uppercase transition-colors duration-500 hover:text-spark"
           >
-            <span>Anmelden</span>
+            <span>Sign up</span>
             <span
               className="inline-block transition-transform duration-500 group-hover:translate-x-1.5"
               aria-hidden="true"
@@ -168,10 +183,14 @@ export default async function EventPage({
           </a>
         </div>
       ) : registrationOpen ? (
-        <RegistrationForm eventId={event.id} />
+        <RegistrationForm
+          eventId={event.id}
+          member={member ? { name: member.name } : null}
+          registered={memberRegistration ? (memberRegistration.is_waitlist ? 'waitlist' : 'success') : null}
+        />
       ) : (
         <p className="border-t border-white/8 pt-10 font-sans text-sm text-mist">
-          Keine Anmeldung notwendig.
+          No registration required.
         </p>
       )}
     </div>

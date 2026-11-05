@@ -19,7 +19,7 @@ const schema = z.object({
 
 export async function POST(request: NextRequest) {
   const member = await getCurrentMember()
-  if (!hasArchiveAccess(member)) return NextResponse.json({ error: 'Nur für Mitglieder.' }, { status: 403 })
+  if (!hasArchiveAccess(member)) return NextResponse.json({ error: 'Members only.' }, { status: 403 })
 
   try {
     const limit = await checkRateLimits(request, [
@@ -36,10 +36,10 @@ export async function POST(request: NextRequest) {
     body = await readJsonBody(request, 8 * 1024)
   } catch (error) {
     const status = error instanceof RequestBodyError ? error.status : 400
-    return NextResponse.json({ error: 'Ungültige Anfrage.' }, { status })
+    return NextResponse.json({ error: 'Invalid request.' }, { status })
   }
   const parsed = schema.safeParse(body)
-  if (!parsed.success) return NextResponse.json({ error: 'Warenkorb ungültig.' }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: 'Invalid cart.' }, { status: 400 })
 
   const orderId = randomUUID()
   const { error: reserveError } = await supabaseAdmin.rpc('reserve_shop_order', {
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
       .from('shop_order_items')
       .select('quantity, unit_price_cents, product_variants(label, products(name))')
       .eq('order_id', orderId)
-    if (itemsError || !items?.length) throw new Error(itemsError?.message ?? 'Keine Positionen')
+    if (itemsError || !items?.length) throw new Error(itemsError?.message ?? 'No items')
 
     const session = await getStripe().checkout.sessions.create(
       {
@@ -97,6 +97,6 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     await supabaseAdmin.from('shop_orders').update({ status: 'failed' }).eq('id', orderId)
     console.error('[shop-checkout] Stripe-Session fehlgeschlagen:', error instanceof Error ? error.message : error)
-    return NextResponse.json({ error: 'Checkout konnte nicht gestartet werden.' }, { status: 502 })
+    return NextResponse.json({ error: 'Could not start checkout.' }, { status: 502 })
   }
 }

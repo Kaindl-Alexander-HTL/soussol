@@ -17,8 +17,8 @@ export function SetPasswordForm({ email, hasPassword, needsCurrent }: { email: s
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
-    if (password.length < MIN_LENGTH) return setError(`Mindestens ${MIN_LENGTH} Zeichen.`)
-    if (password !== repeat) return setError('Die Passwörter stimmen nicht überein.')
+    if (password.length < MIN_LENGTH) return setError(`At least ${MIN_LENGTH} characters.`)
+    if (password !== repeat) return setError('The passwords do not match.')
     setLoading(true)
     setError('')
     const response = await fetch('/api/member/password', {
@@ -28,7 +28,7 @@ export function SetPasswordForm({ email, hasPassword, needsCurrent }: { email: s
     })
     const json = await response.json().catch(() => ({}))
     if (!response.ok) {
-      setError(errorMessage(json.error, 'Passwort konnte nicht gespeichert werden.'))
+      setError(errorMessage(json.error, 'Could not save password.'))
       setLoading(false)
       return
     }
@@ -42,27 +42,27 @@ export function SetPasswordForm({ email, hasPassword, needsCurrent }: { email: s
   return (
     <div className="flex min-h-screen items-center justify-center px-6 pt-20 pb-28">
       <form onSubmit={submit} className="w-full max-w-xs">
-        <h1 className="font-serif italic text-3xl text-paper">{hasPassword ? 'Neues Passwort.' : 'Passwort festlegen.'}</h1>
+        <h1 className="font-serif italic text-3xl text-paper">{hasPassword ? 'New password.' : 'Set a password.'}</h1>
         <p className="mt-3 font-sans text-[12px] leading-relaxed text-smoke">
           {hasPassword
-            ? 'Alle anderen Geräte werden dabei abgemeldet. Altes Passwort vergessen? Abmelden und auf der Login-Seite „Passwort vergessen“ wählen.'
-            : 'Ab dann kommst du mit deiner E-Mail und diesem Passwort rein. Der Code aus der Mail funktioniert danach nicht mehr.'}
+            ? 'This logs out all other devices. Forgot your old password? Log out and choose “Forgot password / access?” on the login page.'
+            : 'You can then log in with your email and password. The code from the email will stop working.'}
         </p>
         {/* Hidden username field so password managers save the right account */}
         <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
         <div className="mt-10 flex flex-col gap-6">
           {needsCurrent && (
-            <input type="password" value={current} onChange={(e) => setCurrent(e.target.value)} placeholder="Aktuelles Passwort" autoComplete="current-password" autoFocus disabled={loading} className={inputClass} aria-label="Aktuelles Passwort" />
+            <input type="password" value={current} onChange={(e) => setCurrent(e.target.value)} placeholder="Current password" autoComplete="current-password" autoFocus disabled={loading} className={inputClass} aria-label="Current password" />
           )}
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={`Passwort (min. ${MIN_LENGTH} Zeichen)`} autoComplete="new-password" autoFocus={!needsCurrent} disabled={loading} className={inputClass} aria-label="Neues Passwort" />
-          <input type="password" value={repeat} onChange={(e) => setRepeat(e.target.value)} placeholder="Wiederholen" autoComplete="new-password" disabled={loading} className={inputClass} aria-label="Passwort wiederholen" />
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={`Password (min. ${MIN_LENGTH} characters)`} autoComplete="new-password" autoFocus={!needsCurrent} disabled={loading} className={inputClass} aria-label="New password" />
+          <input type="password" value={repeat} onChange={(e) => setRepeat(e.target.value)} placeholder="Repeat" autoComplete="new-password" disabled={loading} className={inputClass} aria-label="Repeat password" />
         </div>
         {error && <p role="alert" className="mt-5 font-sans text-[12px] text-white/60">{error}</p>}
         <button type="submit" disabled={loading || !password || !repeat || (needsCurrent && !current)} className="mt-10 w-full bg-paper py-3.5 font-sans text-[11px] tracking-[0.25em] text-ink uppercase disabled:opacity-40">
-          {loading ? '…' : 'Speichern'}
+          {loading ? '…' : 'Save'}
         </button>
         <Link href="/archive" className="mt-6 block text-center font-sans text-[10px] tracking-[0.25em] text-white/25 uppercase transition-colors hover:text-white/50">
-          Später
+          Later
         </Link>
       </form>
     </div>

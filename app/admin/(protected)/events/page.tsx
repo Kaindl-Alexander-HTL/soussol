@@ -2,10 +2,10 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getAdminClient } from '@/lib/admin'
-import { format } from 'date-fns'
-import { de } from 'date-fns/locale'
+import { formatVienna } from '@/lib/date-time'
 import { DeleteEventButton } from '@/components/admin/DeleteEventButton'
 import { EventStatusActions } from '@/components/admin/EventStatusActions'
+import { expirePastEvents } from '@/lib/expire-events'
 
 export const metadata: Metadata = { title: 'Events — SOUS SOL Admin' }
 
@@ -19,7 +19,7 @@ const TABS: { value: Tab; label: string }[] = [
 
 const SPORT_LABELS: Record<string, string> = {
   running: 'Running',
-  cycling: 'Rennrad',
+  cycling: 'Road cycling',
   volleyball: 'Volleyball',
   other: 'Other',
 }
@@ -34,6 +34,7 @@ export default async function EventsPage({
 
   const supabase = await getAdminClient()
   if (!supabase) redirect('/admin/login')
+  await expirePastEvents()
 
   const [{ data: events }, { data: regCounts }] = await Promise.all([
     supabase
@@ -59,7 +60,7 @@ export default async function EventsPage({
           href="/admin/events/new"
           className="font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
         >
-          + Neu
+          + New
         </Link>
       </div>
 
@@ -82,7 +83,7 @@ export default async function EventsPage({
 
       {/* List */}
       {!events?.length ? (
-        <p className="font-sans text-sm text-mist">Keine Events.</p>
+        <p className="font-sans text-sm text-mist">No events.</p>
       ) : (
         <div className="flex flex-col divide-y divide-white/5">
           {events.map((event) => (
@@ -92,7 +93,7 @@ export default async function EventsPage({
                 className="flex flex-1 items-center gap-6 transition-colors"
               >
                 <span className="w-28 shrink-0 font-sans text-[11px] text-mist">
-                  {format(new Date(event.starts_at), 'd. MMM yyyy', { locale: de })}
+                  {formatVienna(event.starts_at, 'd MMM yyyy')}
                 </span>
                 <span className="flex-1 font-sans text-sm font-light text-ash group-hover:text-spark transition-colors">
                   {event.title}
@@ -102,7 +103,7 @@ export default async function EventsPage({
                 </span>
                 {event.registration_enabled && (
                   <span className="font-sans text-[11px] text-mist">
-                    {countMap[event.id] ?? 0} Anm.
+                    {countMap[event.id] ?? 0} reg.
                   </span>
                 )}
               </Link>

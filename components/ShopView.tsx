@@ -98,7 +98,7 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
     })
     const json = await response.json().catch(() => ({}))
     if (!response.ok || typeof json.url !== 'string') {
-      setError(errorMessage(json.error, 'Checkout konnte nicht gestartet werden.'))
+      setError(errorMessage(json.error, 'Could not start checkout.'))
       setPaying(false)
       return
     }
@@ -115,12 +115,12 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
 
       {notice === 'success' && (
         <p role="status" className="mx-auto mt-8 max-w-md border border-white/10 px-5 py-3 text-center font-sans text-sm text-ash">
-          Danke! Deine Bestellung ist bezahlt — die Bestätigung mit Bestellnummer kommt per E-Mail.
+          Thank you! Your order is paid — confirmation with your order number will arrive by email.
         </p>
       )}
       {notice === 'cancelled' && (
         <p role="status" className="mx-auto mt-8 max-w-md border border-white/10 px-5 py-3 text-center font-sans text-sm text-smoke">
-          Zahlung abgebrochen. Dein Warenkorb ist noch da.
+          Payment cancelled. Your cart is still here.
         </p>
       )}
 
@@ -141,7 +141,7 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
             exit={{ y: 40, opacity: 0 }}
             className="fixed inset-x-4 bottom-20 z-40 mx-auto flex max-w-md items-center justify-between border border-white/15 bg-paper px-6 py-4 text-ink sm:bottom-8"
           >
-            <span className="font-sans text-[11px] tracking-[0.25em] uppercase">Warenkorb · {count}</span>
+            <span className="font-sans text-[11px] tracking-[0.25em] uppercase">Cart · {count}</span>
             <span className="font-sans text-sm">{euro(total)} →</span>
           </motion.button>
         )}
@@ -158,8 +158,8 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
         )}
       </Sheet>
 
-      <Sheet open={cartOpen} onClose={() => setCartOpen(false)} label="Warenkorb">
-        <h2 className="font-serif italic text-3xl text-paper">Warenkorb</h2>
+      <Sheet open={cartOpen} onClose={() => setCartOpen(false)} label="Cart">
+        <h2 className="font-serif italic text-3xl text-paper">Cart</h2>
         {cart.length === 0 ? (
           <p className="mt-6 font-sans text-sm text-smoke">Leer.</p>
         ) : (
@@ -187,10 +187,10 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
               <span className="font-sans text-[10px] tracking-[0.3em] text-smoke uppercase">Summe</span>
               <span className="font-sans text-lg text-paper">{euro(total)}</span>
             </div>
-            <p className="mt-3 font-sans text-[11px] text-smoke">Abholung beim nächsten SOUS SOL Event. Kein Versand.</p>
+            <p className="mt-3 font-sans text-[11px] text-smoke">Pick up at the next SOUS SOL event. No shipping.</p>
             {error && <p role="alert" className="mt-4 font-sans text-sm text-white/70">{error}</p>}
             <button type="button" onClick={checkout} disabled={paying} className="mt-6 w-full bg-paper py-4 font-sans text-[11px] tracking-[0.25em] text-ink uppercase disabled:opacity-50">
-              {paying ? '…' : 'Sicher mit Stripe zahlen →'}
+              {paying ? '…' : 'Pay securely with Stripe →'}
             </button>
           </>
         )}
@@ -284,9 +284,9 @@ function Carousel({ products, onOpen }: { products: Product[]; onOpen: (product:
       </div>
 
       <div className="mt-6 flex items-center justify-center gap-8">
-        <button type="button" onClick={() => step(-1)} className="hidden font-sans text-smoke hover:text-paper sm:block" aria-label="Zurück">←</button>
+        <button type="button" onClick={() => step(-1)} className="hidden font-sans text-smoke hover:text-paper sm:block" aria-label="Back">←</button>
         <p className="font-sans text-[10px] tracking-[0.4em] text-mist uppercase">Swipe to explore</p>
-        <button type="button" onClick={() => step(1)} className="hidden font-sans text-smoke hover:text-paper sm:block" aria-label="Weiter">→</button>
+        <button type="button" onClick={() => step(1)} className="hidden font-sans text-smoke hover:text-paper sm:block" aria-label="Next">→</button>
       </div>
     </div>
   )
@@ -327,7 +327,7 @@ function ProductDetail({
 
       {buyable && options.length > 0 ? (
         <>
-          <p className="mt-8 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Größe</p>
+          <p className="mt-8 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Size</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {options.map((option) => (
               <button
@@ -354,15 +354,15 @@ function ProductDetail({
               onClick={() => variant && onAdd(variant.id)}
               className="flex-1 bg-paper py-4 font-sans text-[11px] tracking-[0.25em] text-ink uppercase disabled:opacity-40"
             >
-              {variant && quantityOf(variant.id) > 0 ? `In den Warenkorb (${quantityOf(variant.id)})` : 'In den Warenkorb'}
+              {variant && quantityOf(variant.id) > 0 ? `Add to cart (${quantityOf(variant.id)})` : 'Add to cart'}
             </button>
             <button type="button" onClick={onDone} className="border border-white/15 px-5 font-sans text-[11px] tracking-[0.2em] text-ash uppercase hover:border-white/40">
-              Zum Warenkorb
+              View cart
             </button>
           </div>
         </>
       ) : (
-        <p className="mt-8 font-sans text-sm text-smoke">Ausverkauft.</p>
+        <p className="mt-8 font-sans text-sm text-smoke">Sold out.</p>
       )}
     </div>
   )
@@ -395,7 +395,7 @@ function Sheet({ open, onClose, label, children }: { open: boolean; onClose: () 
               aria-label={label}
               className="pointer-events-auto max-h-[90vh] w-full max-w-lg overflow-y-auto border-t border-white/10 bg-ink px-6 pt-6 pb-10 sm:border"
             >
-              <button type="button" onClick={onClose} className="mb-4 ml-auto block font-sans text-[10px] tracking-[0.2em] text-smoke uppercase hover:text-paper">Schließen ✕</button>
+              <button type="button" onClick={onClose} className="mb-4 ml-auto block font-sans text-[10px] tracking-[0.2em] text-smoke uppercase hover:text-paper">Close ✕</button>
               {children}
             </div>
           </motion.div>

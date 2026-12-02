@@ -25,7 +25,7 @@ export function PublicNav({
         SOUS SOL
       </Link>
 
-      <nav className="flex items-center gap-6 sm:gap-8">
+      <nav className="flex items-center gap-3 sm:gap-8">
         <Link
           href="/upcoming"
           className={`font-sans text-[10px] tracking-[0.3em] uppercase transition-colors ${
@@ -34,6 +34,11 @@ export function PublicNav({
         >
           Events
         </Link>
+
+        <Link href="/shop" className="font-sans text-[10px] tracking-[0.3em] text-smoke uppercase transition-colors hover:text-ash">Shop</Link>
+
+        {!isMember && <Link href="/archive" className="font-sans text-[10px] tracking-[0.3em] text-smoke uppercase transition-colors hover:text-ash">Archive</Link>}
+        {!isMember && <Link href="/enter?next=%2Farchive" className="font-sans text-[10px] tracking-[0.3em] text-smoke uppercase transition-colors hover:text-ash">Enter</Link>}
 
         {/* Mitglieder kommen von den öffentlichen Seiten zurück ins Archiv und
             sehen, als wer sie unterwegs sind. Gäste sehen den Weg hinein. */}

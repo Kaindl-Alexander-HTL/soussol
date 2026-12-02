@@ -7,7 +7,7 @@ import { errorMessage } from '@/lib/form-error'
 
 const MIN_LENGTH = 10 // mirrors PASSWORD_MIN_LENGTH in lib/password.ts (not imported: it pulls in node crypto)
 
-export function SetPasswordForm({ email, hasPassword, needsCurrent }: { email: string; hasPassword: boolean; needsCurrent: boolean }) {
+export function SetPasswordForm({ email, hasPassword, needsCurrent, next = '/archive' }: { email: string; hasPassword: boolean; needsCurrent: boolean; next?: string }) {
   const router = useRouter()
   const [current, setCurrent] = useState('')
   const [password, setPassword] = useState('')
@@ -33,7 +33,7 @@ export function SetPasswordForm({ email, hasPassword, needsCurrent }: { email: s
       return
     }
     localStorage.setItem('soussol-login', 'password')
-    router.push('/archive')
+    router.push(next)
     router.refresh()
   }
 
@@ -61,7 +61,7 @@ export function SetPasswordForm({ email, hasPassword, needsCurrent }: { email: s
         <button type="submit" disabled={loading || !password || !repeat || (needsCurrent && !current)} className="mt-10 w-full bg-paper py-3.5 font-sans text-[11px] tracking-[0.25em] text-ink uppercase disabled:opacity-40">
           {loading ? '…' : 'Save'}
         </button>
-        <Link href="/archive" className="mt-6 block text-center font-sans text-[10px] tracking-[0.25em] text-white/25 uppercase transition-colors hover:text-white/50">
+        <Link href={next} className="mt-6 block text-center font-sans text-[10px] tracking-[0.25em] text-white/25 uppercase transition-colors hover:text-white/50">
           Later
         </Link>
       </form>

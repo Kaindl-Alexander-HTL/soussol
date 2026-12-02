@@ -8,6 +8,7 @@ test('allows only intended application destinations', () => {
   assert.equal(safeAppRedirect('/event/community-run'), '/event/community-run')
   assert.equal(safeAppRedirect('/galerie/123'), '/galerie/123')
   assert.equal(safeAppRedirect('/upcoming'), '/upcoming')
+  assert.equal(safeAppRedirect('/shop'), '/shop')
 })
 
 test('rejects external, encoded and misleading destinations', () => {
@@ -19,6 +20,8 @@ test('rejects external, encoded and misleading destinations', () => {
     '/archive\\@evil.example',
     '/admin',
     '/eventual',
+    '/shop-admin',
+    '/shop/../admin',
   ]) {
     assert.equal(safeAppRedirect(value), '/archive')
   }

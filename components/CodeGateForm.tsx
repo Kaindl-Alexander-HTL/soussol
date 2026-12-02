@@ -58,7 +58,8 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
 
       if (res.ok) {
         const json = await res.json().catch(() => ({}))
-        router.push(json.setPassword ? '/passwort' : safeAppRedirect(next))
+        const destination = safeAppRedirect(next)
+        router.push(json.setPassword ? `/passwort?next=${encodeURIComponent(destination)}` : destination)
       } else {
         setCode('')
         setLoading(false)
@@ -95,6 +96,7 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-ink">
+      <Link href="/shop" className="absolute top-6 right-6 font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-paper sm:right-12">Shop</Link>
       {mode === 'password' ? (
         <form
           onSubmit={(e) => { e.preventDefault(); login() }}

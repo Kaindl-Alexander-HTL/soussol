@@ -80,6 +80,9 @@ export function LandingPage({
             →
           </span>
         </Link>
+        <Link href="/shop" className="group inline-flex items-center gap-3 font-sans text-[11px] font-light tracking-[0.35em] text-ash uppercase transition-colors duration-500 hover:text-spark">
+          <span>Shop</span><span aria-hidden="true" className="transition-transform duration-500 group-hover:translate-x-1.5">→</span>
+        </Link>
       </motion.div>
 
       {/* Footer — very last */}

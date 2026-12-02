@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import Image from 'next/image'
 import { errorMessage } from '@/lib/form-error'
 import type { ProductStatus } from '@/lib/types'
 
@@ -29,6 +30,16 @@ function LockIcon() {
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
       <rect x="3" y="7" width="10" height="7" rx="1" stroke="currentColor" strokeWidth="1.2" />
       <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" strokeWidth="1.2" />
+    </svg>
+  )
+}
+
+function CartIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 3h2l2.4 12h11.2L21 7H6" />
+      <circle cx="9" cy="20" r="1" />
+      <circle cx="18" cy="20" r="1" />
     </svg>
   )
 }
@@ -130,22 +141,16 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
         <Carousel products={products} onOpen={setOpenProduct} />
       )}
 
-      {/* Cart bar sits above the mobile bottom nav */}
-      <AnimatePresence>
-        {count > 0 && (
-          <motion.button
+      {/* Aligned with the reserved cart slot in GatedNav. */}
+          <button
             type="button"
+            aria-label={`Open cart, ${count} ${count === 1 ? 'item' : 'items'}`}
             onClick={() => setCartOpen(true)}
-            initial={{ y: 40, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 40, opacity: 0 }}
-            className="fixed inset-x-4 bottom-20 z-40 mx-auto flex max-w-md items-center justify-between border border-white/15 bg-paper px-6 py-4 text-ink sm:bottom-8"
+            className="fixed top-5 right-6 z-40 flex h-10 w-10 items-center justify-center text-paper/80 transition-colors hover:text-paper sm:right-12 md:right-20 lg:right-32"
           >
-            <span className="font-sans text-[11px] tracking-[0.25em] uppercase">Cart · {count}</span>
-            <span className="font-sans text-sm">{euro(total)} →</span>
-          </motion.button>
-        )}
-      </AnimatePresence>
+            <CartIcon />
+            {count > 0 && <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-paper px-1 font-sans text-[9px] tabular-nums text-ink">{count}</span>}
+          </button>
 
       <Sheet open={openProduct !== null} onClose={() => setOpenProduct(null)} label={openProduct?.name ?? 'Produkt'}>
         {openProduct && (
@@ -170,7 +175,12 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
                 if (!entry) return null
                 return (
                   <li key={line.variantId} className="flex items-center gap-4 py-4">
-                    <div className="flex-1">
+                    <div className="flex h-16 w-14 shrink-0 items-center justify-center overflow-hidden border border-white/10 bg-white/5 text-smoke">
+                      {entry.product.imageUrls[0] ? (
+                        <Image src={entry.product.imageUrls[0]} alt={entry.product.name} width={56} height={64} unoptimized className="h-full w-full object-contain" />
+                      ) : <CartIcon />}
+                    </div>
+                    <div className="min-w-0 flex-1">
                       <p className="font-sans text-sm text-ash">{entry.product.name}</p>
                       <p className="font-sans text-[11px] text-smoke">{entry.variant.label} · {euro(entry.product.price_cents)}</p>
                     </div>

@@ -18,6 +18,7 @@ export default async function LegalNoticePage() {
       >
         ← SOUS SOL
       </Link>
+      <Link href="/shop" className="mb-12 ml-8 inline-block font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash">Shop</Link>
 
       <h1 className="mb-12 font-serif italic text-[clamp(2rem,5vw,3.5rem)] leading-tight text-spark">
         Legal notice

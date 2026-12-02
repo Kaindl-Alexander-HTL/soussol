@@ -13,6 +13,7 @@ export type Memento = {
   rotation: number
   scale: number
   z_index: number
+  visibility: 'public' | 'outer' | 'inner'
   is_visible: boolean
 }
 

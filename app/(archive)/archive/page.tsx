@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { headers } from 'next/headers'
-import { redirect } from 'next/navigation'
 import { ArchiveCanvas } from '@/components/ArchiveCanvas'
 import { MementoCard } from '@/components/MementoCard'
-import { getArchiveClient } from '@/lib/member'
-import { signMementoMedia } from '@/lib/archive-media'
+import { getCurrentMember } from '@/lib/member'
+import { archiveVisibilities } from '@/lib/archive-access'
+import { supabaseAdmin } from '@/lib/supabase/admin'
+import { readerMementoMedia } from '@/lib/archive-reader-media'
 import type { Memento } from '@/lib/types'
 
 export const metadata: Metadata = { title: 'Archive — SOUS SOL' }
@@ -25,22 +26,25 @@ export default async function ArchivePage({
   // Mobile devices default to grid; explicit ?view=canvas overrides
   const isGrid = view === 'grid' || (isMobileUA(ua) && view !== 'canvas')
 
-  const supabase = await getArchiveClient()
-  if (!supabase) redirect('/enter')
+  const member = await getCurrentMember()
+  const visibilities = archiveVisibilities(member?.role ?? null)
+  const supabase = supabaseAdmin
 
   const [{ data }, { data: connData }] = await Promise.all([
     supabase
       .from('mementos')
-      .select('id, kind, image_url, caption, body, date_label, event_id, x, y, rotation, scale, z_index, is_visible')
+      .select('id, kind, image_url, caption, body, date_label, event_id, x, y, rotation, scale, z_index, is_visible, visibility')
       .eq('is_visible', true)
+      .in('visibility', visibilities)
       .order('z_index', { ascending: true }),
     supabase
       .from('memento_connections')
       .select('id, from_memento_id, to_memento_id'),
   ])
 
-  const mementos = await signMementoMedia((data ?? []) as Memento[])
-  const connections = connData ?? []
+  const mementos = ((data ?? []) as Memento[]).map(readerMementoMedia)
+  const visibleIds = new Set(mementos.map((memento) => memento.id))
+  const connections = (connData ?? []).filter((connection) => visibleIds.has(connection.from_memento_id) && visibleIds.has(connection.to_memento_id))
 
   if (isGrid) {
     return (

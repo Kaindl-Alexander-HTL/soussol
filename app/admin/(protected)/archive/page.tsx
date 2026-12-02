@@ -22,7 +22,7 @@ export default async function AdminArchivePage() {
 
   const { data: mementos } = await supabase
     .from('mementos')
-    .select('id, kind, caption, date_label, image_url, is_visible, created_at')
+    .select('id, kind, caption, date_label, image_url, is_visible, visibility, created_at')
     .order('created_at', { ascending: false })
 
   const signedMementos = await signMementoMedia(mementos ?? [])
@@ -58,6 +58,7 @@ export default async function AdminArchivePage() {
               className="group flex flex-col gap-2"
             >
               {/* Thumbnail */}
+              <span className="font-sans text-[9px] tracking-[0.15em] text-mist uppercase">{m.visibility === 'public' ? 'Everyone' : m.visibility === 'inner' ? 'Inner only' : 'Outer + Inner'}</span>
               <div className="relative aspect-square overflow-hidden bg-white/5">
                 {m.image_url ? (
                   <Image

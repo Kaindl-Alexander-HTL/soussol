@@ -70,6 +70,7 @@ create table if not exists mementos (
   scale double precision not null default 1,
   z_index integer not null default 0,
   is_visible boolean not null default true,
+  visibility text not null default 'outer' check (visibility in ('public', 'outer', 'inner')),
   created_at timestamptz not null default now()
 );
 

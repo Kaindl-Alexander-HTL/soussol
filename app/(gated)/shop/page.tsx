@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Shop — SOUS SOL' }
 
 export default async function ShopPage({ searchParams }: { searchParams: Promise<{ order?: string }> }) {
   // The gated layout already redirects, but pages render in parallel with layouts — check again.
-  if (!hasArchiveAccess(await getCurrentMember())) redirect('/enter')
+  if (!hasArchiveAccess(await getCurrentMember())) redirect('/enter?next=%2Fshop')
   const { order } = await searchParams
   const products = await loadShopProducts(['teaser', 'live', 'sold_out'])
 

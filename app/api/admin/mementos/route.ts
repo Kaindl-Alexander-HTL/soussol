@@ -5,6 +5,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 import { normalizeArchiveMediaRef, signMementoMedia } from '@/lib/archive-media'
 
 const kindEnum = z.enum(['polaroid', 'note', 'stamp', 'scan', 'strava', 'other'])
+const visibilityEnum = z.enum(['public', 'outer', 'inner'])
 
 const createSchema = z.object({
   kind: kindEnum.default('polaroid'),
@@ -14,10 +15,14 @@ const createSchema = z.object({
   date_label: z.string().max(100).nullable().optional(),
   event_id: z.guid().nullable().optional(),
   is_visible: z.boolean().default(true),
+  visibility: visibilityEnum.default('outer'),
 })
 
 const updateSchema = createSchema.partial().extend({
   id: z.guid(),
+  kind: kindEnum.optional(),
+  is_visible: z.boolean().optional(),
+  visibility: visibilityEnum.optional(),
 })
 
 const deleteSchema = z.object({ id: z.guid() })

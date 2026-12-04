@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 export default async function EnterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>
+  searchParams: Promise<{ next?: string; code?: string }>
 }) {
-  const { next } = await searchParams
+  const { next, code } = await searchParams
   const destination = safeAppRedirect(next)
 
   const member = await getCurrentMember()
@@ -22,5 +22,5 @@ export default async function EnterPage({
     redirect(destination)
   }
 
-  return <CodeGateForm next={destination} />
+  return <CodeGateForm next={destination} initialCode={code?.slice(0, 64)} />
 }

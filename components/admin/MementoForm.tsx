@@ -15,6 +15,7 @@ export type MementoFormValues = {
   body: string
   date_label: string
   event_id: string
+  visibility: 'public' | 'outer' | 'inner'
   is_visible: boolean
 }
 
@@ -26,6 +27,7 @@ const defaultValues: MementoFormValues = {
   date_label: '',
   event_id: '',
   is_visible: true,
+  visibility: 'outer',
 }
 
 const KINDS: { value: Kind; label: string }[] = [
@@ -99,6 +101,7 @@ export function MementoForm({
       date_label: values.date_label || null,
       event_id: values.event_id || null,
       is_visible: values.is_visible,
+      visibility: values.visibility,
     }
 
     const res = await fetch('/api/admin/mementos', {
@@ -246,6 +249,15 @@ export function MementoForm({
             </option>
           ))}
         </select>
+      </Field>
+
+      <Field label="Audience">
+        <select value={values.visibility} onChange={(e) => set('visibility', e.target.value as MementoFormValues['visibility'])} className={`${inputClass} cursor-pointer`}>
+          <option value="public">Everyone — no login required</option>
+          <option value="outer">Outer + Inner Circle</option>
+          <option value="inner">Inner Circle only</option>
+        </select>
+        <p className="font-sans text-[11px] leading-relaxed text-mist">Also applies to all photos in this entry’s gallery. Hidden entries remain hidden for everyone.</p>
       </Field>
 
       {/* Visibility */}

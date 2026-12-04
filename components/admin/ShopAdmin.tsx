@@ -1,0 +1,228 @@
+'use client'
+
+import { useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { errorMessage } from '@/lib/form-error'
+import type { ProductStatus } from '@/lib/types'
+
+type EditableProduct = {
+  id: string
+  name: string
+  description: string | null
+  price_cents: number
+  status: ProductStatus
+  sort_order: number
+  images: string[]
+  imageUrls: string[]
+  variants: Array<{ id: string; label: string; stock: number | null; is_active: boolean; remaining: number | null }>
+}
+
+const STATUS_OPTIONS: Array<{ value: ProductStatus; label: string; hint: string }> = [
+  { value: 'draft', label: 'Entwurf', hint: 'unsichtbar' },
+  { value: 'teaser', label: 'Teaser', hint: 'verpixelt mit Schloss, nicht kaufbar' },
+  { value: 'live', label: 'Live', hint: 'kaufbar' },
+  { value: 'sold_out', label: 'Sold out', hint: 'sichtbar, nicht kaufbar' },
+]
+
+const inputClass = 'w-full border-b border-white/15 bg-transparent py-2 font-sans text-sm text-spark outline-none focus:border-white/35'
+const actionClass = 'font-sans text-[10px] tracking-[0.2em] text-mist uppercase hover:text-ash disabled:opacity-30'
+
+function euroToCents(value: string): number {
+  return Math.round(Number(value.replace(',', '.')) * 100)
+}
+
+function useApi() {
+  const router = useRouter()
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  async function call(url: string, method: string, payload: object) {
+    setLoading(true)
+    setError('')
+    const response = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+    const json = await response.json().catch(() => ({}))
+    setLoading(false)
+    if (!response.ok) {
+      setError(errorMessage(json.error, 'Could not save.'))
+      return null
+    }
+    router.refresh()
+    return json
+  }
+
+  return { call, error, setError, loading, setLoading, router }
+}
+
+export function NewProductForm() {
+  const { call, error, loading, router } = useApi()
+  const [name, setName] = useState('')
+  const [price, setPrice] = useState('')
+
+  async function create() {
+    const product = await call('/api/admin/shop/products', 'POST', { name, price_cents: euroToCents(price) })
+    if (product?.id) router.push(`/admin/shop/${product.id}`)
+  }
+
+  return (
+    <div>
+      <div className="grid grid-cols-2 gap-4">
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Produktname" className={inputClass} />
+        <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price in €" inputMode="decimal" className={inputClass} />
+      </div>
+      {error && <p role="alert" className="mt-4 font-sans text-[11px] text-white/50">{error}</p>}
+      <button type="button" onClick={create} disabled={loading || !name || !price} className={`mt-5 ${actionClass}`}>
+        {loading ? '…' : '+ Produkt anlegen'}
+      </button>
+    </div>
+  )
+}
+
+export function PickupButton({ orderId, pickedUp }: { orderId: string; pickedUp: boolean }) {
+  const { call, error, loading } = useApi()
+  return (
+    <span className="flex flex-col items-end">
+      <button type="button" disabled={loading} onClick={() => call('/api/admin/shop/orders', 'PATCH', { id: orderId, picked_up: !pickedUp })} className={actionClass}>
+        {pickedUp ? 'Undo' : 'Picked up ✓'}
+      </button>
+      {error && <span role="alert" className="mt-1 font-sans text-[10px] text-white/50">{error}</span>}
+    </span>
+  )
+}
+
+export function ProductEditor({ product }: { product: EditableProduct }) {
+  const { call, error, setError, loading, setLoading, router } = useApi()
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [name, setName] = useState(product.name)
+  const [description, setDescription] = useState(product.description ?? '')
+  const [price, setPrice] = useState((product.price_cents / 100).toFixed(2).replace('.', ','))
+  const [sortOrder, setSortOrder] = useState(String(product.sort_order))
+  const [label, setLabel] = useState('')
+  const [stock, setStock] = useState('')
+
+  const patch = (updates: object) => call('/api/admin/shop/products', 'PATCH', { id: product.id, ...updates })
+
+  async function upload(files: FileList | null) {
+    if (!files?.length) return
+    setLoading(true)
+    setError('')
+    const paths = [...product.images]
+    for (const file of Array.from(files)) {
+      const fd = new FormData()
+      fd.append('file', file)
+      const response = await fetch('/api/admin/upload', { method: 'POST', body: fd })
+      const json = await response.json().catch(() => ({}))
+      if (!response.ok) { setError(errorMessage(json.error, 'Upload fehlgeschlagen.')); break }
+      paths.push(json.path)
+    }
+    setLoading(false)
+    if (paths.length !== product.images.length) await patch({ images: paths })
+    if (fileRef.current) fileRef.current.value = ''
+  }
+
+  function moveImage(index: number, delta: number) {
+    const paths = [...product.images]
+    const [moved] = paths.splice(index, 1)
+    paths.splice(index + delta, 0, moved)
+    return patch({ images: paths })
+  }
+
+  async function remove() {
+    if (!confirm(`„${product.name}“ löschen?`)) return
+    if (await call('/api/admin/shop/products', 'DELETE', { id: product.id })) router.push('/admin/shop')
+  }
+
+  async function addVariant() {
+    const ok = await call('/api/admin/shop/variants', 'POST', { product_id: product.id, label, stock: stock === '' ? null : Number(stock) })
+    if (ok) { setLabel(''); setStock('') }
+  }
+
+  async function editStock(variantId: string, current: number | null) {
+    const value = prompt('Gesamtbestand (leer = unlimited):', current === null ? '' : String(current))
+    if (value === null) return
+    await call('/api/admin/shop/variants', 'PATCH', { id: variantId, stock: value.trim() === '' ? null : Number(value) })
+  }
+
+  return (
+    <div className="flex flex-col gap-14">
+      <section className="flex flex-col gap-5">
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className={inputClass} />
+        <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Beschreibung (optional)" rows={3} className={inputClass} />
+        <div className="grid grid-cols-2 gap-4">
+          <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price in €" inputMode="decimal" className={inputClass} />
+          <input value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} type="number" placeholder="Reihenfolge" title="Reihenfolge im Karussell (klein = zuerst)" className={inputClass} />
+        </div>
+        <button
+          type="button"
+          disabled={loading || !name || !price}
+          onClick={() => patch({ name, description: description.trim() || null, price_cents: euroToCents(price), sort_order: Number(sortOrder) || 0 })}
+          className={`self-start ${actionClass}`}
+        >
+          Save
+        </button>
+      </section>
+
+      <section>
+        <h2 className="mb-5 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Status</h2>
+        <div className="flex flex-col gap-2">
+          {STATUS_OPTIONS.map((option) => (
+            <label key={option.value} className="flex cursor-pointer items-center gap-3 font-sans text-sm text-ash">
+              <input type="radio" name="status" checked={product.status === option.value} disabled={loading} onChange={() => patch({ status: option.value })} />
+              {option.label} <span className="text-[11px] text-mist">— {option.hint}</span>
+            </label>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Fotos ({product.images.length})</h2>
+          <button type="button" onClick={() => fileRef.current?.click()} disabled={loading} className={actionClass}>+ Fotos hochladen</button>
+          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => upload(e.target.files)} />
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          {product.imageUrls.map((url, i) => (
+            <div key={product.images[i]} className="group relative aspect-square bg-white/[0.03]">
+              {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URLs */}
+              <img src={url} alt="" className="h-full w-full object-cover" />
+              <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/60 px-2 py-1 opacity-0 transition-opacity group-hover:opacity-100">
+                <button type="button" disabled={loading || i === 0} onClick={() => moveImage(i, -1)} className={actionClass} aria-label="Nach vorne">←</button>
+                <button type="button" disabled={loading} onClick={() => patch({ images: product.images.filter((_, j) => j !== i) })} className={actionClass}>Entfernen</button>
+                <button type="button" disabled={loading || i === product.images.length - 1} onClick={() => moveImage(i, 1)} className={actionClass} aria-label="Nach hinten">→</button>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 font-sans text-[11px] text-mist">Das erste Foto ist das Bild im Karussell.</p>
+      </section>
+
+      <section>
+        <h2 className="mb-5 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Sizes ({product.variants.length})</h2>
+        <div className="mb-6 flex flex-col divide-y divide-white/5">
+          {product.variants.map((variant) => (
+            <div key={variant.id} className="flex flex-wrap items-center gap-4 py-3">
+              <span className={`flex-1 font-sans text-sm ${variant.is_active ? 'text-ash' : 'text-white/25 line-through'}`}>{variant.label}</span>
+              <span className="font-sans text-[11px] text-mist">
+                {variant.stock === null ? 'unlimited' : `${variant.remaining} von ${variant.stock} left`}
+              </span>
+              <button type="button" disabled={loading} onClick={() => editStock(variant.id, variant.stock)} className={actionClass}>Bestand</button>
+              <button type="button" disabled={loading} onClick={() => call('/api/admin/shop/variants', 'PATCH', { id: variant.id, is_active: !variant.is_active })} className={actionClass}>
+                {variant.is_active ? 'Deactivate' : 'Activate'}
+              </button>
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Size (e.g. M, One Size)" className={inputClass} />
+          <input value={stock} onChange={(e) => setStock(e.target.value)} type="number" min={0} placeholder="Bestand (leer = unlimited)" className={inputClass} />
+        </div>
+        <button type="button" onClick={addVariant} disabled={loading || !label} className={`mt-5 ${actionClass}`}>+ Add size</button>
+      </section>
+
+      {error && <p role="alert" className="font-sans text-[11px] text-white/50">{error}</p>}
+
+      <button type="button" onClick={remove} disabled={loading} className="self-start font-sans text-[10px] tracking-[0.2em] text-white/25 uppercase hover:text-white/60 disabled:opacity-30">
+        Delete product
+      </button>
+    </div>
+  )
+}

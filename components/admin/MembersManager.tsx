@@ -59,7 +59,7 @@ export function MembersManager({
 
       {/* ── Bewerbungen ─────────────────────────────────────────── */}
       <section>
-        {/* Standardmäßig offen, solange etwas offen ist — eine unbeantwortete
+        {/* Standardmäßig open, solange etwas open ist — eine unbeantwortete
             Bewerbung soll man nicht erst aufklappen müssen. */}
         <button
           type="button"

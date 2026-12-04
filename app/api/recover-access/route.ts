@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { sendMemberAccessReminder } from '@/lib/email'
+import { generateAccessToken } from '@/lib/member'
 import { RequestBodyError, readJsonBody } from '@/lib/request-body'
 import { checkRateLimits, rateLimitUnavailable } from '@/lib/rate-limit'
 
@@ -49,8 +50,8 @@ export async function POST(request: NextRequest) {
 
   const { data: member } = await supabaseAdmin
     .from('members')
-    .select('name, email, role, access_token, is_active')
-    .ilike('email', email)
+    .select('id, name, email, role, access_token, is_active, password_hash')
+    .ilike('email', email.replace(/[\\%_]/g, '\\$&')) // case-insensitive exact match, no wildcards
     .single()
 
   // Kein Mitglied, deaktiviert oder ohne Archivzugang: still aussteigen.
@@ -62,10 +63,28 @@ export async function POST(request: NextRequest) {
     return ok
   }
 
+  // Members with a password get a fresh one-time code (their mailed code was rotated away when the
+  // password was set). Overwriting it doesn't lock anyone out: the password keeps working.
+  let accessToken = member.access_token
+  let expiresInMinutes: number | undefined
+  if (member.password_hash) {
+    accessToken = generateAccessToken()
+    expiresInMinutes = 30
+    const { error } = await supabaseAdmin
+      .from('members')
+      .update({ access_token: accessToken, access_token_expires_at: new Date(Date.now() + expiresInMinutes * 60_000).toISOString() })
+      .eq('id', member.id)
+    if (error) {
+      console.error('[recover-access] Einmal-Code konnte nicht gespeichert werden:', error.message)
+      return ok
+    }
+  }
+
   await sendMemberAccessReminder({
     name: member.name,
     email: member.email,
-    accessToken: member.access_token,
+    accessToken,
+    expiresInMinutes,
   }).catch((e) =>
     console.error('[recover-access] Mail fehlgeschlagen:', e?.message ?? e)
   )

@@ -18,4 +18,3 @@
 - English is the only UI locale for now; no translation framework or language switcher is added.
 - Existing admin-authored database copy (`manifest`, application copy, 404 copy, footer credit) is translated as deployment data, not silently overwritten on every request.
 - These fixes ship before the unfinished Stripe branch. Implementation starts from `main` in an isolated worktree and preserves the current `feature/stripe-integration` working tree untouched.
-

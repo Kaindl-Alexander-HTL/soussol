@@ -7,6 +7,8 @@ import { expirePastEvents } from '@/lib/expire-events'
 import { getCurrentMember } from '@/lib/member'
 import { findRegistrationByEmail } from '@/lib/registration'
 import { RegistrationForm } from '@/components/RegistrationForm'
+import { TicketPurchaseForm, type TicketTypeWithAvailability } from '@/components/TicketPurchaseForm'
+import { getRemainingTicketSpots } from '@/lib/tickets'
 import { formatVienna } from '@/lib/date-time'
 
 const SPORT_LABELS: Record<string, string> = {
@@ -34,10 +36,13 @@ export async function generateMetadata({
 
 export default async function EventPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>
+  searchParams: Promise<{ ticket?: string }>
 }) {
   const { slug } = await params
+  const { ticket } = await searchParams
   await expirePastEvents()
   // Outer-Circle-Events sind auch über die direkte URL nicht erreichbar:
   // Gäste bekommen 404 statt eines Hinweises, dass es das Event gibt.
@@ -53,6 +58,29 @@ export default async function EventPage({
   if (!event) notFound()
 
   const registrationOpen = event.registration_enabled
+
+  let ticketTypes: TicketTypeWithAvailability[] = []
+  if (event.ticketing_enabled) {
+    const { data: types } = await supabaseAdmin
+      .from('ticket_types')
+      .select('id, name, price_cents, capacity_per_ticket, max_tickets')
+      .eq('event_id', event.id)
+      .eq('is_active', true)
+      .order('price_cents')
+    const { data: orders } = await supabaseAdmin
+      .from('ticket_orders')
+      .select('ticket_type_id, quantity, status')
+      .eq('event_id', event.id)
+      .in('status', ['pending', 'paid'])
+    ticketTypes = (types ?? []).map((type) => ({
+      ...type,
+      remaining: getRemainingTicketSpots(
+        type.max_tickets,
+        type.capacity_per_ticket,
+        (orders ?? []).filter((order) => order.ticket_type_id === type.id),
+      ),
+    }))
+  }
 
   let spotsLeft: number | null = null
   if (registrationOpen && event.max_participants !== null) {
@@ -118,6 +146,15 @@ export default async function EventPage({
         </div>
       )}
 
+      {ticket === 'success' && (
+        <p className="mb-10 border border-white/10 px-4 py-3 font-sans text-sm text-ash">
+          Once Stripe confirms your payment, your ticket will arrive by email.
+        </p>
+      )}
+      {ticket === 'cancelled' && (
+        <p className="mb-10 font-sans text-sm text-mist">Checkout cancelled — you have not been charged.</p>
+      )}
+
       {/* Capacity hint — nur beim internen RSVP-Flow */}
       {!event.external_signup_url && registrationOpen && spotsLeft !== null && (
         <p className="mb-8 font-sans text-[11px] tracking-[0.15em] text-mist uppercase">
@@ -126,7 +163,9 @@ export default async function EventPage({
       )}
 
       {/* Signup-Priorität: externer Partner (Turnier) > internes RSVP > keine Anmeldung */}
-      {event.external_signup_url ? (
+      {event.ticketing_enabled ? (
+        <TicketPurchaseForm eventId={event.id} ticketTypes={ticketTypes} />
+      ) : event.external_signup_url ? (
         <div className="border-t border-white/8 pt-10">
           <a
             href={event.external_signup_url}

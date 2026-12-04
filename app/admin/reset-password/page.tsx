@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 }
 
 // Bewusst außerhalb von (protected): Wer hier landet, hat nur eine
-// Recovery-Session und soll gerade erst ein Passwort setzen.
+// Recovery-Session und soll gerade erst ein Password setzen.
 export default function ResetPasswordPage() {
   return <ResetPasswordForm />
 }

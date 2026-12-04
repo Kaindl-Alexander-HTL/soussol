@@ -78,7 +78,7 @@ export function AdminLoginForm() {
             disabled={loading || !email || !password}
             className="mt-2 self-start font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark disabled:opacity-30"
           >
-            {loading ? '...' : 'Einloggen →'}
+            {loading ? '...' : 'Log in →'}
           </button>
 
           <div className="mt-6 border-t border-white/[0.06] pt-5">

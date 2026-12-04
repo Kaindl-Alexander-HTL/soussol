@@ -8,7 +8,7 @@ import { expirePastEvents } from '@/lib/expire-events'
 import { findRegistrationByEmail, registrationSchema, type GuestRegistration } from '@/lib/registration'
 
 export async function POST(request: NextRequest) {
-  // Events sind öffentlich — die Anmeldung zu offenen Events ist bewusst nicht gated.
+  // Events sind öffentlich — die Anmeldung zu openen Events ist bewusst nicht gated.
   try {
     const limit = await checkRateLimits(request, [
       { bucket: 'register:ip', maxRequests: 20, windowSeconds: 10 * 60 },

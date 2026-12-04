@@ -29,6 +29,7 @@ export default async function NotFound() {
       >
         ← Back
       </Link>
+      <Link href="/shop" className="mt-6 font-sans text-[10px] tracking-[0.3em] text-mist uppercase transition-colors hover:text-ash">Shop</Link>
     </main>
   )
 }

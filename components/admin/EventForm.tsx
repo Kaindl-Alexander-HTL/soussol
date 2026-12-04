@@ -20,6 +20,7 @@ export type EventFormValues = {
   max_participants: string
   registration_enabled: boolean
   external_signup_url: string
+  ticketing_enabled: boolean
   status: Status
   visibility: Visibility
 }
@@ -34,6 +35,7 @@ const defaultValues: EventFormValues = {
   max_participants: '',
   registration_enabled: true,
   external_signup_url: '',
+  ticketing_enabled: false,
   status: 'upcoming',
   visibility: 'public',
 }
@@ -97,6 +99,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
       max_participants: values.max_participants ? parseInt(values.max_participants) : null,
       registration_enabled: values.registration_enabled,
       external_signup_url: values.external_signup_url.trim() || null,
+      ticketing_enabled: values.ticketing_enabled,
       status: values.status,
       visibility: values.visibility,
     }
@@ -227,6 +230,25 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
           className={inputClass}
           placeholder="empty = internal registration; otherwise: https://…"
         />
+      </Field>
+
+      {/* Registration enabled */}
+      <Field label="Ticket sales">
+        <button
+          type="button"
+          onClick={() => set('ticketing_enabled', !values.ticketing_enabled)}
+          className={`flex items-center gap-2 font-sans text-[11px] tracking-[0.15em] uppercase transition-colors ${
+            values.ticketing_enabled ? 'text-spark' : 'text-mist'
+          }`}
+        >
+          <span className={`h-2 w-2 rounded-full ${values.ticketing_enabled ? 'bg-spark' : 'bg-white/15'}`} />
+          {values.ticketing_enabled ? 'Active' : 'Inactive'}
+        </button>
+        {values.ticketing_enabled && (
+          <p className="mt-2 font-sans text-[10px] leading-relaxed text-white/30">
+            After saving, manage ticket types below. Ticket sales replace free registration.
+          </p>
+        )}
       </Field>
 
       {/* Registration enabled */}

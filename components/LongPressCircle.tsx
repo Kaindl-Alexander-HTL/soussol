@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 const HOLD_MS = 1600 // Halten: Paper-Kreis wächst, bis die Seite voll ist
 const INK_MS = 600 // danach: Ink flutet über das Paper
 const HOLD_ON_INK_MS = 1050 // Ink voll → „SOUS SOL" erscheint kurz → dann Navigation
-const RETRACT_MS = 520 // Zurückziehen bei frühem Loslassen
+const RETRACT_MS = 520 // Backziehen bei frühem Loslassen
 
 type Phase = 'idle' | 'holding' | 'inking'
 

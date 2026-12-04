@@ -5,6 +5,7 @@ function isAllowedPath(pathname: string): boolean {
     pathname === '/archive' ||
     pathname.startsWith('/archive/') ||
     pathname === '/upcoming' ||
+    pathname === '/shop' ||
     pathname.startsWith('/event/') ||
     pathname.startsWith('/galerie/')
   )

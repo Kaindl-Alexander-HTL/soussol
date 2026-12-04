@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import { GalleryView } from '@/components/GalleryView'
-import { getArchiveClient } from '@/lib/member'
-import { signGalleryMedia } from '@/lib/archive-media'
+import { getCurrentMember } from '@/lib/member'
+import { archiveVisibilities } from '@/lib/archive-access'
+import { supabaseAdmin } from '@/lib/supabase/admin'
+import { readerGalleryMedia } from '@/lib/archive-reader-media'
 
 export const metadata: Metadata = { title: 'Galerie — SOUS SOL' }
 
@@ -13,14 +15,17 @@ export default async function GaleriePage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const supabase = await getArchiveClient()
-  if (!supabase) redirect('/enter')
+  const member = await getCurrentMember()
+  const visibilities = archiveVisibilities(member?.role ?? null)
+  const supabase = supabaseAdmin
 
   const [{ data: memento }, { data: photos }] = await Promise.all([
     supabase
       .from('mementos')
-      .select('id, caption, date_label, is_visible')
+      .select('id, caption, date_label, is_visible, visibility')
       .eq('id', id)
+      .eq('is_visible', true)
+      .in('visibility', visibilities)
       .single(),
     supabase
       .from('gallery_photos')
@@ -32,7 +37,7 @@ export default async function GaleriePage({
   if (!memento || !memento.is_visible) notFound()
   if (!photos?.length) notFound()
 
-  const signedPhotos = await signGalleryMedia(photos)
+  const signedPhotos = readerGalleryMedia(id, photos)
 
   return (
     <div className="min-h-screen bg-ink">

@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import { MementoCard } from '@/components/MementoCard'
-import { getArchiveClient } from '@/lib/member'
-import { signGalleryMedia, signMementoMedia } from '@/lib/archive-media'
+import { getCurrentMember } from '@/lib/member'
+import { archiveVisibilities } from '@/lib/archive-access'
+import { supabaseAdmin } from '@/lib/supabase/admin'
+import { readerGalleryMedia, readerMementoMedia } from '@/lib/archive-reader-media'
 import type { Memento } from '@/lib/types'
 
 export const metadata: Metadata = { title: 'Memento — SOUS SOL' }
@@ -15,15 +17,17 @@ export default async function MementoDetailPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const supabase = await getArchiveClient()
-  if (!supabase) redirect('/enter')
+  const member = await getCurrentMember()
+  const visibilities = archiveVisibilities(member?.role ?? null)
+  const supabase = supabaseAdmin
 
   const [{ data: memento }, { data: photos }] = await Promise.all([
     supabase
       .from('mementos')
-      .select('id, kind, image_url, caption, body, date_label, event_id, x, y, rotation, scale, z_index, is_visible')
+      .select('id, kind, image_url, caption, body, date_label, event_id, x, y, rotation, scale, z_index, is_visible, visibility')
       .eq('id', id)
       .eq('is_visible', true)
+      .in('visibility', visibilities)
       .single(),
     supabase
       .from('gallery_photos')
@@ -35,8 +39,8 @@ export default async function MementoDetailPage({
 
   if (!memento) notFound()
 
-  const [signedMemento] = await signMementoMedia([memento as Memento])
-  const signedPhotos = await signGalleryMedia(photos ?? [])
+  const signedMemento = readerMementoMedia(memento as Memento)
+  const signedPhotos = readerGalleryMedia(id, photos ?? [])
 
   const hasGallery = signedPhotos.length > 0
 
@@ -71,6 +75,7 @@ export default async function MementoDetailPage({
               <div key={photo.id} className="relative aspect-square overflow-hidden bg-white/5">
                 <Image
                   src={photo.url}
+                  unoptimized
                   alt={photo.caption ?? ''}
                   fill
                   className="object-cover opacity-80 transition-opacity hover:opacity-100"

@@ -135,8 +135,12 @@ export async function sendMemberInvite(params: MemberInviteParams) {
 // Für "Zugang verloren": schickt den bestehenden Zugang nochmal. Kein neuer
 // Token — der alte Link bleibt gültig, sonst würde ein Fremder, der nur die
 // Adresse kennt, dem Mitglied den Zugang unter den Füßen wegziehen.
-export async function sendMemberAccessReminder(params: MemberInviteParams) {
-  const { name, email, accessToken } = params
+export async function sendMemberAccessReminder(params: MemberInviteParams & { expiresInMinutes?: number }) {
+  const { name, email, accessToken, expiresInMinutes } = params
+  // One-time code (member already has a password): don't tell them to keep it.
+  const keepHint = expiresInMinutes
+    ? `This code is valid for ${expiresInMinutes} minutes and can only be used once. Then you can set a new password.`
+    : 'Save the code in your notes or password manager so you can use it again later.'
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://sous.club'
   const link = `${siteUrl}/api/enter?token=${accessToken}`
@@ -150,7 +154,7 @@ export async function sendMemberAccessReminder(params: MemberInviteParams) {
     'Or enter this code on the site:',
     accessToken,
     '',
-    'Save the code in your notes or password manager so you can use it again later.',
+    keepHint,
     '',
     'See you soon.',
     '',
@@ -172,9 +176,7 @@ export async function sendMemberAccessReminder(params: MemberInviteParams) {
       paragraph('Enter this code on the site:'),
       codeBlock(accessToken),
       `<div style="height:14px;line-height:14px;font-size:0;">&nbsp;</div>`,
-      paragraph(
-        'Save the code in your notes or password manager so you can use it again later.'
-      ),
+      paragraph(keepHint),
       `<div style="height:26px;line-height:26px;font-size:0;">&nbsp;</div>`,
       label('See you soon'),
     ].join('\n'),
@@ -409,5 +411,63 @@ export async function sendTicketSaleNotification(params: TicketSaleNotificationP
     to: adminRecipients(),
     subject,
     text: lines.join('\n'),
+  })
+}
+
+type ShopOrderEmailParams = {
+  buyerName: string
+  buyerEmail: string
+  orderNumber: string
+  items: Array<{ name: string; label: string; quantity: number }>
+  totalAmountCents: number
+}
+
+function shopItemLines(items: ShopOrderEmailParams['items']): string[] {
+  return items.map((item) => `${item.quantity} × ${item.name} (${item.label})`)
+}
+
+export async function sendShopOrderConfirmation(params: ShopOrderEmailParams) {
+  const { buyerName, buyerEmail, orderNumber, items, totalAmountCents } = params
+  const amountStr = (totalAmountCents / 100).toFixed(2).replace('.', ',')
+
+  const text = [
+    `Hello ${buyerName},`,
+    '',
+    'thank you for your order in the SOUS SOL shop.',
+    '',
+    ...shopItemLines(items),
+    `Amount:  ${amountStr} €`,
+    '',
+    `Order number: ${orderNumber}`,
+    'Pick up at the next SOUS SOL event — just show this number.',
+    '',
+    'See you there.',
+  ].join('\n')
+
+  await send({
+    from: 'SOUS SOL <noreply@soussol-archive.com>',
+    to: buyerEmail,
+    subject: `Order ${orderNumber} — SOUS SOL Shop`,
+    text,
+  })
+}
+
+export async function sendShopSaleNotification(params: ShopOrderEmailParams) {
+  const { buyerName, buyerEmail, orderNumber, items, totalAmountCents } = params
+  const amountStr = (totalAmountCents / 100).toFixed(2).replace('.', ',')
+
+  await send({
+    from: 'SOUS SOL <noreply@soussol-archive.com>',
+    to: process.env.ADMIN_EMAIL!,
+    subject: `New shop order ${orderNumber}: ${buyerName}`,
+    text: [
+      'NEW SHOP ORDER',
+      '',
+      `Member: ${buyerName}`,
+      `Email:   ${buyerEmail}`,
+      `Nummer:   ${orderNumber}`,
+      ...shopItemLines(items),
+      `Amount:   ${amountStr} €`,
+    ].join('\n'),
   })
 }

@@ -267,4 +267,3 @@ Merge `feature/site-fixes` into `main` without touching the preserved Stripe bra
 - [ ] **Step 6: Commit any deployment-only documentation**
 
 Commit message: `docs: record site fixes release checks`
-

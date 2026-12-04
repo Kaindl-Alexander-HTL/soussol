@@ -122,7 +122,7 @@ function FontSection({
     root.style.setProperty('--font-sans', theme.sans)
   }
 
-  // Kein Speichern-Knopf: Klick heißt sofort sehen und sofort sichern.
+  // Kein Save-Knopf: Klick heißt sofort sehen und sofort sichern.
   // Schlägt das Sichern fehl, wird die Vorschau zurückgerollt — sonst würde
   // die Auswahl etwas anderes behaupten als das, was gespeichert ist.
   async function choose(theme: FontThemeOption) {

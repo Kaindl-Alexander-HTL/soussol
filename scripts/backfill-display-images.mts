@@ -1,8 +1,8 @@
-// One-off: create the web copy (display/<path>.webp) for every archive image uploaded before
-// lib/display-image existed. Originals are never touched. Safe to re-run: existing copies are skipped.
+// Create the web copy (display/<path>.webp) and card thumbnail (thumb/<path>.webp) for every archive
+// image uploaded before they existed. Originals are never touched. Safe to re-run: existing copies are skipped.
 // Run: node --env-file=.env.local scripts/backfill-display-images.mts
 import { createClient } from '@supabase/supabase-js'
-import { displayPath, toDisplayImage } from '../lib/display-image.ts'
+import { displayPath, thumbPath, toDisplayImage, toThumbImage } from '../lib/display-image.ts'
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
 const bucket = supabase.storage.from('mementos')
@@ -18,21 +18,26 @@ async function listAll(prefix: string) {
   }
 }
 
-const done = new Set(await listAll('display'))
-const originals = (await listAll('')).filter((name) => !done.has(displayPath(name).slice('display/'.length)))
-console.log(`${done.size} copies exist, ${originals.length} to create`)
-
-let before = 0
-let after = 0
-for (const name of originals) {
-  const { data, error } = await bucket.download(name)
-  if (error || !data) throw new Error(`download ${name}: ${error?.message}`)
-  const input = Buffer.from(await data.arrayBuffer())
-  const output = await toDisplayImage(input)
-  const upload = await bucket.upload(displayPath(name), output, { contentType: 'image/webp', upsert: true })
-  if (upload.error) throw new Error(`upload ${name}: ${upload.error.message}`)
-  before += input.length
-  after += output.length
-  console.log(`${name}: ${(input.length / 1e6).toFixed(2)} MB -> ${(output.length / 1e6).toFixed(2)} MB`)
+const originals = await listAll('')
+for (const [folder, toPath, convert] of [
+  ['display', displayPath, toDisplayImage],
+  ['thumb', thumbPath, toThumbImage],
+] as const) {
+  const done = new Set((await listAll(folder)).map((name) => `${folder}/${name}`))
+  const todo = originals.filter((name) => !done.has(toPath(name)))
+  console.log(`${folder}: ${done.size} copies exist, ${todo.length} to create`)
+  let before = 0
+  let after = 0
+  for (const name of todo) {
+    const { data, error } = await bucket.download(name)
+    if (error || !data) throw new Error(`download ${name}: ${error?.message}`)
+    const input = Buffer.from(await data.arrayBuffer())
+    const output = await convert(input)
+    const upload = await bucket.upload(toPath(name), output, { contentType: 'image/webp', upsert: true })
+    if (upload.error) throw new Error(`upload ${name}: ${upload.error.message}`)
+    before += input.length
+    after += output.length
+    console.log(`${toPath(name)}: ${(input.length / 1e6).toFixed(2)} MB -> ${(output.length / 1e6).toFixed(3)} MB`)
+  }
+  console.log(`${folder} total ${(before / 1e6).toFixed(1)} MB -> ${(after / 1e6).toFixed(1)} MB`)
 }
-console.log(`total ${(before / 1e6).toFixed(1)} MB -> ${(after / 1e6).toFixed(1)} MB`)

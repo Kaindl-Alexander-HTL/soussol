@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { getCurrentMember } from '@/lib/member'
 import { archiveVisibilities } from '@/lib/archive-access'
 import { archiveObjectPath } from '@/lib/archive-media'
-import { displayPath } from '@/lib/display-image'
+import { displayPath, thumbPath } from '@/lib/display-image'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -28,9 +28,16 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const path = archiveObjectPath(ref)
   if (!path) return denied()
   const bucket = supabaseAdmin.storage.from('mementos')
-  // Small web copy by default; ?original for downloads, and as fallback for objects without a copy yet.
-  let data = request.nextUrl.searchParams.has('original') ? null : (await bucket.download(displayPath(path))).data
-  if (!data) data = (await bucket.download(path)).data
+  // ?thumb for cards, web copy by default, ?original for downloads; each falls back to the next larger file.
+  const search = request.nextUrl.searchParams
+  const candidates = search.has('original') ? [path]
+    : search.has('thumb') ? [thumbPath(path), displayPath(path), path]
+    : [displayPath(path), path]
+  let data: Blob | null = null
+  for (const candidate of candidates) {
+    data = (await bucket.download(candidate)).data
+    if (data) break
+  }
   if (!data) return denied()
   return new Response(data, { headers: {
     'Content-Type': data.type || 'application/octet-stream',

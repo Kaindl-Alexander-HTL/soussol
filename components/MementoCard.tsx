@@ -1,6 +1,12 @@
 import type { Memento } from '@/lib/types'
 
-export function MementoCard({ memento }: { memento: Memento }) {
+// Cards are ~200px: ask the media route for its small copy instead of the 1600px one.
+function cardImage(url: string | null) {
+  return url?.startsWith('/api/archive-media/') ? `${url}${url.includes('?') ? '&' : '?'}thumb` : url
+}
+
+export function MementoCard({ memento: raw }: { memento: Memento }) {
+  const memento = { ...raw, image_url: cardImage(raw.image_url) }
   switch (memento.kind) {
     case 'polaroid':
       return <Polaroid m={memento} />

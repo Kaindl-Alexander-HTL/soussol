@@ -3,7 +3,7 @@ import { randomUUID } from 'crypto'
 import { getAdminUser } from '@/lib/admin'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { createArchiveSignedUrl } from '@/lib/archive-media'
-import { displayPath, toDisplayImage } from '@/lib/display-image'
+import { displayPath, thumbPath, toDisplayImage, toThumbImage } from '@/lib/display-image'
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 const MAX_SIZE_BYTES = 10 * 1024 * 1024 // 10 MB
@@ -47,10 +47,13 @@ export async function POST(request: NextRequest) {
     await supabaseAdmin.storage.from('mementos').remove([filename])
     return NextResponse.json({ error: 'The image could not be processed.' }, { status: 400 })
   }
+  // Card thumbnail is optional: the media route falls back to the web copy without it.
+  const thumb = await toThumbImage(buffer).catch(() => null)
+  if (thumb) await supabaseAdmin.storage.from('mementos').upload(thumbPath(filename), thumb, { contentType: 'image/webp', upsert: true })
 
   const signedUrl = await createArchiveSignedUrl(filename)
   if (!signedUrl) {
-    await supabaseAdmin.storage.from('mementos').remove([filename, displayPath(filename)])
+    await supabaseAdmin.storage.from('mementos').remove([filename, displayPath(filename), thumbPath(filename)])
     return NextResponse.json({ error: 'The upload could not be made available securely.' }, { status: 500 })
   }
 

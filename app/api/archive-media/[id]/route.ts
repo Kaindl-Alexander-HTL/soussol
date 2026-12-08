@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { getCurrentMember } from '@/lib/member'
 import { archiveVisibilities } from '@/lib/archive-access'
 import { archiveObjectPath } from '@/lib/archive-media'
+import { displayPath } from '@/lib/display-image'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -26,11 +27,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
   const path = archiveObjectPath(ref)
   if (!path) return denied()
-  const { data, error: storageError } = await supabaseAdmin.storage.from('mementos').download(path)
-  if (storageError || !data) return denied()
+  const bucket = supabaseAdmin.storage.from('mementos')
+  // Small web copy by default; ?original for downloads, and as fallback for objects without a copy yet.
+  let data = request.nextUrl.searchParams.has('original') ? null : (await bucket.download(displayPath(path))).data
+  if (!data) data = (await bucket.download(path)).data
+  if (!data) return denied()
   return new Response(data, { headers: {
     'Content-Type': data.type || 'application/octet-stream',
-    // Browser-only cache: images are multi-MB originals. private keeps shared caches out;
+    // Browser-only cache. private keeps shared caches out;
     // a revoked member keeps already-loaded images for at most an hour.
     'Cache-Control': 'private, max-age=3600',
     'X-Content-Type-Options': 'nosniff',

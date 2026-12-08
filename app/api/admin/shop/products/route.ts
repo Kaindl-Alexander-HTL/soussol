@@ -14,7 +14,7 @@ const fields = {
   // Bucket-relative paths from /api/admin/upload only — never arbitrary URLs.
   images: z.array(z.string().max(300).refine((v) => archiveObjectPath(v) === v)).max(12),
 }
-const createSchema = z.object({ name: fields.name, price_cents: fields.price_cents, description: fields.description.optional() })
+const createSchema = z.object({ name: fields.name, price_cents: fields.price_cents, description: fields.description.optional(), images: fields.images.optional() })
 const updateSchema = z.object({ id: z.guid() }).extend(z.object(fields).partial().shape)
 const deleteSchema = z.object({ id: z.guid() })
 

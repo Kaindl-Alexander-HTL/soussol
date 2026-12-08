@@ -10,7 +10,8 @@ type Photo = {
 }
 
 async function downloadPhoto(url: string, caption: string | null) {
-  const res = await fetch(url)
+  // The page shows a small web copy; downloads get the original.
+  const res = await fetch(url.startsWith('/api/archive-media/') ? `${url}${url.includes('?') ? '&' : '?'}original` : url)
   const blob = await res.blob()
   const ext = blob.type.split('/')[1]?.replace('jpeg', 'jpg') ?? 'jpg'
   const name = caption ? `${caption.replace(/\s+/g, '-').toLowerCase()}.${ext}` : `soussol-${Date.now()}.${ext}`

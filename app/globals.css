@@ -85,3 +85,15 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* Shop wardrobe: a piece sways on its hanger when touched. */
+@keyframes sway {
+  0%, 100% { transform: rotate(0deg); }
+  30%      { transform: rotate(1.6deg); }
+  65%      { transform: rotate(-1deg); }
+}
+.hang { transform-origin: 50% 0; }
+.hang:enabled:hover { animation: sway 1.4s ease-in-out; }
+@media (prefers-reduced-motion: reduce) {
+  .hang:enabled:hover { animation: none; }
+}

@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { signGalleryMedia } from '@/lib/archive-media'
+import { displayPath } from '@/lib/display-image'
 import { remainingStock } from '@/lib/shop'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import type { Product, ProductStatus, ShopOrderStatus } from '@/lib/types'
@@ -22,7 +23,8 @@ export async function loadShopProducts(statuses?: ProductStatus[]): Promise<Shop
   if (error) throw new Error(`Produkte konnten nicht geladen werden: ${error.message}`)
 
   const allPaths = (data ?? []).flatMap((product) => product.images as string[])
-  const signed = await signGalleryMedia(allPaths.map((url) => ({ url })))
+  // Web copies, not the multi-MB originals (created on upload, see lib/display-image).
+  const signed = await signGalleryMedia(allPaths.map((path) => ({ url: displayPath(path) })))
   const urlByPath = new Map(allPaths.map((path, i) => [path, signed[i].url]))
 
   return (data ?? []).map(({ product_variants, ...product }) => ({

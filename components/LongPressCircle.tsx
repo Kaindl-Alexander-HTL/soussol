@@ -29,6 +29,8 @@ export function LongPressCircle({ href = '/apply' }: { href?: string }) {
 
   function begin() {
     if (phase === 'inking') return
+    // Warm the target while the user holds, so the ink screen doesn't wait on the server.
+    router.prefetch(href)
     setPhase('holding')
     if (holdTimer.current) clearTimeout(holdTimer.current)
     holdTimer.current = setTimeout(() => {

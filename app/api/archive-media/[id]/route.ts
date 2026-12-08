@@ -30,7 +30,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (storageError || !data) return denied()
   return new Response(data, { headers: {
     'Content-Type': data.type || 'application/octet-stream',
-    'Cache-Control': 'private, no-store',
+    // Browser-only cache: images are multi-MB originals. private keeps shared caches out;
+    // a revoked member keeps already-loaded images for at most an hour.
+    'Cache-Control': 'private, max-age=3600',
     'X-Content-Type-Options': 'nosniff',
   } })
 }

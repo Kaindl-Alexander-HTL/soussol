@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import Image from 'next/image'
 import { errorMessage } from '@/lib/form-error'
 import type { ProductStatus } from '@/lib/types'
@@ -52,6 +52,8 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
   const [loaded, setLoaded] = useState(false)
   const [openProduct, setOpenProduct] = useState<Product | null>(null)
   const [cartOpen, setCartOpen] = useState(false)
+  // Stable, so PieceView's open/close effect runs once per piece, not on every cart change.
+  const closePiece = useCallback(() => setOpenProduct(null), [])
   const [error, setError] = useState('')
   const [paying, setPaying] = useState(false)
 
@@ -117,6 +119,7 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="flex min-h-screen flex-col pt-28 pb-40">
       <header className="px-6 text-center">
         <p className="font-sans text-[10px] tracking-[0.4em] text-smoke uppercase">Members Shop</p>
@@ -138,7 +141,7 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
       {products.length === 0 ? (
         <p className="mt-24 text-center font-sans text-sm text-smoke">Noch nichts im Shop. Bald.</p>
       ) : (
-        <Carousel products={products} onOpen={setOpenProduct} />
+        <Wardrobe products={products} onOpen={setOpenProduct} hiddenId={openProduct?.id ?? null} />
       )}
 
       {/* Aligned with the reserved cart slot in GatedNav. */}
@@ -152,16 +155,18 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
             {count > 0 && <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-paper px-1 font-sans text-[9px] tabular-nums text-ink">{count}</span>}
           </button>
 
-      <Sheet open={openProduct !== null} onClose={() => setOpenProduct(null)} label={openProduct?.name ?? 'Produkt'}>
+      <AnimatePresence>
         {openProduct && (
-          <ProductDetail
-            product={openProduct}
-            quantityOf={quantityOf}
-            onAdd={(variantId) => setQuantity(variantId, quantityOf(variantId) + 1)}
-            onDone={() => { setOpenProduct(null); setCartOpen(true) }}
-          />
+          <PieceView key={openProduct.id} product={openProduct} onClose={closePiece}>
+            <ProductDetail
+              product={openProduct}
+              quantityOf={quantityOf}
+              onAdd={(variantId) => setQuantity(variantId, quantityOf(variantId) + 1)}
+              onDone={() => { setOpenProduct(null); setCartOpen(true) }}
+            />
+          </PieceView>
         )}
-      </Sheet>
+      </AnimatePresence>
 
       <Sheet open={cartOpen} onClose={() => setCartOpen(false)} label="Cart">
         <h2 className="font-serif italic text-3xl text-paper">Cart</h2>
@@ -206,72 +211,79 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
         )}
       </Sheet>
     </div>
+    </MotionConfig>
   )
 }
 
-function Carousel({ products, onOpen }: { products: Product[]; onOpen: (product: Product) => void }) {
-  const trackRef = useRef<HTMLDivElement>(null)
-  const cardRefs = useRef<Array<HTMLDivElement | null>>([])
+function Hanger() {
+  return (
+    <svg viewBox="0 0 120 44" className="mx-auto -mb-px block w-[62%]" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M60 18V12a5 5 0 1 0-5-5" />
+      <path d="M60 18 6 40h108L60 18Z" />
+    </svg>
+  )
+}
 
-  // Centre card full size, neighbours shrink and fade with their distance from the centre.
-  const update = useCallback(() => {
-    const track = trackRef.current
-    if (!track) return
-    const centre = track.scrollLeft + track.clientWidth / 2
-    for (const card of cardRefs.current) {
-      if (!card) continue
-      const distance = Math.min(1, Math.abs(card.offsetLeft + card.offsetWidth / 2 - centre) / card.offsetWidth)
-      card.style.transform = `scale(${1 - distance * 0.16})`
-      card.style.opacity = String(1 - distance * 0.45)
+// A rail of hanging pieces: scroll sideways through the wardrobe, pick one to pull it out.
+function Wardrobe({ products, onOpen, hiddenId }: { products: Product[]; onOpen: (product: Product) => void; hiddenId: string | null }) {
+  const railRef = useRef<HTMLUListElement>(null)
+
+  // Mouse wheels only scroll vertically: walk along the rail instead, and hand the wheel
+  // back to the page at either end so the page never gets stuck. Native listener: React's is passive.
+  useEffect(() => {
+    const rail = railRef.current
+    if (!rail) return
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
+      const atEnd = e.deltaY > 0 ? rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 1 : rail.scrollLeft <= 0
+      if (atEnd) return
+      e.preventDefault()
+      rail.scrollLeft += e.deltaY
     }
+    rail.addEventListener('wheel', onWheel, { passive: false })
+    return () => rail.removeEventListener('wheel', onWheel)
   }, [])
 
-  useEffect(() => {
-    update()
-    window.addEventListener('resize', update)
-    return () => window.removeEventListener('resize', update)
-  }, [update])
-
   function step(direction: number) {
-    const card = cardRefs.current[0]
-    trackRef.current?.scrollBy({ left: direction * (card?.offsetWidth ?? 300), behavior: 'smooth' })
+    const rail = railRef.current
+    rail?.scrollBy({ left: direction * rail.clientWidth * 0.6, behavior: 'smooth' })
   }
 
   return (
     <div className="relative mt-14">
-      <div
-        ref={trackRef}
-        onScroll={() => requestAnimationFrame(update)}
+      {/* The rod; pieces hang from it and scroll beneath. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[22px] h-[3px] bg-gradient-to-b from-paper/70 to-paper/20 shadow-[0_6px_18px_rgba(0,0,0,0.6)]" />
+      <ul
+        ref={railRef}
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight') { e.preventDefault(); step(1) }
           if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) }
         }}
-        tabIndex={0}
-        aria-label="Produkte"
-        className="flex snap-x snap-mandatory gap-2 overflow-x-auto px-[calc(50%-min(34vw,150px))] py-6 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        aria-label="Wardrobe"
+        className="flex snap-x snap-proximity gap-4 overflow-x-auto scroll-px-6 px-6 pb-10 [scrollbar-width:none] sm:gap-5 sm:px-12 md:px-20 lg:px-32 [&::-webkit-scrollbar]:hidden"
       >
-        {products.map((product, i) => {
+        {products.map((product) => {
           const locked = product.status === 'teaser'
           const soldOut = product.status === 'sold_out' || product.variants.every((v) => !v.is_active || v.remaining === 0)
           return (
-            <div
-              key={product.id}
-              ref={(el) => { cardRefs.current[i] = el }}
-              className="w-[68vw] max-w-[300px] shrink-0 snap-center transition-[transform,opacity] duration-150 ease-out"
-            >
+            <li key={product.id} className="w-[56vw] max-w-[230px] shrink-0 snap-start">
               <button
                 type="button"
                 disabled={locked}
                 onClick={() => onOpen(product)}
-                className="group block w-full border border-white/10 bg-white/[0.04] p-4 text-left backdrop-blur-sm transition-colors enabled:hover:border-white/25"
+                aria-label={locked ? 'Coming soon' : `${product.name}, ${soldOut ? 'sold out' : euro(product.price_cents)}`}
+                className="hang group block w-full pt-1 text-left text-paper/60 outline-none enabled:hover:text-paper focus-visible:text-paper"
               >
-                <div className="relative aspect-[4/5] overflow-hidden bg-white/[0.03]">
+                <Hanger />
+                <div className="relative aspect-[3/4] overflow-hidden bg-white/[0.04] ring-1 ring-white/10 transition-[box-shadow] duration-300 group-enabled:group-hover:ring-white/30 group-focus-visible:ring-2 group-focus-visible:ring-paper">
                   {product.imageUrls[0] && (
-                    // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URLs
-                    <img
+                    <motion.img
+                      layoutId={`piece-${product.id}`}
                       src={product.imageUrls[0]}
-                      alt={locked ? '' : product.name}
+                      alt=""
+                      loading="lazy"
                       draggable={false}
+                      style={{ opacity: hiddenId === product.id ? 0 : 1 }}
                       className={`h-full w-full object-cover ${locked ? 'scale-110 blur-xl saturate-50' : ''} ${soldOut && !locked ? 'grayscale' : ''}`}
                     />
                   )}
@@ -281,24 +293,86 @@ function Carousel({ products, onOpen }: { products: Product[]; onOpen: (product:
                     </span>
                   )}
                 </div>
-                <div className="mt-4 flex items-baseline justify-between gap-3">
-                  <span className="font-sans text-[11px] tracking-[0.25em] text-ash uppercase">{locked ? 'Coming soon' : product.name}</span>
-                  <span className="font-sans text-[11px] text-smoke">
-                    {locked ? '' : soldOut ? 'Sold out' : euro(product.price_cents)}
-                  </span>
-                </div>
+                <span className="mt-3 flex items-baseline justify-between gap-2 font-sans text-[11px]">
+                  <span className="truncate tracking-[0.2em] text-ash uppercase">{locked ? 'Coming soon' : product.name}</span>
+                  <span className="shrink-0 text-smoke">{locked ? '' : soldOut ? 'Sold out' : euro(product.price_cents)}</span>
+                </span>
               </button>
-            </div>
+            </li>
           )
         })}
-      </div>
+      </ul>
 
-      <div className="mt-6 flex items-center justify-center gap-8">
-        <button type="button" onClick={() => step(-1)} className="hidden font-sans text-smoke hover:text-paper sm:block" aria-label="Back">←</button>
-        <p className="font-sans text-[10px] tracking-[0.4em] text-mist uppercase">Swipe to explore</p>
-        <button type="button" onClick={() => step(1)} className="hidden font-sans text-smoke hover:text-paper sm:block" aria-label="Next">→</button>
+      <div className="flex items-center justify-center gap-6">
+        <button type="button" onClick={() => step(-1)} className="hidden h-11 w-11 font-sans text-smoke hover:text-paper sm:block" aria-label="Previous pieces">←</button>
+        <p className="font-sans text-[10px] tracking-[0.4em] text-smoke uppercase">Browse the rail</p>
+        <button type="button" onClick={() => step(1)} className="hidden h-11 w-11 font-sans text-smoke hover:text-paper sm:block" aria-label="More pieces">→</button>
       </div>
     </div>
+  )
+}
+
+// The picked piece, pulled off the rail: its photo grows out of the hanger into a large view.
+function PieceView({ product, onClose, children }: { product: Product; onClose: () => void; children: React.ReactNode }) {
+  const [shown, setShown] = useState(0)
+  const closeRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null
+    closeRef.current?.focus()
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+      // Keyboard users land back on the piece they opened.
+      opener?.focus({ preventScroll: true })
+    }
+  }, [onClose])
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label={product.name}
+      className="fixed inset-0 z-50 overflow-y-auto bg-ink/95 backdrop-blur-sm"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      onClick={onClose}
+    >
+      <div className="mx-auto grid min-h-full max-w-6xl items-center gap-8 px-6 py-20 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-14 md:px-12" onClick={(e) => e.stopPropagation()}>
+        <div>
+          <div className="relative mx-auto aspect-[3/4] max-h-[72vh] overflow-hidden bg-white/[0.04]">
+            {product.imageUrls[0] && (
+              <motion.img
+                layoutId={`piece-${product.id}`}
+                src={product.imageUrls[shown] ?? product.imageUrls[0]}
+                alt={product.name}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="h-full w-full object-cover"
+              />
+            )}
+          </div>
+          {product.imageUrls.length > 1 && (
+            <div className="mt-3 flex justify-center gap-2 overflow-x-auto [scrollbar-width:none]">
+              {product.imageUrls.map((url, i) => (
+                <button key={url} type="button" onClick={() => setShown(i)} aria-label={`Photo ${i + 1}`} aria-pressed={shown === i} className={`h-16 w-12 shrink-0 overflow-hidden ring-1 transition ${shown === i ? 'ring-paper' : 'ring-white/10 opacity-60 hover:opacity-100'}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URLs */}
+                  <img src={url} alt="" className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.35 }}>
+          {children}
+        </motion.div>
+      </div>
+      <button ref={closeRef} type="button" onClick={onClose} className="fixed top-5 right-6 h-11 px-2 font-sans text-[10px] tracking-[0.2em] text-smoke uppercase hover:text-paper sm:right-12">Back to rail ✕</button>
+    </motion.div>
   )
 }
 
@@ -321,23 +395,15 @@ function ProductDetail({
 
   return (
     <div>
-      {product.imageUrls.length > 0 && (
-        <div className="-mx-6 flex snap-x snap-mandatory gap-2 overflow-x-auto px-6 [scrollbar-width:none]">
-          {product.imageUrls.map((url) => (
-            // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URLs
-            <img key={url} src={url} alt={product.name} className="aspect-[4/5] w-[80%] shrink-0 snap-center object-cover" />
-          ))}
-        </div>
-      )}
-      <div className="mt-6 flex items-baseline justify-between gap-4">
-        <h2 className="font-serif italic text-3xl text-paper">{product.name}</h2>
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="font-serif italic text-4xl text-paper sm:text-5xl">{product.name}</h2>
         <span className="font-sans text-sm text-ash">{euro(product.price_cents)}</span>
       </div>
       {product.description && <p className="mt-4 whitespace-pre-line font-sans text-sm text-smoke">{product.description}</p>}
 
       {buyable && options.length > 0 ? (
         <>
-          <p className="mt-8 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Size</p>
+          <p className="mt-8 font-sans text-[10px] tracking-[0.3em] text-smoke uppercase">Size</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {options.map((option) => (
               <button
@@ -346,7 +412,7 @@ function ProductDetail({
                 disabled={option.remaining === 0}
                 onClick={() => setSelected(option.id)}
                 aria-pressed={selected === option.id}
-                className={`min-w-12 border px-4 py-2 font-sans text-sm transition-colors disabled:line-through disabled:opacity-30 ${
+                className={`min-h-11 min-w-12 border px-4 py-2 font-sans text-sm transition-colors disabled:line-through disabled:opacity-30 ${
                   selected === option.id ? 'border-paper text-paper' : 'border-white/15 text-ash hover:border-white/40'
                 }`}
               >

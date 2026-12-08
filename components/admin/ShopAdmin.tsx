@@ -31,6 +31,20 @@ function euroToCents(value: string): number {
   return Math.round(Number(value.replace(',', '.')) * 100)
 }
 
+// Uploads in order; stops at the first failure and returns what made it so far.
+async function uploadImages(files: FileList | File[]): Promise<{ paths: string[]; error: string }> {
+  const paths: string[] = []
+  for (const file of Array.from(files)) {
+    const fd = new FormData()
+    fd.append('file', file)
+    const response = await fetch('/api/admin/upload', { method: 'POST', body: fd })
+    const json = await response.json().catch(() => ({}))
+    if (!response.ok) return { paths, error: errorMessage(json.error, 'Upload fehlgeschlagen.') }
+    paths.push(json.path)
+  }
+  return { paths, error: '' }
+}
+
 function useApi() {
   const router = useRouter()
   const [error, setError] = useState('')
@@ -54,12 +68,19 @@ function useApi() {
 }
 
 export function NewProductForm() {
-  const { call, error, loading, router } = useApi()
+  const { call, error, setError, loading, setLoading, router } = useApi()
   const [name, setName] = useState('')
   const [price, setPrice] = useState('')
+  const [files, setFiles] = useState<File[]>([])
 
   async function create() {
-    const product = await call('/api/admin/shop/products', 'POST', { name, price_cents: euroToCents(price) })
+    // Upload first: a failed upload leaves no half-created product behind.
+    setLoading(true)
+    setError('')
+    const { paths, error: uploadError } = await uploadImages(files)
+    setLoading(false)
+    if (uploadError) return setError(uploadError)
+    const product = await call('/api/admin/shop/products', 'POST', { name, price_cents: euroToCents(price), images: paths })
     if (product?.id) router.push(`/admin/shop/${product.id}`)
   }
 
@@ -69,6 +90,11 @@ export function NewProductForm() {
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Produktname" className={inputClass} />
         <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price in €" inputMode="decimal" className={inputClass} />
       </div>
+      <label className="mt-5 flex cursor-pointer items-center gap-3 font-sans text-[11px] text-mist">
+        <span className={actionClass}>+ Fotos wählen</span>
+        <span>{files.length ? `${files.length} Foto${files.length === 1 ? '' : 's'} — das erste ist das Bild im Schrank` : 'optional, max. 12'}</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 12))} />
+      </label>
       {error && <p role="alert" className="mt-4 font-sans text-[11px] text-white/50">{error}</p>}
       <button type="button" onClick={create} disabled={loading || !name || !price} className={`mt-5 ${actionClass}`}>
         {loading ? '…' : '+ Produkt anlegen'}
@@ -105,17 +131,10 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
     if (!files?.length) return
     setLoading(true)
     setError('')
-    const paths = [...product.images]
-    for (const file of Array.from(files)) {
-      const fd = new FormData()
-      fd.append('file', file)
-      const response = await fetch('/api/admin/upload', { method: 'POST', body: fd })
-      const json = await response.json().catch(() => ({}))
-      if (!response.ok) { setError(errorMessage(json.error, 'Upload fehlgeschlagen.')); break }
-      paths.push(json.path)
-    }
+    const { paths, error: uploadError } = await uploadImages(files)
     setLoading(false)
-    if (paths.length !== product.images.length) await patch({ images: paths })
+    if (uploadError) setError(uploadError)
+    if (paths.length) await patch({ images: [...product.images, ...paths] })
     if (fileRef.current) fileRef.current.value = ''
   }
 
@@ -149,7 +168,7 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
         <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Beschreibung (optional)" rows={3} className={inputClass} />
         <div className="grid grid-cols-2 gap-4">
           <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price in €" inputMode="decimal" className={inputClass} />
-          <input value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} type="number" placeholder="Reihenfolge" title="Reihenfolge im Karussell (klein = zuerst)" className={inputClass} />
+          <input value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} type="number" placeholder="Reihenfolge" title="Reihenfolge im Schrank (klein = zuerst)" className={inputClass} />
         </div>
         <button
           type="button"
@@ -192,7 +211,7 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
             </div>
           ))}
         </div>
-        <p className="mt-3 font-sans text-[11px] text-mist">Das erste Foto ist das Bild im Karussell.</p>
+        <p className="mt-3 font-sans text-[11px] text-mist">Das erste Foto ist das Bild im Schrank.</p>
       </section>
 
       <section>

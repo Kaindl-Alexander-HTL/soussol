@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto'
 import { getAdminUser } from '@/lib/admin'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { createArchiveSignedUrl } from '@/lib/archive-media'
+import { displayPath, toDisplayImage } from '@/lib/display-image'
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 const MAX_SIZE_BYTES = 10 * 1024 * 1024 // 10 MB
@@ -37,9 +38,19 @@ export async function POST(request: NextRequest) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
+  // Readers and the shop get the small copy; without it the upload is not usable.
+  const display = await toDisplayImage(buffer).catch(() => null)
+  const displayError = display
+    ? (await supabaseAdmin.storage.from('mementos').upload(displayPath(filename), display, { contentType: 'image/webp', upsert: true })).error
+    : true
+  if (displayError) {
+    await supabaseAdmin.storage.from('mementos').remove([filename])
+    return NextResponse.json({ error: 'The image could not be processed.' }, { status: 400 })
+  }
+
   const signedUrl = await createArchiveSignedUrl(filename)
   if (!signedUrl) {
-    await supabaseAdmin.storage.from('mementos').remove([filename])
+    await supabaseAdmin.storage.from('mementos').remove([filename, displayPath(filename)])
     return NextResponse.json({ error: 'The upload could not be made available securely.' }, { status: 500 })
   }
 

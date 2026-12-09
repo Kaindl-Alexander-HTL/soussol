@@ -352,11 +352,11 @@ function MemberRow({
         <span className="font-sans text-[11px] tracking-[0.2em] text-white/55 uppercase">Removed</span>
       )}
 
-      <div className="ml-auto flex items-center gap-4">
+      <div className="ml-auto flex flex-wrap items-center gap-x-2">
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
+          className="min-h-11 px-2 font-sans text-[12px] tracking-[0.2em] text-smoke uppercase transition-colors hover:text-spark"
         >
           Edit
         </button>
@@ -366,7 +366,7 @@ function MemberRow({
               type="button"
               disabled={busy}
               onClick={() => call('/api/admin/members', 'PATCH', { id: member.id, action: 'resend' })}
-              className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash disabled:opacity-30"
+              className="min-h-11 px-2 font-sans text-[12px] tracking-[0.2em] text-smoke uppercase transition-colors hover:text-spark disabled:opacity-30"
               title="Sends the same access details again; the old link remains valid."
             >
               Resend
@@ -383,7 +383,7 @@ function MemberRow({
                   call('/api/admin/members', 'PATCH', { id: member.id, action: 'renew' })
                 }
               }}
-              className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash disabled:opacity-30"
+              className="min-h-11 px-2 font-sans text-[12px] tracking-[0.2em] text-smoke uppercase transition-colors hover:text-spark disabled:opacity-30"
               title="Creates new access details and invalidates the old ones."
             >
               New access
@@ -404,7 +404,7 @@ function MemberRow({
             }
             call('/api/admin/members', 'PATCH', { id: member.id, is_active: !member.is_active })
           }}
-          className="font-sans text-[12px] tracking-[0.2em] text-smoke uppercase transition-colors hover:text-spark disabled:opacity-30"
+          className="min-h-11 px-2 font-sans text-[12px] tracking-[0.2em] text-smoke uppercase transition-colors hover:text-spark disabled:opacity-30"
         >
           {member.is_active ? 'Remove' : 'Activate'}
         </button>

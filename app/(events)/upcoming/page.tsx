@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { getEventAccess } from '@/lib/events'
 import { expirePastEvents } from '@/lib/expire-events'
 import { formatVienna, viennaMonthKey } from '@/lib/date-time'
+import { eventWeather } from '@/lib/weather'
 
 export const metadata: Metadata = { title: 'Upcoming — SOUS SOL' }
 
@@ -24,6 +25,7 @@ export default async function UpcomingPage() {
     .in('visibility', visibilities)
     .order('starts_at', { ascending: true })
 
+  const weather = new Map(await Promise.all((events ?? []).map(async (e) => [e.id, await eventWeather(e.starts_at)] as const)))
   const groups: { monthKey: string; events: NonNullable<typeof events> }[] = []
   for (const event of events ?? []) {
     const monthKey = viennaMonthKey(event.starts_at)
@@ -86,6 +88,14 @@ export default async function UpcomingPage() {
                               </span>
                             </>
                           )}
+                          {weather.get(event.id) && (
+                            <>
+                              <span className="text-mist">·</span>
+                              <span className="font-sans text-[11px] tracking-[0.12em] text-ash">
+                                {weather.get(event.id)!.temperature}°C {weather.get(event.id)!.label}
+                              </span>
+                            </>
+                          )}
                           {event.visibility === 'outer' && (
                             <span className="border border-spark/40 px-1.5 py-0.5 font-sans text-[11px] tracking-[0.2em] text-spark uppercase">
                               Outer Circle
@@ -124,6 +134,14 @@ export default async function UpcomingPage() {
                               <span className="text-mist">·</span>
                               <span className="font-sans text-[12px] tracking-[0.15em] text-smoke">
                                 {event.meeting_point}
+                              </span>
+                            </>
+                          )}
+                          {weather.get(event.id) && (
+                            <>
+                              <span className="text-mist">·</span>
+                              <span className="font-sans text-[12px] tracking-[0.15em] text-ash">
+                                {weather.get(event.id)!.temperature}°C {weather.get(event.id)!.label}
                               </span>
                             </>
                           )}

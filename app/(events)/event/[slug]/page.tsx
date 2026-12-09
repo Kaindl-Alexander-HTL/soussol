@@ -10,6 +10,7 @@ import { RegistrationForm } from '@/components/RegistrationForm'
 import { TicketPurchaseForm, type TicketTypeWithAvailability } from '@/components/TicketPurchaseForm'
 import { getRemainingTicketSpots } from '@/lib/tickets'
 import { formatVienna } from '@/lib/date-time'
+import { eventWeather } from '@/lib/weather'
 
 const SPORT_LABELS: Record<string, string> = {
   running: 'Running',
@@ -104,6 +105,7 @@ export default async function EventPage({
     memberRegistration = findRegistrationByEmail(registrations ?? [], member.email)
   }
 
+  const weather = await eventWeather(event.starts_at)
   const dateStr = formatVienna(event.starts_at, 'eeee, d MMMM yyyy')
   const timeStr = formatVienna(event.starts_at, 'HH:mm')
   const endsStr = event.ends_at ? formatVienna(event.ends_at, 'HH:mm') : null
@@ -127,6 +129,12 @@ export default async function EventPage({
         </span>
         {event.meeting_point && (
           <span className="font-sans text-[12px] text-smoke">{event.meeting_point}</span>
+        )}
+        {weather && (
+          <span className="font-sans text-[12px] text-ash" title="Forecast for the start time (Open-Meteo)">
+            {weather.temperature}°C · {weather.label}
+            {weather.rainChance !== null && weather.rainChance > 0 ? ` · ${weather.rainChance}% chance` : ''}
+          </span>
         )}
       </div>
 

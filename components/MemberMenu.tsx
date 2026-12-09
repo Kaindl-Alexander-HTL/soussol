@@ -56,8 +56,8 @@ export function MemberMenu({ name }: { name: string }) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Eingeloggt als ${name}`}
-        className={`flex h-8 w-8 items-center justify-center rounded-full border font-sans text-[11px] tracking-[0.02em] transition-colors ${
+        aria-label={`Account menu, signed in as ${name}`}
+        className={`flex h-10 w-10 items-center justify-center rounded-full border font-sans text-[11px] tracking-[0.02em] transition-colors ${
           open
             ? 'border-white/50 text-paper'
             : 'border-white/25 text-paper/80 hover:border-white/45'
@@ -73,18 +73,18 @@ export function MemberMenu({ name }: { name: string }) {
         >
           <div className="border-b border-white/8 px-4 py-3">
             <p className="font-sans text-[12px] tracking-[0.2em] text-white/50 uppercase">
-              Eingeloggt als
+              Signed in as
             </p>
             <p className="mt-1 font-serif italic text-base text-paper">{name}</p>
           </div>
 
           <Link
-            href="/passwort"
+            href="/settings"
             role="menuitem"
             onClick={() => setOpen(false)}
             className="block w-full px-4 py-3 text-left font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:bg-white/[0.04] hover:text-paper"
           >
-            Password
+            Settings
           </Link>
           <button
             type="button"
@@ -92,7 +92,7 @@ export function MemberMenu({ name }: { name: string }) {
             onClick={leave}
             className="block w-full px-4 py-3 text-left font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:bg-white/[0.04] hover:text-paper"
           >
-            Leave
+            Log out
           </button>
         </div>
       )}

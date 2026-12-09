@@ -58,7 +58,7 @@ export default async function EventsPage({
         <h1 className="font-serif italic text-4xl text-paper">Events</h1>
         <Link
           href="/admin/events/new"
-          className="font-sans text-[13px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
+          className="btn-primary"
         >
           + New
         </Link>

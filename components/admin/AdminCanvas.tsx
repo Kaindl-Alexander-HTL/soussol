@@ -283,6 +283,20 @@ export function AdminCanvas({ mementos, initialConnections }: { mementos: Mement
                   {/* Pins an den Enden */}
                   <circle cx={x1} cy={y1} r={4} fill="#F2EDE3" fillOpacity={0.5} style={{ pointerEvents: 'none' }} />
                   <circle cx={x2} cy={y2} r={4} fill="#F2EDE3" fillOpacity={0.5} style={{ pointerEvents: 'none' }} />
+                  {/* Delete button at the rope's lowest point (midpoint of the quadratic curve) */}
+                  <g
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Delete rope"
+                    onClick={() => deleteConnection(conn.id)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') deleteConnection(conn.id) }}
+                    style={{ pointerEvents: 'all', cursor: 'pointer' }}
+                    transform={`translate(${(x1 + x2) / 2} ${(y1 + y2) / 2 + Math.hypot(x2 - x1, y2 - y1) * 0.065})`}
+                  >
+                    <title>Delete rope</title>
+                    <circle r={15} fill="#0A0A0A" stroke="#F2EDE3" strokeOpacity={0.6} strokeWidth={1.5} />
+                    <path d="M -5 -5 L 5 5 M 5 -5 L -5 5" stroke="#F2EDE3" strokeWidth={1.8} strokeLinecap="round" />
+                  </g>
                 </g>
               )
             })}
@@ -331,9 +345,7 @@ export function AdminCanvas({ mementos, initialConnections }: { mementos: Mement
         <div className="flex items-center gap-6">
           <button
             onClick={() => { setRopeMode((v) => !v); setRopeStart(null) }}
-            className={`font-sans text-[12px] tracking-[0.25em] uppercase transition-colors ${
-              ropeMode ? 'text-spark' : 'text-mist hover:text-ash'
-            }`}
+            className={ropeMode ? 'btn-primary' : 'btn-secondary'}
           >
             {ropeMode ? (ropeStart ? 'Choose target …' : 'Rope mode ✕') : 'Add rope'}
           </button>
@@ -342,15 +354,7 @@ export function AdminCanvas({ mementos, initialConnections }: { mementos: Mement
         <button
           onClick={saveLayout}
           disabled={!hasChanges || saving}
-          className={`font-sans text-[13px] tracking-[0.3em] uppercase transition-colors ${
-            saveStatus === 'ok'
-              ? 'text-spark'
-              : saveStatus === 'error'
-              ? 'text-white/60'
-              : hasChanges
-              ? 'text-ash hover:text-spark'
-              : 'text-white/50'
-          } disabled:cursor-default`}
+          className={hasChanges || saveStatus !== 'idle' ? 'btn-primary' : 'btn-secondary'}
         >
           {saving ? '...' : saveStatus === 'ok' ? 'Saved ✓' : saveStatus === 'error' ? 'Error' : 'Save layout'}
         </button>
@@ -412,10 +416,10 @@ export function AdminCanvas({ mementos, initialConnections }: { mementos: Mement
         </div>
       )}
 
-      {/* Hint */}
-      {mementos.length > 0 && (
-        <div className="pointer-events-none fixed bottom-8 right-6 z-30 font-sans text-[11px] tracking-[0.2em] text-white/50 uppercase">
-          {ropeMode ? 'Memento A → Memento B = rope · click rope = delete' : 'Tap = select · drag = move'}
+      {/* Hint (hidden while the selection toolbar uses the same spot) */}
+      {mementos.length > 0 && !(selected && selectedPos) && (
+        <div className="pointer-events-none fixed bottom-6 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap border border-white/15 bg-ink/95 px-5 py-3 font-sans text-[13px] text-ash backdrop-blur-sm">
+          {ropeMode ? (ropeStart ? 'Now tap the second memento' : 'Tap a memento, then a second one to connect them · ✕ on a rope deletes it') : 'Tap = select · drag = move'}
         </div>
       )}
     </>

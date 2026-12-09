@@ -9,6 +9,9 @@ export type EventWeather = { temperature: number; label: string; rainChance: num
 type Hourly = { time: string[]; temperature_2m: number[]; weather_code: number[]; precipitation_probability: (number | null)[] }
 
 // WMO weather codes as Open-Meteo documents them.
+// + 0 turns -0 into 0.
+const degrees = (value: number) => Math.round(value) + 0
+
 export function weatherLabel(code: number): string {
   if (code === 0) return 'Clear'
   if (code <= 2) return 'Partly cloudy'
@@ -26,7 +29,7 @@ export function pickHour(hourly: Hourly, viennaHour: string): EventWeather | nul
   const i = hourly.time.indexOf(viennaHour)
   if (i === -1) return null
   return {
-    temperature: Math.round(hourly.temperature_2m[i]),
+    temperature: degrees(hourly.temperature_2m[i]),
     label: weatherLabel(hourly.weather_code[i]),
     rainChance: hourly.precipitation_probability[i] ?? null,
   }
@@ -48,13 +51,51 @@ export async function eventWeather(startsAt: string, now = Date.now()): Promise<
     end_date: day,
   }).toString()
 
+  const json = await openMeteo<{ hourly: Hourly }>(url)
+  return json && pickHour(json.hourly, formatVienna(startsAt, "yyyy-MM-dd'T'HH:00"))
+}
+
+export type DayForecast = { date: string; label: string; max: number; min: number; rainChance: number | null }
+export type LinzForecast = { now: { temperature: number; feelsLike: number; label: string }; days: DayForecast[] }
+
+type Daily = { time: string[]; weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_probability_max: (number | null)[] }
+
+export function toDays(daily: Daily): DayForecast[] {
+  return daily.time.map((date, i) => ({
+    date,
+    label: weatherLabel(daily.weather_code[i]),
+    max: degrees(daily.temperature_2m_max[i]),
+    min: degrees(daily.temperature_2m_min[i]),
+    rainChance: daily.precipitation_probability_max[i] ?? null,
+  }))
+}
+
+/** Current weather plus the next 10 days in Linz, or null when the service fails. */
+export async function linzForecast(): Promise<LinzForecast | null> {
+  const url = new URL('https://api.open-meteo.com/v1/forecast')
+  url.search = new URLSearchParams({
+    latitude: String(LINZ.latitude),
+    longitude: String(LINZ.longitude),
+    current: 'temperature_2m,apparent_temperature,weather_code',
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+    timezone: 'Europe/Vienna',
+    forecast_days: '10',
+  }).toString()
+  const json = await openMeteo<{ current: { temperature_2m: number; apparent_temperature: number; weather_code: number }; daily: Daily }>(url)
+  if (!json) return null
+  return {
+    now: { temperature: degrees(json.current.temperature_2m), feelsLike: degrees(json.current.apparent_temperature), label: weatherLabel(json.current.weather_code) },
+    days: toDays(json.daily),
+  }
+}
+
+async function openMeteo<T>(url: URL): Promise<T | null> {
   try {
-    const response = await fetch(url, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(3000) })
+    const response = await fetch(url, { next: { revalidate: 1800 }, signal: AbortSignal.timeout(3000) })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    const json = (await response.json()) as { hourly: Hourly }
-    return pickHour(json.hourly, formatVienna(startsAt, "yyyy-MM-dd'T'HH:00"))
+    return (await response.json()) as T
   } catch (error) {
-    // Weather is a nice-to-have: log it and show the event without it.
+    // Weather is a nice-to-have: log it and show the page without it.
     console.error('[weather] forecast failed:', error)
     return null
   }

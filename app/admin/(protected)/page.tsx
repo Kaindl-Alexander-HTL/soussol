@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-const label = 'font-sans text-[12px] tracking-[0.2em] text-smoke uppercase'
+const label = 'font-sans text-[12px] tracking-[0.15em] text-smoke uppercase'
 
 export default async function AdminDashboard() {
   const supabase = await getAdminClient()
@@ -72,7 +72,7 @@ export default async function AdminDashboard() {
           <Link
             key={name}
             href={href}
-            className={`group flex items-center justify-between gap-6 p-8 transition-colors ${
+            className={`group flex items-center justify-between gap-6 p-6 transition-colors sm:p-8 ${
               value > 0 ? 'bg-paper text-ink hover:bg-paper/90' : 'border border-white/15 text-spark hover:border-white/40'
             }`}
           >
@@ -80,7 +80,7 @@ export default async function AdminDashboard() {
               <p className="mb-3 font-sans text-5xl font-light leading-none">{value}</p>
               <p className={`font-sans text-[13px] tracking-[0.2em] uppercase ${value > 0 ? 'text-ink/70' : 'text-smoke'}`}>{name}</p>
             </div>
-            <span className={`font-sans text-[13px] tracking-[0.2em] uppercase ${value > 0 ? 'text-ink' : 'text-smoke group-hover:text-spark'}`}>
+            <span className={`whitespace-nowrap font-sans text-[13px] tracking-[0.2em] uppercase ${value > 0 ? 'text-ink' : 'text-smoke group-hover:text-spark'}`}>
               {value > 0 ? `${action} →` : 'All done ✓'}
             </span>
           </Link>
@@ -110,7 +110,7 @@ export default async function AdminDashboard() {
             {nextEvents.map((event) => (
               <li key={event.id}>
                 <Link href={`/admin/events/${event.id}`} className="group flex min-h-14 items-center gap-6 py-4 transition-colors hover:bg-white/[0.03]">
-                  <span className="w-32 shrink-0 font-sans text-[13px] text-smoke">{formatVienna(event.starts_at, 'EEE d MMM, HH:mm')}</span>
+                  <span className="w-28 shrink-0 font-sans text-[13px] text-smoke sm:w-40">{formatVienna(event.starts_at, 'EEE d MMM, HH:mm')}</span>
                   <span className="flex-1 font-sans text-base text-ash group-hover:text-spark">{event.title}</span>
                   {event.registration_enabled && (
                     <span className="font-sans text-[13px] text-smoke">{regsByEvent[event.id] ?? 0} registered</span>

@@ -41,5 +41,10 @@ export default async function AdminCanvasPage() {
     )
   }
 
-  return <AdminCanvas mementos={mementos} initialConnections={connections} />
+  // Full-screen editor: its own layer above the admin sidebar and tab bar.
+  return (
+    <div className="fixed inset-0 z-40 bg-ink">
+      <AdminCanvas mementos={mementos} initialConnections={connections} />
+    </div>
+  )
 }

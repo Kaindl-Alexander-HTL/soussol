@@ -212,10 +212,9 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
       {/* Max participants */}
       <Field label="Max. participants">
         <input
-          type="number"
-          min={1}
+          inputMode="numeric"
           value={values.max_participants}
-          onChange={(e) => set('max_participants', e.target.value)}
+          onChange={(e) => set('max_participants', e.target.value.replace(/[^\d]/g, ''))}
           className={inputClass}
           placeholder="empty = unlimited"
         />

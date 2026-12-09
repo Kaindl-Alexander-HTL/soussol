@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { errorMessage } from '@/lib/form-error'
+import { parseCount, parseEuro, priceError, priceInput } from '@/lib/money'
 import type { TicketType } from '@/lib/types'
 
 export function TicketTypesManager({ eventId, initial }: { eventId: string; initial: TicketType[] }) {
@@ -26,15 +27,19 @@ export function TicketTypesManager({ eventId, initial }: { eventId: string; init
   }
 
   async function create() {
-    const cents = Math.round(Number(price.replace(',', '.')) * 100)
-    if (await call('POST', { event_id: eventId, name, price_cents: cents, capacity_per_ticket: Number(capacity), max_tickets: maximum ? Number(maximum) : null })) {
+    const cents = parseEuro(price)
+    const spots = parseCount(capacity, 1)
+    const max = maximum.trim() === '' ? null : parseCount(maximum, 1)
+    if (cents === null || priceError(price)) return setError(priceError(price) || 'Preis fehlt.')
+    if (spots === null || (maximum.trim() !== '' && max === null)) return setError('Spots nur als ganze Zahl ab 1.')
+    if (await call('POST', { event_id: eventId, name, price_cents: cents, capacity_per_ticket: spots, max_tickets: max })) {
       setName(''); setPrice(''); setCapacity('1'); setMaximum('')
     }
   }
 
   return (
     <section className="mt-16">
-      <h2 className="mb-5 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Ticket typeen ({initial.length})</h2>
+      <h2 className="mb-5 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Ticket types ({initial.length})</h2>
       <div className="mb-8 flex flex-col divide-y divide-white/5">
         {initial.map((type) => (
           <div key={type.id} className="flex flex-wrap items-center gap-4 py-3">
@@ -46,11 +51,11 @@ export function TicketTypesManager({ eventId, initial }: { eventId: string; init
       </div>
       <div className="grid grid-cols-2 gap-4">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className={inputClass} />
-        <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price in €" inputMode="decimal" className={inputClass} />
-        <input value={capacity} onChange={(e) => setCapacity(e.target.value)} type="number" min={1} placeholder="Spots per ticket" className={inputClass} />
-        <input value={maximum} onChange={(e) => setMaximum(e.target.value)} type="number" min={1} placeholder="Max. spots (optional)" className={inputClass} />
+        <input value={price} onChange={(e) => setPrice(priceInput(e.target.value))} placeholder="Price in €" inputMode="decimal" aria-invalid={!!priceError(price)} className={inputClass} />
+        <input value={capacity} onChange={(e) => setCapacity(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="Spots per ticket" className={inputClass} />
+        <input value={maximum} onChange={(e) => setMaximum(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="Max. spots (optional)" className={inputClass} />
       </div>
-      {error && <p role="alert" className="mt-4 font-sans text-[13px] text-white/50">{error}</p>}
+      {(priceError(price) || error) && <p role="alert" className="mt-4 font-sans text-[13px] text-spark">{priceError(price) || error}</p>}
       <button type="button" onClick={create} disabled={loading || !name || !price} className="mt-5 font-sans text-[12px] tracking-[0.2em] text-mist uppercase hover:text-ash disabled:opacity-30">{loading ? '…' : '+ Add ticket type'}</button>
     </section>
   )

@@ -313,8 +313,16 @@ function Wardrobe({ products, onOpen, hiddenId }: { products: Product[]; onOpen:
 }
 
 // The picked piece, pulled off the rail: its photo grows out of the hanger into a large view.
+// Pointer position inside the (unscaled) frame around the zoomed element, in percent.
+function originOf(e: React.MouseEvent<HTMLElement>) {
+  const r = (e.currentTarget.parentElement ?? e.currentTarget).getBoundingClientRect()
+  const clamp = (v: number) => Math.min(100, Math.max(0, v))
+  return { x: clamp(((e.clientX - r.left) / r.width) * 100), y: clamp(((e.clientY - r.top) / r.height) * 100) }
+}
+
 function PieceView({ product, onClose, children }: { product: Product; onClose: () => void; children: React.ReactNode }) {
   const [shown, setShown] = useState(0)
+  const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -347,19 +355,37 @@ function PieceView({ product, onClose, children }: { product: Product; onClose: 
         <div>
           <div className="relative mx-auto aspect-[3/4] max-h-[72vh] overflow-hidden bg-white/[0.04]">
             {product.imageUrls[0] && (
-              <motion.img
-                layoutId={`piece-${product.id}`}
-                src={product.imageUrls[shown] ?? product.imageUrls[0]}
-                alt={product.name}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="h-full w-full object-cover"
-              />
+              // Tap/click zooms 2.5x at that spot; moving the pointer or finger pans. The wrapper carries
+              // the zoom so it does not fight motion's layout transform on the image.
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label={zoom ? 'Zoom out' : 'Zoom in'}
+                aria-pressed={!!zoom}
+                onClick={(e) => setZoom(zoom ? null : originOf(e))}
+                onPointerMove={(e) => { if (zoom) setZoom(originOf(e)) }}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setZoom(zoom ? null : { x: 50, y: 50 }) } }}
+                className={`h-full w-full transition-transform duration-200 ${zoom ? 'cursor-zoom-out touch-none' : 'cursor-zoom-in'}`}
+                style={zoom ? { transform: 'scale(2.5)', transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
+              >
+                <motion.img
+                  layoutId={`piece-${product.id}`}
+                  src={product.imageUrls[shown] ?? product.imageUrls[0]}
+                  alt={product.name}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full w-full object-cover"
+                  draggable={false}
+                />
+              </div>
+            )}
+            {!zoom && product.imageUrls[0] && (
+              <span className="pointer-events-none absolute right-3 bottom-3 bg-ink/70 px-2 py-1 font-sans text-[11px] tracking-[0.2em] text-ash uppercase">Tap to zoom</span>
             )}
           </div>
           {product.imageUrls.length > 1 && (
             <div className="mt-3 flex justify-center gap-2 overflow-x-auto [scrollbar-width:none]">
               {product.imageUrls.map((url, i) => (
-                <button key={url} type="button" onClick={() => setShown(i)} aria-label={`Photo ${i + 1}`} aria-pressed={shown === i} className={`h-16 w-12 shrink-0 overflow-hidden ring-1 transition ${shown === i ? 'ring-paper' : 'ring-white/10 opacity-60 hover:opacity-100'}`}>
+                <button key={url} type="button" onClick={() => { setShown(i); setZoom(null) }} aria-label={`Photo ${i + 1}`} aria-pressed={shown === i} className={`h-16 w-12 shrink-0 overflow-hidden ring-1 transition ${shown === i ? 'ring-paper' : 'ring-white/10 opacity-60 hover:opacity-100'}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URLs */}
                   <img src={url} alt="" className="h-full w-full object-cover" />
                 </button>

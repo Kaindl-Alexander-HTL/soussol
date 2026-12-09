@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { errorMessage } from '@/lib/form-error'
+import { parseCount, parseEuro, priceError, priceInput } from '@/lib/money'
 import type { ProductStatus } from '@/lib/types'
 
 type EditableProduct = {
@@ -27,9 +28,8 @@ const STATUS_OPTIONS: Array<{ value: ProductStatus; label: string; hint: string 
 const inputClass = 'w-full border-b border-white/30 bg-transparent py-2 font-sans text-sm text-spark outline-none focus:border-white/35'
 const actionClass = 'font-sans text-[12px] tracking-[0.2em] text-smoke uppercase hover:text-spark disabled:opacity-30'
 
-function euroToCents(value: string): number {
-  return Math.round(Number(value.replace(',', '.')) * 100)
-}
+// Always-visible remove button in a photo's top-left corner (no hover needed on touch).
+const removeXClass = 'absolute top-1.5 left-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-ink/80 font-sans text-sm leading-none text-spark ring-1 ring-white/30 hover:bg-ink disabled:opacity-30'
 
 // Uploads in order; stops at the first failure and returns what made it so far.
 async function uploadImages(files: FileList | File[]): Promise<{ paths: string[]; error: string }> {
@@ -83,7 +83,7 @@ export function NewProductForm() {
     const { paths, error: uploadError } = await uploadImages(files)
     setLoading(false)
     if (uploadError) return setError(uploadError)
-    const product = await call('/api/admin/shop/products', 'POST', { name, price_cents: euroToCents(price), images: paths })
+    const product = await call('/api/admin/shop/products', 'POST', { name, price_cents: parseEuro(price), images: paths })
     if (product?.id) router.push(`/admin/shop/${product.id}`)
   }
 
@@ -91,8 +91,9 @@ export function NewProductForm() {
     <div>
       <div className="grid grid-cols-2 gap-4">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Produktname" className={inputClass} />
-        <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price in €" inputMode="decimal" className={inputClass} />
+        <input value={price} onChange={(e) => setPrice(priceInput(e.target.value))} placeholder="Price in €" inputMode="decimal" aria-invalid={!!priceError(price)} className={inputClass} />
       </div>
+      {priceError(price) && <p role="alert" className="mt-2 font-sans text-[13px] text-spark">{priceError(price)}</p>}
       <label className="mt-5 flex cursor-pointer items-center gap-3 font-sans text-[13px] text-mist">
         <span className="btn-secondary">+ Fotos wählen</span>
         <span>{files.length ? `${files.length} Foto${files.length === 1 ? '' : 's'} — das erste ist das Bild im Schrank` : 'optional, max. 12'}</span>
@@ -108,13 +109,13 @@ export function NewProductForm() {
             <div key={url} className="group relative aspect-square bg-white/[0.03]">
               {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
               <img src={url} alt={files[i]?.name ?? ''} className="h-full w-full object-cover" />
-              <button type="button" disabled={loading} onClick={() => setFiles((current) => current.filter((_, j) => j !== i))} className={`absolute inset-x-0 bottom-0 bg-black/60 px-2 py-1 opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 ${actionClass}`} aria-label={`${files[i]?.name ?? 'Foto'} entfernen`}>Entfernen</button>
+              <button type="button" disabled={loading} onClick={() => setFiles((current) => current.filter((_, j) => j !== i))} className={removeXClass} aria-label={`${files[i]?.name ?? 'Foto'} entfernen`}>✕</button>
             </div>
           ))}
         </div>
       )}
       {error && <p role="alert" className="mt-4 font-sans text-[13px] text-white/50">{error}</p>}
-      <button type="button" onClick={create} disabled={loading || !name || !price} className="mt-6 btn-primary">
+      <button type="button" onClick={create} disabled={loading || !name || parseEuro(price) === null || !!priceError(price)} className="mt-6 btn-primary">
         {loading ? '…' : '+ Produkt anlegen'}
       </button>
     </div>
@@ -169,14 +170,18 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
   }
 
   async function addVariant() {
-    const ok = await call('/api/admin/shop/variants', 'POST', { product_id: product.id, label, stock: stock === '' ? null : Number(stock) })
+    const count = stock.trim() === '' ? null : parseCount(stock)
+    if (stock.trim() !== '' && count === null) return setError('Bestand nur als ganze Zahl (oder leer für unlimited).')
+    const ok = await call('/api/admin/shop/variants', 'POST', { product_id: product.id, label, stock: count })
     if (ok) { setLabel(''); setStock('') }
   }
 
   async function editStock(variantId: string, current: number | null) {
     const value = prompt('Gesamtbestand (leer = unlimited):', current === null ? '' : String(current))
     if (value === null) return
-    await call('/api/admin/shop/variants', 'PATCH', { id: variantId, stock: value.trim() === '' ? null : Number(value) })
+    const count = value.trim() === '' ? null : parseCount(value)
+    if (value.trim() !== '' && count === null) return setError('Bestand nur als ganze Zahl (oder leer für unlimited).')
+    await call('/api/admin/shop/variants', 'PATCH', { id: variantId, stock: count })
   }
 
   return (
@@ -185,17 +190,18 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className={inputClass} />
         <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Beschreibung (optional)" rows={3} className={inputClass} />
         <div className="grid grid-cols-2 gap-4">
-          <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price in €" inputMode="decimal" className={inputClass} />
-          <input value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} type="number" placeholder="Reihenfolge" title="Reihenfolge im Schrank (klein = zuerst)" className={inputClass} />
+          <input value={price} onChange={(e) => setPrice(priceInput(e.target.value))} placeholder="Price in €" inputMode="decimal" aria-invalid={!!priceError(price)} className={inputClass} />
+          <input value={sortOrder} onChange={(e) => setSortOrder(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="Reihenfolge" title="Reihenfolge im Schrank (klein = zuerst)" className={inputClass} />
         </div>
         <button
           type="button"
-          disabled={loading || !name || !price}
-          onClick={() => patch({ name, description: description.trim() || null, price_cents: euroToCents(price), sort_order: Number(sortOrder) || 0 })}
+          disabled={loading || !name || parseEuro(price) === null || !!priceError(price)}
+          onClick={() => patch({ name, description: description.trim() || null, price_cents: parseEuro(price), sort_order: Number(sortOrder) || 0 })}
           className="self-start btn-primary"
         >
           Save
         </button>
+        {priceError(price) && <p role="alert" className="font-sans text-[13px] text-spark">{priceError(price)}</p>}
       </section>
 
       <section>
@@ -221,9 +227,9 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
             <div key={product.images[i]} className="group relative aspect-square bg-white/[0.03]">
               {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URLs */}
               <img src={url} alt="" className="h-full w-full object-cover" />
-              <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/60 px-2 py-1 opacity-0 transition-opacity group-hover:opacity-100">
+              <button type="button" disabled={loading} onClick={() => patch({ images: product.images.filter((_, j) => j !== i) })} className={removeXClass} aria-label={`Foto ${i + 1} entfernen`}>✕</button>
+              <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/60 px-2 py-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                 <button type="button" disabled={loading || i === 0} onClick={() => moveImage(i, -1)} className={actionClass} aria-label="Nach vorne">←</button>
-                <button type="button" disabled={loading} onClick={() => patch({ images: product.images.filter((_, j) => j !== i) })} className={actionClass}>Entfernen</button>
                 <button type="button" disabled={loading || i === product.images.length - 1} onClick={() => moveImage(i, 1)} className={actionClass} aria-label="Nach hinten">→</button>
               </div>
             </div>
@@ -250,7 +256,7 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
         </div>
         <div className="grid grid-cols-2 gap-4">
           <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Size (e.g. M, One Size)" className={inputClass} />
-          <input value={stock} onChange={(e) => setStock(e.target.value)} type="number" min={0} placeholder="Bestand (leer = unlimited)" className={inputClass} />
+          <input value={stock} onChange={(e) => setStock(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="Bestand (leer = unlimited)" className={inputClass} />
         </div>
         <button type="button" onClick={addVariant} disabled={loading || !label} className="mt-5 btn-secondary">+ Add size</button>
       </section>

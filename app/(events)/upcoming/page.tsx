@@ -65,7 +65,7 @@ export default async function UpcomingPage() {
                     {/* ── Mobile layout: gestackt ─────────────────────── */}
                     <div className="flex items-start justify-between gap-4 sm:hidden">
                       <div className="flex flex-col gap-1.5">
-                        <span className="font-sans text-[10px] tracking-[0.2em] text-ash uppercase">
+                        <span className="font-sans text-[12px] tracking-[0.2em] text-ash uppercase">
                           {formatVienna(event.starts_at, 'eeee, d MMM')}
                         </span>
                         <span
@@ -75,25 +75,25 @@ export default async function UpcomingPage() {
                           {event.title}
                         </span>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-sans text-[9px] tracking-[0.2em] text-smoke uppercase">
+                          <span className="font-sans text-[11px] tracking-[0.2em] text-smoke uppercase">
                             {SPORT_LABELS[event.sport] ?? event.sport}
                           </span>
                           {event.meeting_point && (
                             <>
-                              <span className="text-mist text-[9px]">·</span>
-                              <span className="font-sans text-[9px] tracking-[0.12em] text-smoke">
+                              <span className="text-mist text-[11px]">·</span>
+                              <span className="font-sans text-[11px] tracking-[0.12em] text-smoke">
                                 {event.meeting_point}
                               </span>
                             </>
                           )}
                           {event.visibility === 'outer' && (
-                            <span className="border border-spark/40 px-1.5 py-0.5 font-sans text-[8px] tracking-[0.2em] text-spark uppercase">
+                            <span className="border border-spark/40 px-1.5 py-0.5 font-sans text-[11px] tracking-[0.2em] text-spark uppercase">
                               Outer Circle
                             </span>
                           )}
                         </div>
                         {blurb && (
-                          <p className="mt-1 line-clamp-2 font-sans text-[12px] font-light leading-relaxed text-mist">
+                          <p className="mt-1 line-clamp-2 font-sans text-[12px] leading-relaxed text-smoke">
                             {blurb}
                           </p>
                         )}
@@ -105,7 +105,7 @@ export default async function UpcomingPage() {
 
                     {/* ── Desktop layout: horizontal ───────────────────── */}
                     <div className="hidden sm:flex items-baseline gap-12">
-                      <span className="w-36 shrink-0 font-sans text-[10px] tracking-[0.22em] text-ash uppercase">
+                      <span className="w-36 shrink-0 font-sans text-[12px] tracking-[0.22em] text-ash uppercase">
                         {formatVienna(event.starts_at, 'eeee, d MMM')}
                       </span>
                       <div className="flex flex-1 flex-col gap-2">
@@ -116,25 +116,25 @@ export default async function UpcomingPage() {
                           {event.title}
                         </span>
                         <div className="flex items-center gap-3">
-                          <span className="font-sans text-[10px] tracking-[0.22em] text-smoke uppercase">
+                          <span className="font-sans text-[12px] tracking-[0.22em] text-smoke uppercase">
                             {SPORT_LABELS[event.sport] ?? event.sport}
                           </span>
                           {event.meeting_point && (
                             <>
                               <span className="text-mist">·</span>
-                              <span className="font-sans text-[10px] tracking-[0.15em] text-smoke">
+                              <span className="font-sans text-[12px] tracking-[0.15em] text-smoke">
                                 {event.meeting_point}
                               </span>
                             </>
                           )}
                           {event.visibility === 'outer' && (
-                            <span className="border border-spark/40 px-1.5 py-0.5 font-sans text-[9px] tracking-[0.2em] text-spark uppercase">
+                            <span className="border border-spark/40 px-1.5 py-0.5 font-sans text-[11px] tracking-[0.2em] text-spark uppercase">
                               Outer Circle
                             </span>
                           )}
                         </div>
                         {blurb && (
-                          <p className="mt-1 max-w-xl line-clamp-2 font-sans text-[13px] font-light leading-relaxed text-mist">
+                          <p className="mt-1 max-w-xl line-clamp-2 font-sans text-[13px] leading-relaxed text-smoke">
                             {blurb}
                           </p>
                         )}

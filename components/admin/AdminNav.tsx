@@ -28,7 +28,7 @@ export function AdminNav() {
     <nav className="flex items-center gap-10 border-b border-white/8 px-8 py-6 sm:px-14 lg:px-20">
       <Link
         href="/"
-        className="font-serif text-[10px] tracking-[0.35em] text-mist uppercase transition-colors hover:text-ash"
+        className="font-serif text-[12px] tracking-[0.35em] text-mist uppercase transition-colors hover:text-ash"
       >
         SOUS SOL
       </Link>
@@ -39,7 +39,7 @@ export function AdminNav() {
             <Link
               key={href}
               href={href}
-              className={`font-sans text-[11px] tracking-[0.2em] uppercase transition-colors ${
+              className={`font-sans text-[13px] tracking-[0.2em] uppercase transition-colors ${
                 active ? 'text-spark' : 'text-mist hover:text-ash'
               }`}
             >
@@ -50,13 +50,13 @@ export function AdminNav() {
       </div>
       <Link
         href="/"
-        className="font-sans text-[10px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
+        className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
       >
         ← Website
       </Link>
       <button
         onClick={logout}
-        className="font-sans text-[10px] tracking-[0.2em] text-white/20 uppercase transition-colors hover:text-white/50"
+        className="font-sans text-[12px] tracking-[0.2em] text-smoke uppercase transition-colors hover:text-spark"
       >
         Logout
       </button>

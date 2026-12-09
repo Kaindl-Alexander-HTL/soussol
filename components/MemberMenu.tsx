@@ -57,7 +57,7 @@ export function MemberMenu({ name }: { name: string }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Eingeloggt als ${name}`}
-        className={`flex h-8 w-8 items-center justify-center rounded-full border font-sans text-[9px] tracking-[0.02em] transition-colors ${
+        className={`flex h-8 w-8 items-center justify-center rounded-full border font-sans text-[11px] tracking-[0.02em] transition-colors ${
           open
             ? 'border-white/50 text-paper'
             : 'border-white/25 text-paper/80 hover:border-white/45'
@@ -72,7 +72,7 @@ export function MemberMenu({ name }: { name: string }) {
           className="absolute right-0 top-11 z-40 min-w-44 border border-white/10 bg-ink/95 backdrop-blur-sm"
         >
           <div className="border-b border-white/8 px-4 py-3">
-            <p className="font-sans text-[10px] tracking-[0.2em] text-white/25 uppercase">
+            <p className="font-sans text-[12px] tracking-[0.2em] text-white/50 uppercase">
               Eingeloggt als
             </p>
             <p className="mt-1 font-serif italic text-base text-paper">{name}</p>
@@ -82,7 +82,7 @@ export function MemberMenu({ name }: { name: string }) {
             href="/passwort"
             role="menuitem"
             onClick={() => setOpen(false)}
-            className="block w-full px-4 py-3 text-left font-sans text-[10px] tracking-[0.25em] text-smoke uppercase transition-colors hover:bg-white/[0.04] hover:text-paper"
+            className="block w-full px-4 py-3 text-left font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:bg-white/[0.04] hover:text-paper"
           >
             Password
           </Link>
@@ -90,7 +90,7 @@ export function MemberMenu({ name }: { name: string }) {
             type="button"
             role="menuitem"
             onClick={leave}
-            className="block w-full px-4 py-3 text-left font-sans text-[10px] tracking-[0.25em] text-smoke uppercase transition-colors hover:bg-white/[0.04] hover:text-paper"
+            className="block w-full px-4 py-3 text-left font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:bg-white/[0.04] hover:text-paper"
           >
             Leave
           </button>

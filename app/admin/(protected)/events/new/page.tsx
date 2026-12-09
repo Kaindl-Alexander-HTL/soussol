@@ -6,11 +6,11 @@ export const metadata: Metadata = { title: 'New event — SOUS SOL Admin' }
 
 export default function NewEventPage() {
   return (
-    <div className="max-w-xl">
+    <div className="max-w-3xl">
       <div className="mb-10 flex items-center gap-4">
         <Link
           href="/admin/events"
-          className="font-sans text-[10px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
+          className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
         >
           ← Events
         </Link>

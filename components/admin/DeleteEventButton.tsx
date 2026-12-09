@@ -24,7 +24,7 @@ export function DeleteEventButton({ id, title }: { id: string; title: string }) 
     <button
       onClick={handleDelete}
       disabled={deleting}
-      className="font-sans text-[10px] tracking-[0.15em] text-white/20 uppercase transition-colors hover:text-white/60 disabled:opacity-30"
+      className="font-sans text-[12px] tracking-[0.15em] text-smoke uppercase transition-colors hover:text-spark disabled:opacity-30"
     >
       {deleting ? '...' : '×'}
     </button>

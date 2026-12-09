@@ -50,10 +50,10 @@ export function ApplicationForm() {
 
   return (
     <div className="border-t border-white/8 pt-12">
-      <p className="mb-8 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Apply</p>
+      <p className="mb-8 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Apply</p>
       <form onSubmit={submit} className="flex max-w-sm flex-col gap-7">
         <div className="flex flex-col gap-2">
-          <label htmlFor="application-name" className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">Name *</label>
+          <label htmlFor="application-name" className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">Name *</label>
           <input
             id="application-name"
             name="name"
@@ -68,7 +68,7 @@ export function ApplicationForm() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="application-email" className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">Email *</label>
+          <label htmlFor="application-email" className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">Email *</label>
           <input
             id="application-email"
             name="email"
@@ -83,7 +83,7 @@ export function ApplicationForm() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="application-message" className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">
+          <label htmlFor="application-message" className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
             Tell us about yourself
           </label>
           <textarea
@@ -98,12 +98,12 @@ export function ApplicationForm() {
           />
         </div>
 
-        {errorMsg && <p className="font-sans text-[11px] text-white/40">{errorMsg}</p>}
+        {errorMsg && <p className="font-sans text-[13px] text-white/60">{errorMsg}</p>}
 
         <button
           type="submit"
           disabled={state === 'loading' || !name.trim() || !email.trim()}
-          className="text-left font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark disabled:opacity-30"
+          className="text-left btn-primary"
         >
           {state === 'loading' ? '...' : 'Submit →'}
         </button>
@@ -113,4 +113,4 @@ export function ApplicationForm() {
 }
 
 const inputClass =
-  'border-b border-white/15 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35 placeholder-white/20 w-full'
+  'border-b border-white/30 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35 placeholder-white/45 w-full'

@@ -34,13 +34,13 @@ export default async function AdminArchivePage() {
         <div className="flex items-center gap-6">
           <Link
             href="/admin/archive/canvas"
-            className="font-sans text-[10px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
+            className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
           >
             Canvas-Layout →
           </Link>
           <Link
             href="/admin/archive/new"
-            className="font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
+            className="font-sans text-[13px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
           >
             + New
           </Link>
@@ -58,7 +58,7 @@ export default async function AdminArchivePage() {
               className="group flex flex-col gap-2"
             >
               {/* Thumbnail */}
-              <span className="font-sans text-[9px] tracking-[0.15em] text-mist uppercase">{m.visibility === 'public' ? 'Everyone' : m.visibility === 'inner' ? 'Inner only' : 'Outer + Inner'}</span>
+              <span className="font-sans text-[11px] tracking-[0.15em] text-mist uppercase">{m.visibility === 'public' ? 'Everyone' : m.visibility === 'inner' ? 'Inner only' : 'Outer + Inner'}</span>
               <div className="relative aspect-square overflow-hidden bg-white/5">
                 {m.image_url ? (
                   <Image
@@ -70,25 +70,25 @@ export default async function AdminArchivePage() {
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center">
-                    <span className="font-sans text-[10px] tracking-[0.2em] text-white/20 uppercase">
+                    <span className="font-sans text-[12px] tracking-[0.2em] text-white/50 uppercase">
                       {KIND_LABELS[m.kind] ?? m.kind}
                     </span>
                   </div>
                 )}
                 {!m.is_visible && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-                    <span className="font-sans text-[9px] tracking-[0.2em] text-white/40 uppercase">Versteckt</span>
+                    <span className="font-sans text-[11px] tracking-[0.2em] text-white/60 uppercase">Versteckt</span>
                   </div>
                 )}
               </div>
 
               {/* Meta */}
               <div className="flex flex-col gap-0.5 px-0.5">
-                <span className="font-sans text-[10px] tracking-[0.15em] text-white/30 uppercase">
+                <span className="font-sans text-[12px] tracking-[0.15em] text-white/55 uppercase">
                   {KIND_LABELS[m.kind] ?? m.kind}
                 </span>
                 {(m.caption || m.date_label) && (
-                  <span className="truncate font-sans text-[11px] text-mist">
+                  <span className="truncate font-sans text-[13px] text-mist">
                     {m.caption ?? m.date_label}
                   </span>
                 )}

@@ -62,7 +62,7 @@ export function Modal({
               {/* Close */}
               <button
                 onClick={onClose}
-                className="absolute right-5 top-5 font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-spark"
+                className="absolute right-5 top-5 font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-spark"
                 aria-label="Close"
               >
                 ✕
@@ -71,12 +71,12 @@ export function Modal({
               <div className="p-8 pt-10">
                 {/* Meta */}
                 <div className="mb-5 flex items-center gap-4">
-                  <span className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+                  <span className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
                     {KIND_LABELS[memento.kind] ?? memento.kind}
                   </span>
                   {memento.date_label && (
                     <>
-                      <span className="text-white/15">·</span>
+                      <span className="text-white/50">·</span>
                       <span className="font-hand text-[13px] text-mist">
                         {memento.date_label}
                       </span>
@@ -116,7 +116,7 @@ export function Modal({
                 <div className="mt-8 border-t border-white/8 pt-5">
                   <Link
                     href={`/archive/${memento.id}`}
-                    className="group inline-flex items-center gap-3 font-sans text-[11px] tracking-[0.3em] text-mist uppercase transition-colors hover:text-spark"
+                    className="group inline-flex items-center gap-3 font-sans text-[13px] tracking-[0.3em] text-mist uppercase transition-colors hover:text-spark"
                   >
                     <span>Galerie & Details</span>
                     <span className="inline-block transition-transform duration-300 group-hover:translate-x-1.5">→</span>

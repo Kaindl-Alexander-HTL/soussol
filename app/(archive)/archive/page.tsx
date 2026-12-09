@@ -50,12 +50,12 @@ export default async function ArchivePage({
     return (
       <div className="px-6 pb-24 pt-8 sm:px-12 md:px-20 lg:px-32">
         <div className="mb-8 flex items-center justify-between">
-          <p className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+          <p className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
             {mementos.length} Mementos
           </p>
           <Link
             href="/archive?view=canvas"
-            className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+            className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
           >
             Canvas →
           </Link>

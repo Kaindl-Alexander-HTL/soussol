@@ -14,21 +14,21 @@ export default async function PrivacyPolicyPage() {
     <main className="min-h-screen bg-ink px-6 pb-24 pt-16 sm:px-12 md:px-20 lg:px-32">
       <Link
         href="/"
-        className="mb-12 inline-block font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+        className="mb-12 inline-block font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
       >
         ← SOUS SOL
       </Link>
-      <Link href="/shop" className="mb-12 ml-8 inline-block font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash">Shop</Link>
+      <Link href="/shop" className="mb-12 ml-8 inline-block font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash">Shop</Link>
 
       <h1 className="mb-12 font-serif italic text-[clamp(2rem,5vw,3.5rem)] leading-tight text-spark">
         Privacy policy
       </h1>
 
-      <div className="max-w-lg space-y-10 font-sans text-sm font-light leading-relaxed text-ash">
+      <div className="max-w-2xl space-y-10 font-sans text-sm font-light leading-relaxed text-ash">
 
         {/* Verantwortlicher */}
         <section className="space-y-3">
-          <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
             Data controller
           </h2>
           <p>
@@ -43,7 +43,7 @@ export default async function PrivacyPolicyPage() {
 
         {/* Welche Daten */}
         <section className="space-y-3">
-          <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
             Data we process
           </h2>
           <p>
@@ -70,7 +70,7 @@ export default async function PrivacyPolicyPage() {
 
         {/* Zweck */}
         <section className="space-y-3">
-          <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
             Purpose of processing
           </h2>
           <p>
@@ -84,7 +84,7 @@ export default async function PrivacyPolicyPage() {
 
         {/* Speicherdauer */}
         <section className="space-y-3">
-          <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
             Retention period
           </h2>
           <p>
@@ -94,7 +94,7 @@ export default async function PrivacyPolicyPage() {
 
         {/* Cookies */}
         <section className="space-y-3">
-          <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
             Cookies
           </h2>
           <p>
@@ -118,7 +118,7 @@ export default async function PrivacyPolicyPage() {
 
         {/* Hosting */}
         <section className="space-y-3">
-          <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
             Hosting & infrastructure
           </h2>
           <p>
@@ -136,7 +136,7 @@ export default async function PrivacyPolicyPage() {
 
         {/* Kein Tracking */}
         <section className="space-y-3">
-          <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
             Tracking & Analytics
           </h2>
           <p>
@@ -147,7 +147,7 @@ export default async function PrivacyPolicyPage() {
 
         {/* Rechte */}
         <section className="space-y-3">
-          <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
             Your rights
           </h2>
           <p>
@@ -162,7 +162,7 @@ export default async function PrivacyPolicyPage() {
         </section>
 
         <section className="border-t border-white/5 pt-8">
-          <p className="font-sans text-[10px] text-white/20">
+          <p className="font-sans text-[12px] text-white/50">
             Last updated: May 2026
           </p>
         </section>

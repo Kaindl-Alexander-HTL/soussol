@@ -34,13 +34,13 @@ export function TicketTypesManager({ eventId, initial }: { eventId: string; init
 
   return (
     <section className="mt-16">
-      <h2 className="mb-5 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Ticket typeen ({initial.length})</h2>
+      <h2 className="mb-5 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Ticket typeen ({initial.length})</h2>
       <div className="mb-8 flex flex-col divide-y divide-white/5">
         {initial.map((type) => (
           <div key={type.id} className="flex flex-wrap items-center gap-4 py-3">
-            <span className={`flex-1 font-sans text-sm ${type.is_active ? 'text-ash' : 'text-white/25 line-through'}`}>{type.name}</span>
-            <span className="font-sans text-[11px] text-mist">{(type.price_cents / 100).toFixed(2).replace('.', ',')} € · {type.capacity_per_ticket} {type.capacity_per_ticket === 1 ? 'Spot' : 'Spots'}{type.max_tickets ? ` · max. ${type.max_tickets}` : ''}</span>
-            <button type="button" disabled={loading} onClick={() => call('PATCH', { id: type.id, is_active: !type.is_active })} className="font-sans text-[10px] tracking-[0.2em] text-mist uppercase hover:text-ash disabled:opacity-30">{type.is_active ? 'Deactivate' : 'Activate'}</button>
+            <span className={`flex-1 font-sans text-sm ${type.is_active ? 'text-ash' : 'text-white/50 line-through'}`}>{type.name}</span>
+            <span className="font-sans text-[13px] text-mist">{(type.price_cents / 100).toFixed(2).replace('.', ',')} € · {type.capacity_per_ticket} {type.capacity_per_ticket === 1 ? 'Spot' : 'Spots'}{type.max_tickets ? ` · max. ${type.max_tickets}` : ''}</span>
+            <button type="button" disabled={loading} onClick={() => call('PATCH', { id: type.id, is_active: !type.is_active })} className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase hover:text-ash disabled:opacity-30">{type.is_active ? 'Deactivate' : 'Activate'}</button>
           </div>
         ))}
       </div>
@@ -50,10 +50,10 @@ export function TicketTypesManager({ eventId, initial }: { eventId: string; init
         <input value={capacity} onChange={(e) => setCapacity(e.target.value)} type="number" min={1} placeholder="Spots per ticket" className={inputClass} />
         <input value={maximum} onChange={(e) => setMaximum(e.target.value)} type="number" min={1} placeholder="Max. spots (optional)" className={inputClass} />
       </div>
-      {error && <p role="alert" className="mt-4 font-sans text-[11px] text-white/50">{error}</p>}
-      <button type="button" onClick={create} disabled={loading || !name || !price} className="mt-5 font-sans text-[10px] tracking-[0.2em] text-mist uppercase hover:text-ash disabled:opacity-30">{loading ? '…' : '+ Add ticket type'}</button>
+      {error && <p role="alert" className="mt-4 font-sans text-[13px] text-white/50">{error}</p>}
+      <button type="button" onClick={create} disabled={loading || !name || !price} className="mt-5 font-sans text-[12px] tracking-[0.2em] text-mist uppercase hover:text-ash disabled:opacity-30">{loading ? '…' : '+ Add ticket type'}</button>
     </section>
   )
 }
 
-const inputClass = 'w-full border-b border-white/15 bg-transparent py-2 font-sans text-sm text-spark outline-none focus:border-white/35'
+const inputClass = 'w-full border-b border-white/30 bg-transparent py-2 font-sans text-sm text-spark outline-none focus:border-white/35'

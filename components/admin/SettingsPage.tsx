@@ -53,9 +53,7 @@ function SaveButton({ state, disabled }: { state: SaveState; disabled?: boolean 
     <button
       type="submit"
       disabled={state === 'saving' || disabled}
-      className={`font-sans text-[11px] tracking-[0.3em] uppercase transition-colors disabled:opacity-30 ${
-        state === 'ok' ? 'text-spark' : state === 'error' ? 'text-white/40' : 'text-ash hover:text-spark'
-      }`}
+      className="btn-primary"
     >
       {state === 'saving' ? '...' : state === 'ok' ? 'Saved ✓' : state === 'error' ? 'Error' : 'Save →'}
     </button>
@@ -75,12 +73,12 @@ function ManifestSection({ initial }: { initial: string }) {
 
   return (
     <section className="border-b border-white/8 pb-16">
-      <h2 className="mb-8 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+      <h2 className="mb-8 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
         Manifest
       </h2>
       <form onSubmit={onSubmit} className="flex flex-col gap-8">
         <div className="flex flex-col gap-2">
-          <label className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">
+          <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
             Text
           </label>
           <textarea
@@ -90,7 +88,7 @@ function ManifestSection({ initial }: { initial: string }) {
             className={`${inputClass} resize-y leading-relaxed`}
             placeholder="The manifesto..."
           />
-          <p className="font-sans text-[10px] text-white/20">
+          <p className="font-sans text-[12px] text-white/50">
             Separate paragraphs with a blank line. Displayed on the landing page.
           </p>
         </div>
@@ -148,15 +146,15 @@ function FontSection({
   return (
     <section className="border-b border-white/8 pb-16">
       <div className="mb-8 flex items-center gap-4">
-        <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+        <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
           Fonts
         </h2>
         <span
-          className={`font-sans text-[10px] tracking-[0.2em] uppercase transition-opacity ${
+          className={`font-sans text-[12px] tracking-[0.2em] uppercase transition-opacity ${
             state === 'ok'
               ? 'text-spark opacity-100'
               : state === 'error'
-                ? 'text-white/40 opacity-100'
+                ? 'text-white/60 opacity-100'
                 : state === 'saving'
                   ? 'text-mist opacity-100'
                   : 'opacity-0'
@@ -191,7 +189,7 @@ function FontSection({
                 >
                   {theme.label}
                 </span>
-                <span className="font-sans text-[10px] tracking-[0.15em] text-white/25">
+                <span className="font-sans text-[12px] tracking-[0.15em] text-white/50">
                   {theme.note}
                 </span>
               </span>
@@ -237,12 +235,12 @@ function TextsSection({
 
   return (
     <section className="border-b border-white/8 pb-16">
-      <h2 className="mb-8 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+      <h2 className="mb-8 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
         Copy
       </h2>
       <form onSubmit={onSubmit} className="flex flex-col gap-8">
         <div className="flex flex-col gap-2">
-          <label className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">
+          <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
             Application page — heading
           </label>
           <input
@@ -255,7 +253,7 @@ function TextsSection({
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">
+          <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
             Application page — copy
           </label>
           <textarea
@@ -268,7 +266,7 @@ function TextsSection({
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">
+          <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
             404 page
           </label>
           <input
@@ -281,7 +279,7 @@ function TextsSection({
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">
+          <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
             Footer credit
           </label>
           <input
@@ -293,7 +291,7 @@ function TextsSection({
           />
         </div>
 
-        <p className="font-sans text-[10px] leading-relaxed text-white/20">
+        <p className="font-sans text-[12px] leading-relaxed text-white/50">
           Leave empty to keep the default copy from the code.
         </p>
         <SaveButton state={state} />
@@ -332,10 +330,10 @@ function LinksSection({
 
   return (
     <section>
-      <h2 className="mb-8 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Links</h2>
+      <h2 className="mb-8 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Links</h2>
       <form onSubmit={onSubmit} className="flex max-w-sm flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <label className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">Instagram URL</label>
+          <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">Instagram URL</label>
           <input
             type="url"
             value={instagram}
@@ -345,7 +343,7 @@ function LinksSection({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">Strava Club URL</label>
+          <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">Strava Club URL</label>
           <input
             type="url"
             value={strava}
@@ -355,7 +353,7 @@ function LinksSection({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">Contact email</label>
+          <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">Contact email</label>
           <input
             type="email"
             value={email}
@@ -385,7 +383,7 @@ export function SettingsPage({
   footerCredit,
 }: Props) {
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-4xl">
       <h1 className="mb-16 font-serif italic text-4xl text-paper">Fonts & copy</h1>
       <div className="flex flex-col gap-20">
         <FontSection themes={fontThemes} initial={fontTheme} />
@@ -407,4 +405,4 @@ export function SettingsPage({
 }
 
 const inputClass =
-  'border-b border-white/15 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35 placeholder-white/20 w-full'
+  'border-b border-white/30 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35 placeholder-white/45 w-full'

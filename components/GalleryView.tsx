@@ -100,19 +100,19 @@ export function GalleryView({ photos }: { photos: Photo[] }) {
                 {/* Download button */}
                 <button
                   onClick={(e) => handleDownload(e, photo.url, photo.caption, photo.id)}
-                  className="absolute left-3 top-3 font-sans text-[9px] tracking-[0.2em] text-white/0 uppercase transition-colors duration-300 group-hover:text-white/50 hover:!text-white"
+                  className="absolute left-3 top-3 font-sans text-[11px] tracking-[0.2em] text-white/0 uppercase transition-colors duration-300 group-hover:text-white/50 hover:!text-white"
                   aria-label="Foto herunterladen"
                 >
                   {downloading === photo.id ? '...' : '↓'}
                 </button>
                 {/* Index */}
-                <span className="absolute bottom-3 right-3 font-sans text-[10px] tracking-[0.2em] text-white/0 transition-colors duration-300 group-hover:text-white/40">
+                <span className="absolute bottom-3 right-3 font-sans text-[12px] tracking-[0.2em] text-white/0 transition-colors duration-300 group-hover:text-white/60">
                   {String(i + 1).padStart(2, '0')}
                 </span>
               </div>
               {/* Caption außerhalb des Bildes */}
               {photo.caption && (
-                <p className="mt-2 font-sans text-[10px] tracking-[0.12em] text-mist">
+                <p className="mt-2 font-sans text-[12px] tracking-[0.12em] text-mist">
                   {photo.caption}
                 </p>
               )}
@@ -149,19 +149,19 @@ export function GalleryView({ photos }: { photos: Photo[] }) {
             >
               {/* Top bar */}
               <div className="mb-4 flex w-full max-w-5xl items-center justify-between">
-                <span className="font-sans text-[10px] tracking-[0.3em] text-mist">
+                <span className="font-sans text-[12px] tracking-[0.3em] text-mist">
                   {String(lightbox + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}
                 </span>
                 <div className="flex items-center gap-6">
                   <button
                     onClick={(e) => handleDownload(e, photos[lightbox].url, photos[lightbox].caption, `lb-${lightbox}`)}
-                    className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-spark"
+                    className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-spark"
                   >
                     {downloading === `lb-${lightbox}` ? '...' : '↓ Download'}
                   </button>
                   <button
                     onClick={close}
-                    className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-spark"
+                    className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-spark"
                   >
                     Close ✕
                   </button>
@@ -193,7 +193,7 @@ export function GalleryView({ photos }: { photos: Photo[] }) {
               <div className="mt-5 flex w-full max-w-5xl items-center gap-8" onClick={(e) => e.stopPropagation()}>
                 <button
                   onClick={prev}
-                  className="shrink-0 font-sans text-[11px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-spark"
+                  className="shrink-0 font-sans text-[13px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-spark"
                   aria-label="Vorheriges Foto"
                 >
                   ← Prev
@@ -205,7 +205,7 @@ export function GalleryView({ photos }: { photos: Photo[] }) {
 
                 <button
                   onClick={next}
-                  className="shrink-0 font-sans text-[11px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-spark"
+                  className="shrink-0 font-sans text-[13px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-spark"
                   aria-label="Next photo"
                 >
                   Next →

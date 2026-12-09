@@ -323,7 +323,7 @@ export function AdminCanvas({ mementos, initialConnections }: { mementos: Mement
       <div className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between border-b border-white/8 bg-ink/90 px-6 py-4 backdrop-blur-sm">
         <Link
           href="/admin/archive"
-          className="font-sans text-[10px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
+          className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
         >
           ← Archive
         </Link>
@@ -331,7 +331,7 @@ export function AdminCanvas({ mementos, initialConnections }: { mementos: Mement
         <div className="flex items-center gap-6">
           <button
             onClick={() => { setRopeMode((v) => !v); setRopeStart(null) }}
-            className={`font-sans text-[10px] tracking-[0.25em] uppercase transition-colors ${
+            className={`font-sans text-[12px] tracking-[0.25em] uppercase transition-colors ${
               ropeMode ? 'text-spark' : 'text-mist hover:text-ash'
             }`}
           >
@@ -342,14 +342,14 @@ export function AdminCanvas({ mementos, initialConnections }: { mementos: Mement
         <button
           onClick={saveLayout}
           disabled={!hasChanges || saving}
-          className={`font-sans text-[11px] tracking-[0.3em] uppercase transition-colors ${
+          className={`font-sans text-[13px] tracking-[0.3em] uppercase transition-colors ${
             saveStatus === 'ok'
               ? 'text-spark'
               : saveStatus === 'error'
-              ? 'text-white/40'
+              ? 'text-white/60'
               : hasChanges
               ? 'text-ash hover:text-spark'
-              : 'text-white/20'
+              : 'text-white/50'
           } disabled:cursor-default`}
         >
           {saving ? '...' : saveStatus === 'ok' ? 'Saved ✓' : saveStatus === 'error' ? 'Error' : 'Save layout'}
@@ -365,14 +365,14 @@ export function AdminCanvas({ mementos, initialConnections }: { mementos: Mement
 
           {/* Rotation */}
           <div className="flex items-center gap-2">
-            <span className="font-sans text-[9px] tracking-[0.2em] text-mist uppercase">Rot</span>
+            <span className="font-sans text-[11px] tracking-[0.2em] text-mist uppercase">Rot</span>
             <button
               onClick={() => adjustRotation(selected.id, -5)}
               className="font-sans text-sm text-mist transition-colors hover:text-spark"
             >
               ←
             </button>
-            <span className="w-10 text-center font-sans text-[11px] text-ash">
+            <span className="w-10 text-center font-sans text-[13px] text-ash">
               {selectedPos.rotation}°
             </span>
             <button
@@ -385,14 +385,14 @@ export function AdminCanvas({ mementos, initialConnections }: { mementos: Mement
 
           {/* Z-Index */}
           <div className="flex items-center gap-2">
-            <span className="font-sans text-[9px] tracking-[0.2em] text-mist uppercase">Z</span>
+            <span className="font-sans text-[11px] tracking-[0.2em] text-mist uppercase">Z</span>
             <button
               onClick={() => adjustZIndex(selected.id, -1)}
               className="font-sans text-sm text-mist transition-colors hover:text-spark"
             >
               ↓
             </button>
-            <span className="w-8 text-center font-sans text-[11px] text-ash">
+            <span className="w-8 text-center font-sans text-[13px] text-ash">
               {selectedPos.z_index}
             </span>
             <button
@@ -405,7 +405,7 @@ export function AdminCanvas({ mementos, initialConnections }: { mementos: Mement
 
           <button
             onClick={() => setSelectedId(null)}
-            className="font-sans text-[10px] tracking-[0.2em] text-white/20 uppercase transition-colors hover:text-mist"
+            className="font-sans text-[12px] tracking-[0.2em] text-white/50 uppercase transition-colors hover:text-mist"
           >
             ✕
           </button>
@@ -414,7 +414,7 @@ export function AdminCanvas({ mementos, initialConnections }: { mementos: Mement
 
       {/* Hint */}
       {mementos.length > 0 && (
-        <div className="pointer-events-none fixed bottom-8 right-6 z-30 font-sans text-[9px] tracking-[0.2em] text-white/15 uppercase">
+        <div className="pointer-events-none fixed bottom-8 right-6 z-30 font-sans text-[11px] tracking-[0.2em] text-white/50 uppercase">
           {ropeMode ? 'Memento A → Memento B = rope · click rope = delete' : 'Tap = select · drag = move'}
         </div>
       )}

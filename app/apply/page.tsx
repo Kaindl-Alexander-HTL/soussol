@@ -37,7 +37,7 @@ export default async function ApplyPage() {
             </p>
             <Link
               href="/archive"
-              className="font-sans text-[11px] tracking-[0.25em] text-spark uppercase transition-opacity hover:opacity-70"
+              className="font-sans text-[13px] tracking-[0.25em] text-spark uppercase transition-opacity hover:opacity-70"
             >
               Go to the archive →
             </Link>
@@ -51,7 +51,7 @@ export default async function ApplyPage() {
 
             {/* Wer schon einen Zugangscode hat, soll sich nicht bewerben müssen. */}
             <div className="mt-14 border-t border-white/[0.06] pt-6">
-              <p className="font-sans text-[11px] font-light leading-relaxed text-mist">
+              <p className="font-sans text-[13px] leading-relaxed text-smoke">
                 Already a member?{' '}
                 <Link
                   href="/enter"

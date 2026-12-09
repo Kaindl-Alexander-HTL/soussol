@@ -135,7 +135,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
   }
 
   return (
-    <form onSubmit={submit} className="flex max-w-xl flex-col gap-8">
+    <form onSubmit={submit} className="flex max-w-3xl flex-col gap-8">
       {/* Title */}
       <Field label="Title *">
         <input
@@ -155,7 +155,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
               key={value}
               type="button"
               onClick={() => set('sport', value)}
-              className={`px-3 py-1.5 font-sans text-[10px] tracking-[0.2em] uppercase transition-colors ${
+              className={`px-3 py-1.5 font-sans text-[12px] tracking-[0.2em] uppercase transition-colors ${
                 values.sport === value
                   ? 'border border-white/40 text-spark'
                   : 'border border-white/10 text-mist hover:border-white/25 hover:text-ash'
@@ -237,7 +237,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
         <button
           type="button"
           onClick={() => set('ticketing_enabled', !values.ticketing_enabled)}
-          className={`flex items-center gap-2 font-sans text-[11px] tracking-[0.15em] uppercase transition-colors ${
+          className={`flex items-center gap-2 font-sans text-[13px] tracking-[0.15em] uppercase transition-colors ${
             values.ticketing_enabled ? 'text-spark' : 'text-mist'
           }`}
         >
@@ -245,7 +245,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
           {values.ticketing_enabled ? 'Active' : 'Inactive'}
         </button>
         {values.ticketing_enabled && (
-          <p className="mt-2 font-sans text-[10px] leading-relaxed text-white/30">
+          <p className="mt-2 font-sans text-[12px] leading-relaxed text-white/55">
             After saving, manage ticket types below. Ticket sales replace free registration.
           </p>
         )}
@@ -256,7 +256,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
         <button
           type="button"
           onClick={() => set('registration_enabled', !values.registration_enabled)}
-          className={`flex items-center gap-2 font-sans text-[11px] tracking-[0.15em] uppercase transition-colors ${
+          className={`flex items-center gap-2 font-sans text-[13px] tracking-[0.15em] uppercase transition-colors ${
             values.registration_enabled ? 'text-spark' : 'text-mist'
           }`}
         >
@@ -274,7 +274,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
         <button
           type="button"
           onClick={() => set('visibility', values.visibility === 'outer' ? 'public' : 'outer')}
-          className={`flex items-center gap-2 font-sans text-[11px] tracking-[0.15em] uppercase transition-colors ${
+          className={`flex items-center gap-2 font-sans text-[13px] tracking-[0.15em] uppercase transition-colors ${
             values.visibility === 'outer' ? 'text-spark' : 'text-mist'
           }`}
         >
@@ -285,7 +285,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
           />
           {values.visibility === 'outer' ? 'Outer Circle only' : 'Public'}
         </button>
-        <p className="mt-2 font-sans text-[10px] font-light leading-relaxed text-mist">
+        <p className="mt-2 font-sans text-[12px] leading-relaxed text-smoke">
           {values.visibility === 'outer'
             ? 'Only signed-in members can see this event. Guests cannot access it from /upcoming or by direct URL.'
             : 'Everyone can see this event.'}
@@ -301,7 +301,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
                 key={value}
                 type="button"
                 onClick={() => set('status', value)}
-                className={`px-3 py-1.5 font-sans text-[10px] tracking-[0.2em] uppercase transition-colors ${
+                className={`px-3 py-1.5 font-sans text-[12px] tracking-[0.2em] uppercase transition-colors ${
                   values.status === value
                     ? 'border border-white/40 text-spark'
                     : 'border border-white/10 text-mist hover:border-white/25 hover:text-ash'
@@ -314,14 +314,14 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
         </Field>
       )}
 
-      {error && <p className="font-sans text-[11px] text-white/40">{error}</p>}
+      {error && <p className="font-sans text-[13px] text-white/60">{error}</p>}
 
       {/* Actions */}
       <div className="flex items-center gap-6 border-t border-white/8 pt-6">
         <button
           type="submit"
           disabled={loading}
-          className="font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark disabled:opacity-30"
+          className="btn-primary"
         >
           {loading ? '...' : isEdit ? 'Save →' : 'Create →'}
         </button>
@@ -330,7 +330,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
             type="button"
             onClick={deleteEvent}
             disabled={deleting}
-            className="ml-auto font-sans text-[10px] tracking-[0.2em] text-white/20 uppercase transition-colors hover:text-white/50 disabled:opacity-30"
+            className="ml-auto font-sans text-[12px] tracking-[0.2em] text-smoke uppercase transition-colors hover:text-spark disabled:opacity-30"
           >
             {deleting ? '...' : 'Delete'}
           </button>
@@ -343,11 +343,11 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <label className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">{label}</label>
+      <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">{label}</label>
       {children}
     </div>
   )
 }
 
 const inputClass =
-  'border-b border-white/15 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35 placeholder-white/20 w-full'
+  'border-b border-white/30 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35 placeholder-white/45 w-full'

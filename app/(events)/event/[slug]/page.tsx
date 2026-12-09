@@ -112,21 +112,21 @@ export default async function EventPage({
     <div className="px-6 pb-32 pt-16 sm:pt-24 sm:px-12 md:px-20 lg:px-32">
       <Link
         href="/upcoming"
-        className="mb-8 sm:mb-12 inline-block font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+        className="mb-8 sm:mb-12 inline-block font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
       >
         ← Upcoming
       </Link>
 
       {/* Meta */}
       <div className="mb-5 flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-1">
-        <span className="font-sans text-[10px] tracking-[0.22em] text-smoke uppercase">
+        <span className="font-sans text-[12px] tracking-[0.22em] text-smoke uppercase">
           {SPORT_LABELS[event.sport] ?? event.sport}
         </span>
-        <span className="font-sans text-[10px] tracking-[0.15em] text-ash">
+        <span className="font-sans text-[12px] tracking-[0.15em] text-ash">
           {dateStr} · {timeStr}{endsStr ? `–${endsStr}` : ''}
         </span>
         {event.meeting_point && (
-          <span className="font-sans text-[10px] text-smoke">{event.meeting_point}</span>
+          <span className="font-sans text-[12px] text-smoke">{event.meeting_point}</span>
         )}
       </div>
 
@@ -137,7 +137,7 @@ export default async function EventPage({
 
       {/* Description */}
       {event.description && (
-        <div className="mb-16 max-w-xl">
+        <div className="mb-16 max-w-2xl">
           {event.description.split('\n\n').map((para: string, i: number) => (
             <p key={i} className="mb-5 font-sans text-sm font-light leading-relaxed text-ash last:mb-0">
               {para}
@@ -157,7 +157,7 @@ export default async function EventPage({
 
       {/* Capacity hint — nur beim internen RSVP-Flow */}
       {!event.external_signup_url && registrationOpen && spotsLeft !== null && (
-        <p className="mb-8 font-sans text-[11px] tracking-[0.15em] text-mist uppercase">
+        <p className="mb-8 font-sans text-[13px] tracking-[0.15em] text-mist uppercase">
           {spotsLeft === 0 ? 'Sold out — waitlist available' : `${spotsLeft} spots available`}
         </p>
       )}
@@ -171,7 +171,7 @@ export default async function EventPage({
             href={event.external_signup_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-3 font-sans text-[11px] tracking-[0.35em] text-ash uppercase transition-colors duration-500 hover:text-spark"
+            className="group inline-flex items-center gap-3 font-sans text-[13px] tracking-[0.35em] text-ash uppercase transition-colors duration-500 hover:text-spark"
           >
             <span>Sign up</span>
             <span

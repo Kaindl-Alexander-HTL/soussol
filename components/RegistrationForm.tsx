@@ -88,13 +88,13 @@ export function RegistrationForm({ eventId, member = null, registered = null }: 
           Signed in as <span className="text-paper">{member.name}</span>
         </p>
         {state === 'error' && (
-          <p className="mb-5 font-sans text-[11px] text-white/40">{errorMsg}</p>
+          <p className="mb-5 font-sans text-[13px] text-white/60">{errorMsg}</p>
         )}
         <button
           type="button"
           onClick={() => send({ as_member: true })}
           disabled={state === 'loading'}
-          className="font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark disabled:opacity-30"
+          className="btn-primary"
         >
           {state === 'loading' ? '...' : 'Sign up →'}
         </button>
@@ -104,12 +104,12 @@ export function RegistrationForm({ eventId, member = null, registered = null }: 
 
   return (
     <div className="border-t border-white/8 pt-12">
-      <p className="mb-8 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+      <p className="mb-8 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
         Sign up
       </p>
       <form onSubmit={submit} className="flex max-w-sm flex-col gap-7">
         <div className="flex flex-col gap-2">
-          <label className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">
+          <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
             Name *
           </label>
           <input
@@ -124,13 +124,13 @@ export function RegistrationForm({ eventId, member = null, registered = null }: 
 
         {/* Kontakt — mindestens eines erforderlich */}
         <div className="flex flex-col gap-4">
-          <label className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">
-            Contact * <span className="normal-case tracking-normal text-white/20">(at least one)</span>
+          <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
+            Contact * <span className="normal-case tracking-normal text-white/50">(at least one)</span>
           </label>
 
           <div className="flex flex-col gap-px">
             <div className="flex items-center gap-3 border-b border-white/10 py-2 focus-within:border-white/30">
-              <span className="w-24 shrink-0 font-sans text-[9px] tracking-[0.2em] text-mist uppercase">Instagram</span>
+              <span className="w-24 shrink-0 font-sans text-[11px] tracking-[0.2em] text-mist uppercase">Instagram</span>
               <input
                 type="text"
                 value={instagram}
@@ -141,7 +141,7 @@ export function RegistrationForm({ eventId, member = null, registered = null }: 
               />
             </div>
             <div className="flex items-center gap-3 border-b border-white/10 py-2 focus-within:border-white/30">
-              <span className="w-24 shrink-0 font-sans text-[9px] tracking-[0.2em] text-mist uppercase">Strava</span>
+              <span className="w-24 shrink-0 font-sans text-[11px] tracking-[0.2em] text-mist uppercase">Strava</span>
               <input
                 type="text"
                 value={strava}
@@ -152,7 +152,7 @@ export function RegistrationForm({ eventId, member = null, registered = null }: 
               />
             </div>
             <div className="flex items-center gap-3 border-b border-white/10 py-2 focus-within:border-white/30">
-              <span className="w-24 shrink-0 font-sans text-[9px] tracking-[0.2em] text-mist uppercase">Phone</span>
+              <span className="w-24 shrink-0 font-sans text-[11px] tracking-[0.2em] text-mist uppercase">Phone</span>
               <input
                 type="tel"
                 value={phone}
@@ -163,7 +163,7 @@ export function RegistrationForm({ eventId, member = null, registered = null }: 
               />
             </div>
             <div className="flex items-center gap-3 border-b border-white/10 py-2 focus-within:border-white/30">
-              <span className="w-24 shrink-0 font-sans text-[9px] tracking-[0.2em] text-mist uppercase">Email</span>
+              <span className="w-24 shrink-0 font-sans text-[11px] tracking-[0.2em] text-mist uppercase">Email</span>
               <input
                 type="email"
                 value={email}
@@ -177,7 +177,7 @@ export function RegistrationForm({ eventId, member = null, registered = null }: 
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">
+          <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
             Note
           </label>
           <textarea
@@ -190,13 +190,13 @@ export function RegistrationForm({ eventId, member = null, registered = null }: 
         </div>
 
         {state === 'error' && (
-          <p className="font-sans text-[11px] text-white/40">{errorMsg}</p>
+          <p className="font-sans text-[13px] text-white/60">{errorMsg}</p>
         )}
 
         <button
           type="submit"
           disabled={state === 'loading' || !name.trim() || !hasContact}
-          className="self-start font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark disabled:opacity-30"
+          className="self-start btn-primary"
         >
           {state === 'loading' ? '...' : 'Sign up →'}
         </button>
@@ -206,7 +206,7 @@ export function RegistrationForm({ eventId, member = null, registered = null }: 
 }
 
 const inputClass =
-  'border-b border-white/15 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35 placeholder-white/20 w-full disabled:opacity-40'
+  'border-b border-white/30 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35 placeholder-white/45 w-full disabled:opacity-40'
 
 const inlineInputClass =
-  'flex-1 bg-transparent font-sans text-sm font-light text-spark outline-none placeholder-white/20 disabled:opacity-40'
+  'flex-1 bg-transparent font-sans text-sm font-light text-spark outline-none placeholder-white/45 disabled:opacity-40'

@@ -32,7 +32,7 @@ export default async function AdminCanvasPage() {
         <p className="font-serif italic text-2xl text-mist">No mementos yet.</p>
           <Link
             href="/admin/archive/new"
-            className="mt-6 inline-block font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
+            className="mt-6 inline-block font-sans text-[13px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
           >
             Create the first memento →
           </Link>

@@ -53,12 +53,12 @@ export default async function EventsPage({
   }, {})
 
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-5xl">
       <div className="mb-12 flex items-center justify-between">
         <h1 className="font-serif italic text-4xl text-paper">Events</h1>
         <Link
           href="/admin/events/new"
-          className="font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
+          className="font-sans text-[13px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
         >
           + New
         </Link>
@@ -70,7 +70,7 @@ export default async function EventsPage({
           <Link
             key={value}
             href={`/admin/events?tab=${value}`}
-            className={`pb-3 font-sans text-[10px] tracking-[0.25em] uppercase transition-colors ${
+            className={`pb-3 font-sans text-[12px] tracking-[0.25em] uppercase transition-colors ${
               activeTab === value
                 ? 'border-b border-spark text-spark'
                 : 'text-mist hover:text-ash'
@@ -92,17 +92,17 @@ export default async function EventsPage({
                 href={`/admin/events/${event.id}`}
                 className="flex flex-1 items-center gap-6 transition-colors"
               >
-                <span className="w-28 shrink-0 font-sans text-[11px] text-mist">
+                <span className="w-28 shrink-0 font-sans text-[13px] text-mist">
                   {formatVienna(event.starts_at, 'd MMM yyyy')}
                 </span>
                 <span className="flex-1 font-sans text-sm font-light text-ash group-hover:text-spark transition-colors">
                   {event.title}
                 </span>
-                <span className="font-sans text-[10px] tracking-[0.15em] text-white/30 uppercase">
+                <span className="font-sans text-[12px] tracking-[0.15em] text-white/55 uppercase">
                   {SPORT_LABELS[event.sport] ?? event.sport}
                 </span>
                 {event.registration_enabled && (
-                  <span className="font-sans text-[11px] text-mist">
+                  <span className="font-sans text-[13px] text-mist">
                     {countMap[event.id] ?? 0} reg.
                   </span>
                 )}

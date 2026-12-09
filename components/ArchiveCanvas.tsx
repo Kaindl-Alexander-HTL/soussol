@@ -221,7 +221,7 @@ export function ArchiveCanvas({ mementos, connections = [] }: { mementos: Mement
       {/* Reset button */}
       <button
         onClick={resetView}
-        className="fixed right-6 z-40 font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-paper sm:right-12"
+        className="fixed right-6 z-40 font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-paper sm:right-12"
         style={{ top: 72 }}
         aria-label="Reset view"
       >
@@ -231,7 +231,7 @@ export function ArchiveCanvas({ mementos, connections = [] }: { mementos: Mement
       {/* Hint */}
       {hintVisible && (
         <div
-          className="pointer-events-none fixed bottom-10 left-1/2 z-40 -translate-x-1/2 font-sans text-[10px] tracking-[0.35em] text-mist uppercase"
+          className="pointer-events-none fixed bottom-10 left-1/2 z-40 -translate-x-1/2 font-sans text-[12px] tracking-[0.35em] text-mist uppercase"
           aria-hidden="true"
         >
           Drag to explore

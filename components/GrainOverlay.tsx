@@ -27,7 +27,7 @@ export function GrainOverlay() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-50 opacity-[0.42]"
+      className="pointer-events-none fixed inset-0 z-50 opacity-[0.25]"
       style={{ mixBlendMode: 'overlay' }}
     >
       <svg

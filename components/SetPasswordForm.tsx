@@ -37,7 +37,7 @@ export function SetPasswordForm({ email, hasPassword, needsCurrent, next = '/arc
     router.refresh()
   }
 
-  const inputClass = 'w-full border-b border-white/15 bg-transparent pb-2 font-sans text-sm text-spark placeholder-white/25 outline-none transition-colors focus:border-white/35 disabled:opacity-40'
+  const inputClass = 'w-full border-b border-white/30 bg-transparent pb-2 font-sans text-sm text-spark placeholder-white/45 outline-none transition-colors focus:border-white/35 disabled:opacity-40'
 
   return (
     <div className="flex min-h-screen items-center justify-center px-6 pt-20 pb-28">
@@ -58,10 +58,10 @@ export function SetPasswordForm({ email, hasPassword, needsCurrent, next = '/arc
           <input type="password" value={repeat} onChange={(e) => setRepeat(e.target.value)} placeholder="Repeat" autoComplete="new-password" disabled={loading} className={inputClass} aria-label="Repeat password" />
         </div>
         {error && <p role="alert" className="mt-5 font-sans text-[12px] text-white/60">{error}</p>}
-        <button type="submit" disabled={loading || !password || !repeat || (needsCurrent && !current)} className="mt-10 w-full bg-paper py-3.5 font-sans text-[11px] tracking-[0.25em] text-ink uppercase disabled:opacity-40">
+        <button type="submit" disabled={loading || !password || !repeat || (needsCurrent && !current)} className="mt-10 w-full btn-primary">
           {loading ? '…' : 'Save'}
         </button>
-        <Link href={next} className="mt-6 block text-center font-sans text-[10px] tracking-[0.25em] text-white/25 uppercase transition-colors hover:text-white/50">
+        <Link href={next} className="mt-6 block text-center font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-spark">
           Later
         </Link>
       </form>

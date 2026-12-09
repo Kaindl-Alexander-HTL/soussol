@@ -29,11 +29,11 @@ export default async function GalerieEditPage({
   const signedPhotos = await signGalleryMedia(photos ?? [])
 
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-4xl">
       <div className="mb-10 flex items-center gap-4">
         <Link
           href="/admin/galerien"
-          className="font-sans text-[10px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
+          className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
         >
           ← Galerien
         </Link>
@@ -43,7 +43,7 @@ export default async function GalerieEditPage({
       </div>
 
       {memento.date_label && (
-        <p className="mb-6 font-sans text-[11px] text-mist">{memento.date_label}</p>
+        <p className="mb-6 font-sans text-[13px] text-mist">{memento.date_label}</p>
       )}
 
       <GalleryUploader

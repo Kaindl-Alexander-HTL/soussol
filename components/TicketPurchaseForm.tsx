@@ -55,7 +55,7 @@ export function TicketPurchaseForm({ eventId, ticketTypes }: { eventId: string; 
 
   return (
     <div className="border-t border-white/8 pt-12">
-      <p className="mb-8 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Tickets</p>
+      <p className="mb-8 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Tickets</p>
       {!available.length ? (
         <p className="font-sans text-sm text-mist">Sold out.</p>
       ) : (
@@ -68,7 +68,7 @@ export function TicketPurchaseForm({ eventId, ticketTypes }: { eventId: string; 
                 <button key={type.id} type="button" disabled={soldOut || loading} onClick={() => { setTicketTypeId(type.id); setQuantity(1) }}
                   className={`flex items-center justify-between border px-3 py-2 text-left font-sans text-sm transition-colors disabled:opacity-30 ${ticketTypeId === type.id ? 'border-white/40 text-spark' : 'border-white/10 text-mist hover:border-white/25'}`}>
                   <span>{type.name}</span>
-                  <span className="text-[11px]">{(type.price_cents / 100).toFixed(2).replace('.', ',')} €{soldOut ? ' · Sold out' : ''}</span>
+                  <span className="text-[13px]">{(type.price_cents / 100).toFixed(2).replace('.', ',')} €{soldOut ? ' · Sold out' : ''}</span>
                 </button>
               )
             })}
@@ -76,8 +76,8 @@ export function TicketPurchaseForm({ eventId, ticketTypes }: { eventId: string; 
           <label className="flex flex-col gap-2"><span className={labelClass}>Quantity *</span><input type="number" min={1} max={maxQuantity} value={quantity} onChange={(e) => setQuantity(Math.max(1, Math.min(maxQuantity, Number(e.target.value) || 1)))} disabled={loading} className={inputClass} /></label>
           <label className="flex flex-col gap-2"><span className={labelClass}>Name *</span><input required maxLength={200} value={buyerName} onChange={(e) => setBuyerName(e.target.value)} disabled={loading} className={inputClass} /></label>
           <label className="flex flex-col gap-2"><span className={labelClass}>Email *</span><input type="email" required maxLength={200} value={buyerEmail} onChange={(e) => setBuyerEmail(e.target.value)} disabled={loading} className={inputClass} /></label>
-          {error && <p role="alert" className="font-sans text-[11px] text-white/50">{error}</p>}
-          <button type="submit" disabled={loading || !ticketTypeId} className="text-left font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark disabled:opacity-30">
+          {error && <p role="alert" className="font-sans text-[13px] text-white/50">{error}</p>}
+          <button type="submit" disabled={loading || !ticketTypeId} className="text-left btn-primary">
             {loading ? 'Redirecting …' : 'Pay securely with Stripe →'}
           </button>
         </form>
@@ -86,5 +86,5 @@ export function TicketPurchaseForm({ eventId, ticketTypes }: { eventId: string; 
   )
 }
 
-const labelClass = 'font-sans text-[10px] tracking-[0.25em] text-mist uppercase'
-const inputClass = 'w-full border-b border-white/15 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35'
+const labelClass = 'font-sans text-[12px] tracking-[0.25em] text-mist uppercase'
+const inputClass = 'w-full border-b border-white/30 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35'

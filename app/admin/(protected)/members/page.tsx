@@ -26,7 +26,7 @@ export default async function MembersPage() {
   ])
 
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-5xl">
       <h1 className="mb-16 font-serif italic text-4xl text-paper">Members</h1>
       <MembersManager
         initialMembers={(members ?? []) as Member[]}

@@ -55,7 +55,7 @@ export function MembersManager({
 
   return (
     <div className="flex flex-col gap-24">
-      {error && <p className="font-sans text-[11px] text-white/40">{error}</p>}
+      {error && <p className="font-sans text-[13px] text-white/60">{error}</p>}
 
       {/* ── Bewerbungen ─────────────────────────────────────────── */}
       <section>
@@ -66,7 +66,7 @@ export function MembersManager({
           onClick={() => setShowApplications((v) => !v)}
           aria-expanded={showApplications}
           disabled={initialApplications.length === 0}
-          className="mb-8 flex items-center gap-3 font-sans text-[10px] tracking-[0.3em] text-mist uppercase transition-colors hover:text-ash disabled:hover:text-mist"
+          className="mb-8 flex items-center gap-3 font-sans text-[12px] tracking-[0.3em] text-mist uppercase transition-colors hover:text-ash disabled:hover:text-mist"
         >
           {initialApplications.length > 0 && (
             <span
@@ -89,8 +89,8 @@ export function MembersManager({
               <div key={a.id} className="flex flex-col gap-3 py-6">
                 <div className="flex items-center gap-4">
                   <span className="font-sans text-sm font-light text-ash">{a.name}</span>
-                  <span className="font-sans text-[11px] text-mist">{a.email}</span>
-                  <span className="ml-auto font-sans text-[10px] text-white/20">
+                  <span className="font-sans text-[13px] text-mist">{a.email}</span>
+                  <span className="ml-auto font-sans text-[12px] text-white/50">
                     {formatVienna(a.created_at, 'd MMM')}
                   </span>
                 </div>
@@ -104,7 +104,7 @@ export function MembersManager({
                     type="button"
                     disabled={busy}
                     onClick={() => call('/api/admin/applications', 'PATCH', { id: a.id, action: 'approve' })}
-                    className="font-sans text-[10px] tracking-[0.2em] text-spark uppercase transition-colors hover:text-paper disabled:opacity-30"
+                    className="font-sans text-[12px] tracking-[0.2em] text-spark uppercase transition-colors hover:text-paper disabled:opacity-30"
                   >
                     Accept
                   </button>
@@ -112,7 +112,7 @@ export function MembersManager({
                     type="button"
                     disabled={busy}
                     onClick={() => call('/api/admin/applications', 'PATCH', { id: a.id, action: 'reject' })}
-                    className="font-sans text-[10px] tracking-[0.2em] text-white/25 uppercase transition-colors hover:text-white/50 disabled:opacity-30"
+                    className="font-sans text-[12px] tracking-[0.2em] text-smoke uppercase transition-colors hover:text-spark disabled:opacity-30"
                   >
                     Reject
                   </button>
@@ -128,7 +128,7 @@ export function MembersManager({
 
       {/* ── Mitglieder ──────────────────────────────────────────── */}
       <section>
-        <h2 className="mb-8 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+        <h2 className="mb-8 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
           Members ({activeMembers.length})
         </h2>
         {activeMembers.length === 0 ? (
@@ -149,7 +149,7 @@ export function MembersManager({
               type="button"
               onClick={() => setShowFormer((v) => !v)}
               aria-expanded={showFormer}
-              className="flex items-center gap-3 font-sans text-[10px] tracking-[0.3em] text-white/25 uppercase transition-colors hover:text-ash"
+              className="flex items-center gap-3 font-sans text-[12px] tracking-[0.3em] text-white/50 uppercase transition-colors hover:text-ash"
             >
               <span
                 aria-hidden="true"
@@ -208,7 +208,7 @@ function AddMemberForm({
 
   return (
     <section>
-      <h2 className="mb-8 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+      <h2 className="mb-8 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
         Add member
       </h2>
       <form onSubmit={submit} className="flex flex-col gap-6">
@@ -236,7 +236,7 @@ function AddMemberForm({
               key={value}
               type="button"
               onClick={() => setRole(value)}
-              className={`px-3 py-1.5 font-sans text-[10px] tracking-[0.2em] uppercase transition-colors ${
+              className={`px-3 py-1.5 font-sans text-[12px] tracking-[0.2em] uppercase transition-colors ${
                 role === value
                   ? 'border border-white/40 text-spark'
                   : 'border border-white/10 text-mist hover:border-white/25 hover:text-ash'
@@ -247,7 +247,7 @@ function AddMemberForm({
           ))}
         </div>
         {error && (
-          <p className="border-l-2 border-white/25 pl-3 font-sans text-[11px] font-light leading-relaxed text-ash">
+          <p className="border-l-2 border-white/25 pl-3 font-sans text-[13px] font-light leading-relaxed text-ash">
             {error}
           </p>
         )}
@@ -255,11 +255,11 @@ function AddMemberForm({
         <button
           type="submit"
           disabled={busy || !name.trim() || !email.trim()}
-          className="text-left font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark disabled:opacity-30"
+          className="text-left btn-primary"
         >
           Add →
         </button>
-        <p className="font-sans text-[10px] text-white/25">
+        <p className="font-sans text-[12px] text-white/50">
           Outer and inner members automatically receive an invitation email with a link and code.
         </p>
       </form>
@@ -304,7 +304,7 @@ function MemberRow({
               key={value}
               type="button"
               onClick={() => setRole(value)}
-              className={`px-3 py-1.5 font-sans text-[10px] tracking-[0.2em] uppercase transition-colors ${
+              className={`px-3 py-1.5 font-sans text-[12px] tracking-[0.2em] uppercase transition-colors ${
                 role === value
                   ? 'border border-white/40 text-spark'
                   : 'border border-white/10 text-mist hover:border-white/25 hover:text-ash'
@@ -319,14 +319,14 @@ function MemberRow({
             type="button"
             disabled={busy}
             onClick={saveEdit}
-            className="font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark disabled:opacity-30"
+            className="btn-primary"
           >
             Save →
           </button>
           <button
             type="button"
             onClick={() => setEditing(false)}
-            className="font-sans text-[10px] tracking-[0.2em] text-white/20 uppercase transition-colors hover:text-white/50"
+            className="font-sans text-[12px] tracking-[0.2em] text-smoke uppercase transition-colors hover:text-spark"
           >
             Cancel
           </button>
@@ -337,26 +337,26 @@ function MemberRow({
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-      <span className={`font-sans text-sm font-light ${member.is_active ? 'text-ash' : 'text-white/25 line-through'}`}>
+      <span className={`font-sans text-sm font-light ${member.is_active ? 'text-ash' : 'text-white/50 line-through'}`}>
         {member.name}
       </span>
-      <span className="font-sans text-[11px] text-mist">{member.email}</span>
-      <span className="border border-white/10 px-2 py-0.5 font-sans text-[9px] tracking-[0.2em] text-smoke uppercase">
+      <span className="font-sans text-[13px] text-mist">{member.email}</span>
+      <span className="border border-white/10 px-2 py-0.5 font-sans text-[11px] tracking-[0.2em] text-smoke uppercase">
         {member.role}
       </span>
       {member.is_active ? (
-        <span className="font-sans text-[10px] text-white/25">
+        <span className="font-sans text-[12px] text-white/50">
           joined {formatVienna(member.created_at, 'd MMMM yyyy')}
         </span>
       ) : (
-        <span className="font-sans text-[9px] tracking-[0.2em] text-white/30 uppercase">Removed</span>
+        <span className="font-sans text-[11px] tracking-[0.2em] text-white/55 uppercase">Removed</span>
       )}
 
       <div className="ml-auto flex items-center gap-4">
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="font-sans text-[10px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
+          className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
         >
           Edit
         </button>
@@ -366,7 +366,7 @@ function MemberRow({
               type="button"
               disabled={busy}
               onClick={() => call('/api/admin/members', 'PATCH', { id: member.id, action: 'resend' })}
-              className="font-sans text-[10px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash disabled:opacity-30"
+              className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash disabled:opacity-30"
               title="Sends the same access details again; the old link remains valid."
             >
               Resend
@@ -383,7 +383,7 @@ function MemberRow({
                   call('/api/admin/members', 'PATCH', { id: member.id, action: 'renew' })
                 }
               }}
-              className="font-sans text-[10px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash disabled:opacity-30"
+              className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash disabled:opacity-30"
               title="Creates new access details and invalidates the old ones."
             >
               New access
@@ -404,7 +404,7 @@ function MemberRow({
             }
             call('/api/admin/members', 'PATCH', { id: member.id, is_active: !member.is_active })
           }}
-          className="font-sans text-[10px] tracking-[0.2em] text-white/20 uppercase transition-colors hover:text-white/50 disabled:opacity-30"
+          className="font-sans text-[12px] tracking-[0.2em] text-smoke uppercase transition-colors hover:text-spark disabled:opacity-30"
         >
           {member.is_active ? 'Remove' : 'Activate'}
         </button>
@@ -421,7 +421,7 @@ function MemberRow({
                 call('/api/admin/members', 'DELETE', { id: member.id })
               }
             }}
-            className="font-sans text-[10px] tracking-[0.2em] text-white/20 uppercase transition-colors hover:text-red-400/80 disabled:opacity-30"
+            className="font-sans text-[12px] tracking-[0.2em] text-white/50 uppercase transition-colors hover:text-red-400/80 disabled:opacity-30"
           >
             Delete permanently
           </button>
@@ -432,4 +432,4 @@ function MemberRow({
 }
 
 const inputClass =
-  'border-b border-white/15 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35 placeholder-white/20 w-full'
+  'border-b border-white/30 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35 placeholder-white/45 w-full'

@@ -122,7 +122,7 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
     <MotionConfig reducedMotion="user">
     <div className="flex min-h-screen flex-col pt-28 pb-40">
       <header className="px-6 text-center">
-        <p className="font-sans text-[10px] tracking-[0.4em] text-smoke uppercase">Members Shop</p>
+        <p className="font-sans text-[12px] tracking-[0.4em] text-smoke uppercase">Members Shop</p>
         <h1 className="mt-4 font-serif italic text-5xl text-paper sm:text-6xl">Take your pick.</h1>
         <p className="mt-4 font-sans text-sm text-smoke">Pickup at the next SOUS SOL event.</p>
       </header>
@@ -152,7 +152,7 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
             className="fixed top-5 right-6 z-40 flex h-10 w-10 items-center justify-center text-paper/80 transition-colors hover:text-paper sm:right-12 md:right-20 lg:right-32"
           >
             <CartIcon />
-            {count > 0 && <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-paper px-1 font-sans text-[9px] tabular-nums text-ink">{count}</span>}
+            {count > 0 && <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-paper px-1 font-sans text-[11px] tabular-nums text-ink">{count}</span>}
           </button>
 
       <AnimatePresence>
@@ -187,7 +187,7 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="font-sans text-sm text-ash">{entry.product.name}</p>
-                      <p className="font-sans text-[11px] text-smoke">{entry.variant.label} · {euro(entry.product.price_cents)}</p>
+                      <p className="font-sans text-[13px] text-smoke">{entry.variant.label} · {euro(entry.product.price_cents)}</p>
                     </div>
                     <div className="flex items-center gap-3 font-sans text-sm text-ash">
                       <button type="button" onClick={() => setQuantity(line.variantId, line.quantity - 1)} className="h-8 w-8 border border-white/15 hover:border-white/40" aria-label="Weniger">−</button>
@@ -199,12 +199,12 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
               })}
             </ul>
             <div className="mt-6 flex items-baseline justify-between border-t border-white/8 pt-5">
-              <span className="font-sans text-[10px] tracking-[0.3em] text-smoke uppercase">Summe</span>
+              <span className="font-sans text-[12px] tracking-[0.3em] text-smoke uppercase">Summe</span>
               <span className="font-sans text-lg text-paper">{euro(total)}</span>
             </div>
-            <p className="mt-3 font-sans text-[11px] text-smoke">Pick up at the next SOUS SOL event. No shipping.</p>
+            <p className="mt-3 font-sans text-[13px] text-smoke">Pick up at the next SOUS SOL event. No shipping.</p>
             {error && <p role="alert" className="mt-4 font-sans text-sm text-white/70">{error}</p>}
-            <button type="button" onClick={checkout} disabled={paying} className="mt-6 w-full bg-paper py-4 font-sans text-[11px] tracking-[0.25em] text-ink uppercase disabled:opacity-50">
+            <button type="button" onClick={checkout} disabled={paying} className="mt-6 w-full bg-paper py-4 font-sans text-[13px] tracking-[0.25em] text-ink uppercase disabled:opacity-50">
               {paying ? '…' : 'Pay securely with Stripe →'}
             </button>
           </>
@@ -293,7 +293,7 @@ function Wardrobe({ products, onOpen, hiddenId }: { products: Product[]; onOpen:
                     </span>
                   )}
                 </div>
-                <span className="mt-3 flex items-baseline justify-between gap-2 font-sans text-[11px]">
+                <span className="mt-3 flex items-baseline justify-between gap-2 font-sans text-[13px]">
                   <span className="truncate tracking-[0.2em] text-ash uppercase">{locked ? 'Coming soon' : product.name}</span>
                   <span className="shrink-0 text-smoke">{locked ? '' : soldOut ? 'Sold out' : euro(product.price_cents)}</span>
                 </span>
@@ -305,7 +305,7 @@ function Wardrobe({ products, onOpen, hiddenId }: { products: Product[]; onOpen:
 
       <div className="flex items-center justify-center gap-6">
         <button type="button" onClick={() => step(-1)} className="hidden h-11 w-11 font-sans text-smoke hover:text-paper sm:block" aria-label="Previous pieces">←</button>
-        <p className="font-sans text-[10px] tracking-[0.4em] text-smoke uppercase">Browse the rail</p>
+        <p className="font-sans text-[12px] tracking-[0.4em] text-smoke uppercase">Browse the rail</p>
         <button type="button" onClick={() => step(1)} className="hidden h-11 w-11 font-sans text-smoke hover:text-paper sm:block" aria-label="More pieces">→</button>
       </div>
     </div>
@@ -371,7 +371,7 @@ function PieceView({ product, onClose, children }: { product: Product; onClose: 
           {children}
         </motion.div>
       </div>
-      <button ref={closeRef} type="button" onClick={onClose} className="fixed top-5 right-6 h-11 px-2 font-sans text-[10px] tracking-[0.2em] text-smoke uppercase hover:text-paper sm:right-12">Back to rail ✕</button>
+      <button ref={closeRef} type="button" onClick={onClose} className="fixed top-5 right-6 h-11 px-2 font-sans text-[12px] tracking-[0.2em] text-smoke uppercase hover:text-paper sm:right-12">Back to rail ✕</button>
     </motion.div>
   )
 }
@@ -403,7 +403,7 @@ function ProductDetail({
 
       {buyable && options.length > 0 ? (
         <>
-          <p className="mt-8 font-sans text-[10px] tracking-[0.3em] text-smoke uppercase">Size</p>
+          <p className="mt-8 font-sans text-[12px] tracking-[0.3em] text-smoke uppercase">Size</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {options.map((option) => (
               <button
@@ -421,18 +421,18 @@ function ProductDetail({
             ))}
           </div>
           {variant?.remaining != null && variant.remaining <= 3 && (
-            <p className="mt-3 font-sans text-[11px] text-smoke">Nur noch {variant.remaining}.</p>
+            <p className="mt-3 font-sans text-[13px] text-smoke">Nur noch {variant.remaining}.</p>
           )}
           <div className="mt-8 flex gap-3">
             <button
               type="button"
               disabled={!variant || atLimit}
               onClick={() => variant && onAdd(variant.id)}
-              className="flex-1 bg-paper py-4 font-sans text-[11px] tracking-[0.25em] text-ink uppercase disabled:opacity-40"
+              className="flex-1 bg-paper py-4 font-sans text-[13px] tracking-[0.25em] text-ink uppercase disabled:opacity-40"
             >
               {variant && quantityOf(variant.id) > 0 ? `Add to cart (${quantityOf(variant.id)})` : 'Add to cart'}
             </button>
-            <button type="button" onClick={onDone} className="border border-white/15 px-5 font-sans text-[11px] tracking-[0.2em] text-ash uppercase hover:border-white/40">
+            <button type="button" onClick={onDone} className="border border-white/15 px-5 font-sans text-[13px] tracking-[0.2em] text-ash uppercase hover:border-white/40">
               View cart
             </button>
           </div>
@@ -471,7 +471,7 @@ function Sheet({ open, onClose, label, children }: { open: boolean; onClose: () 
               aria-label={label}
               className="pointer-events-auto max-h-[90vh] w-full max-w-lg overflow-y-auto border-t border-white/10 bg-ink px-6 pt-6 pb-10 sm:border"
             >
-              <button type="button" onClick={onClose} className="mb-4 ml-auto block font-sans text-[10px] tracking-[0.2em] text-smoke uppercase hover:text-paper">Close ✕</button>
+              <button type="button" onClick={onClose} className="mb-4 ml-auto block font-sans text-[12px] tracking-[0.2em] text-smoke uppercase hover:text-paper">Close ✕</button>
               {children}
             </div>
           </motion.div>

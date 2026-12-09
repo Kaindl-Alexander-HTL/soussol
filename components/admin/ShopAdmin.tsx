@@ -24,8 +24,8 @@ const STATUS_OPTIONS: Array<{ value: ProductStatus; label: string; hint: string 
   { value: 'sold_out', label: 'Sold out', hint: 'sichtbar, nicht kaufbar' },
 ]
 
-const inputClass = 'w-full border-b border-white/15 bg-transparent py-2 font-sans text-sm text-spark outline-none focus:border-white/35'
-const actionClass = 'font-sans text-[10px] tracking-[0.2em] text-mist uppercase hover:text-ash disabled:opacity-30'
+const inputClass = 'w-full border-b border-white/30 bg-transparent py-2 font-sans text-sm text-spark outline-none focus:border-white/35'
+const actionClass = 'font-sans text-[12px] tracking-[0.2em] text-smoke uppercase hover:text-spark disabled:opacity-30'
 
 function euroToCents(value: string): number {
   return Math.round(Number(value.replace(',', '.')) * 100)
@@ -93,8 +93,8 @@ export function NewProductForm() {
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Produktname" className={inputClass} />
         <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price in €" inputMode="decimal" className={inputClass} />
       </div>
-      <label className="mt-5 flex cursor-pointer items-center gap-3 font-sans text-[11px] text-mist">
-        <span className={actionClass}>+ Fotos wählen</span>
+      <label className="mt-5 flex cursor-pointer items-center gap-3 font-sans text-[13px] text-mist">
+        <span className="btn-secondary">+ Fotos wählen</span>
         <span>{files.length ? `${files.length} Foto${files.length === 1 ? '' : 's'} — das erste ist das Bild im Schrank` : 'optional, max. 12'}</span>
         <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => {
           const chosen = Array.from(e.target.files ?? [])
@@ -113,8 +113,8 @@ export function NewProductForm() {
           ))}
         </div>
       )}
-      {error && <p role="alert" className="mt-4 font-sans text-[11px] text-white/50">{error}</p>}
-      <button type="button" onClick={create} disabled={loading || !name || !price} className={`mt-5 ${actionClass}`}>
+      {error && <p role="alert" className="mt-4 font-sans text-[13px] text-white/50">{error}</p>}
+      <button type="button" onClick={create} disabled={loading || !name || !price} className="mt-6 btn-primary">
         {loading ? '…' : '+ Produkt anlegen'}
       </button>
     </div>
@@ -128,7 +128,7 @@ export function PickupButton({ orderId, pickedUp }: { orderId: string; pickedUp:
       <button type="button" disabled={loading} onClick={() => call('/api/admin/shop/orders', 'PATCH', { id: orderId, picked_up: !pickedUp })} className={actionClass}>
         {pickedUp ? 'Undo' : 'Picked up ✓'}
       </button>
-      {error && <span role="alert" className="mt-1 font-sans text-[10px] text-white/50">{error}</span>}
+      {error && <span role="alert" className="mt-1 font-sans text-[12px] text-white/50">{error}</span>}
     </span>
   )
 }
@@ -192,19 +192,19 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
           type="button"
           disabled={loading || !name || !price}
           onClick={() => patch({ name, description: description.trim() || null, price_cents: euroToCents(price), sort_order: Number(sortOrder) || 0 })}
-          className={`self-start ${actionClass}`}
+          className="self-start btn-primary"
         >
           Save
         </button>
       </section>
 
       <section>
-        <h2 className="mb-5 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Status</h2>
+        <h2 className="mb-5 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Status</h2>
         <div className="flex flex-col gap-2">
           {STATUS_OPTIONS.map((option) => (
             <label key={option.value} className="flex cursor-pointer items-center gap-3 font-sans text-sm text-ash">
               <input type="radio" name="status" checked={product.status === option.value} disabled={loading} onChange={() => patch({ status: option.value })} />
-              {option.label} <span className="text-[11px] text-mist">— {option.hint}</span>
+              {option.label} <span className="text-[13px] text-mist">— {option.hint}</span>
             </label>
           ))}
         </div>
@@ -212,8 +212,8 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
 
       <section>
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Fotos ({product.images.length})</h2>
-          <button type="button" onClick={() => fileRef.current?.click()} disabled={loading} className={actionClass}>+ Fotos hochladen</button>
+          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Fotos ({product.images.length})</h2>
+          <button type="button" onClick={() => fileRef.current?.click()} disabled={loading} className="btn-secondary">+ Fotos hochladen</button>
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => upload(e.target.files)} />
         </div>
         <div className="grid grid-cols-3 gap-3">
@@ -229,16 +229,16 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
             </div>
           ))}
         </div>
-        <p className="mt-3 font-sans text-[11px] text-mist">Das erste Foto ist das Bild im Schrank.</p>
+        <p className="mt-3 font-sans text-[13px] text-mist">Das erste Foto ist das Bild im Schrank.</p>
       </section>
 
       <section>
-        <h2 className="mb-5 font-sans text-[10px] tracking-[0.3em] text-mist uppercase">Sizes ({product.variants.length})</h2>
+        <h2 className="mb-5 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Sizes ({product.variants.length})</h2>
         <div className="mb-6 flex flex-col divide-y divide-white/5">
           {product.variants.map((variant) => (
             <div key={variant.id} className="flex flex-wrap items-center gap-4 py-3">
-              <span className={`flex-1 font-sans text-sm ${variant.is_active ? 'text-ash' : 'text-white/25 line-through'}`}>{variant.label}</span>
-              <span className="font-sans text-[11px] text-mist">
+              <span className={`flex-1 font-sans text-sm ${variant.is_active ? 'text-ash' : 'text-white/50 line-through'}`}>{variant.label}</span>
+              <span className="font-sans text-[13px] text-mist">
                 {variant.stock === null ? 'unlimited' : `${variant.remaining} von ${variant.stock} left`}
               </span>
               <button type="button" disabled={loading} onClick={() => editStock(variant.id, variant.stock)} className={actionClass}>Bestand</button>
@@ -252,12 +252,12 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
           <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Size (e.g. M, One Size)" className={inputClass} />
           <input value={stock} onChange={(e) => setStock(e.target.value)} type="number" min={0} placeholder="Bestand (leer = unlimited)" className={inputClass} />
         </div>
-        <button type="button" onClick={addVariant} disabled={loading || !label} className={`mt-5 ${actionClass}`}>+ Add size</button>
+        <button type="button" onClick={addVariant} disabled={loading || !label} className="mt-5 btn-secondary">+ Add size</button>
       </section>
 
-      {error && <p role="alert" className="font-sans text-[11px] text-white/50">{error}</p>}
+      {error && <p role="alert" className="font-sans text-[13px] text-white/50">{error}</p>}
 
-      <button type="button" onClick={remove} disabled={loading} className="self-start font-sans text-[10px] tracking-[0.2em] text-white/25 uppercase hover:text-white/60 disabled:opacity-30">
+      <button type="button" onClick={remove} disabled={loading} className="self-start font-sans text-[12px] tracking-[0.2em] text-white/50 uppercase hover:text-white/60 disabled:opacity-30">
         Delete product
       </button>
     </div>

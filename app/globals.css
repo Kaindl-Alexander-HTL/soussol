@@ -13,9 +13,9 @@
   --color-paper: #F2EDE3;   /* Primäre Akzentfarbe — aus Logo abgeleitet    */
   --color-bone:  #E8E2D0;   /* Memento-Surfaces (Polaroids etc.)             */
   --color-spark: #FFFFFF;   /* Maximum contrast — sparsam                    */
-  --color-ash:   rgba(255, 255, 255, 0.78);  /* Body-Text, lesbar            */
-  --color-smoke: rgba(255, 255, 255, 0.55);  /* Sekundär-Labels, Captions    */
-  --color-mist:  rgba(255, 255, 255, 0.3);   /* Nur für feinste Hints        */
+  --color-ash:   rgba(255, 255, 255, 0.88);  /* Body-Text, lesbar            */
+  --color-smoke: rgba(255, 255, 255, 0.7);   /* Sekundär-Labels, Captions    */
+  --color-mist:  rgba(255, 255, 255, 0.55);  /* Hints; >= 4.5:1 on ink (WCAG AA) */
 
   /* ── Schriften ───────────────────────────────────────────────────────────── */
   --font-sans:  var(--font-sans);
@@ -23,6 +23,43 @@
   --font-hand:  var(--font-hand);
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Buttons: one filled primary action per view, outlined secondary ones; 44px tap height (Apple HIG). */
+@utility btn-primary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 28px;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: opacity 200ms;
+  &:hover { opacity: 0.85; }
+  &:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 3px; }
+  &:disabled { opacity: 0.35; cursor: not-allowed; }
+}
+
+@utility btn-secondary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: var(--color-ash);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: border-color 200ms, color 200ms;
+  &:hover { border-color: rgba(255, 255, 255, 0.8); color: var(--color-spark); }
+  &:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 3px; }
+  &:disabled { opacity: 0.35; cursor: not-allowed; }
 }
 
 /* Cormorant Garamond — optische Größen via Gewicht */
@@ -33,7 +70,7 @@
 html,
 body {
   background-color: #0A0A0A;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.7);
   min-height: 100%;
 }
 

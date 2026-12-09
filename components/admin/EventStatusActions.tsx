@@ -60,7 +60,7 @@ export function EventStatusActions({
             e.stopPropagation()
             move(value)
           }}
-          className="font-sans text-[10px] tracking-[0.15em] text-white/25 uppercase whitespace-nowrap transition-colors hover:text-ash disabled:opacity-30"
+          className="font-sans text-[12px] tracking-[0.15em] text-white/50 uppercase whitespace-nowrap transition-colors hover:text-ash disabled:opacity-30"
         >
           {busy ? '...' : label}
         </button>

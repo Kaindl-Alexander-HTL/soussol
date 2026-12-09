@@ -48,7 +48,7 @@ export default async function MementoDetailPage({
     <main className="min-h-screen bg-ink px-6 pb-32 pt-16 sm:px-12 md:px-20 lg:px-32">
       <Link
         href="/archive"
-        className="mb-16 inline-block font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+        className="mb-16 inline-block font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
       >
         ← Archive
       </Link>
@@ -60,7 +60,7 @@ export default async function MementoDetailPage({
 
       {/* Body text */}
       {memento.body && (
-        <div className="mx-auto mb-16 max-w-lg">
+        <div className="mx-auto mb-16 max-w-2xl">
           <p className="font-serif italic text-[clamp(1.1rem,2vw,1.4rem)] leading-relaxed text-paper/80">
             {memento.body}
           </p>
@@ -69,7 +69,7 @@ export default async function MementoDetailPage({
 
       {/* Gallery preview + link */}
       {hasGallery && (
-        <div className="mx-auto max-w-lg">
+        <div className="mx-auto max-w-2xl">
           <div className="mb-4 grid grid-cols-4 gap-2">
             {signedPhotos.map((photo) => (
               <div key={photo.id} className="relative aspect-square overflow-hidden bg-white/5">
@@ -86,7 +86,7 @@ export default async function MementoDetailPage({
           </div>
           <Link
             href={`/galerie/${id}`}
-            className="group inline-flex items-center gap-3 font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
+            className="group inline-flex items-center gap-3 font-sans text-[13px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
           >
             <span>Mehr Fotos</span>
             <span className="inline-block transition-transform duration-300 group-hover:translate-x-1.5">

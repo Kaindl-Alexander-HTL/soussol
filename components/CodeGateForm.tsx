@@ -96,7 +96,7 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-ink">
-      <Link href="/shop" className="absolute top-6 right-6 font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-paper sm:right-12">Shop</Link>
+      <Link href="/shop" className="absolute top-6 right-6 font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-paper sm:right-12">Shop</Link>
       {mode === 'password' ? (
         <form
           onSubmit={(e) => { e.preventDefault(); login() }}
@@ -113,7 +113,7 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
             autoComplete="username"
             autoFocus
             disabled={loading}
-            className="w-full border-b border-white/15 bg-transparent pb-2 text-center font-sans text-sm font-light text-spark placeholder-white/25 outline-none transition-colors focus:border-white/35 disabled:opacity-40"
+            className="w-full border-b border-white/30 bg-transparent pb-2 text-center font-sans text-sm font-light text-spark placeholder-white/45 outline-none transition-colors focus:border-white/35 disabled:opacity-40"
             aria-label="Email"
           />
           <div className="flex w-full items-center gap-3">
@@ -126,13 +126,13 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
               placeholder="Password"
               autoComplete="current-password"
               disabled={loading}
-              className="w-full border-b border-white/15 bg-transparent pb-2 text-center font-sans text-sm font-light text-spark placeholder-white/25 outline-none transition-colors focus:border-white/35 disabled:opacity-40"
+              className="w-full border-b border-white/30 bg-transparent pb-2 text-center font-sans text-sm font-light text-spark placeholder-white/45 outline-none transition-colors focus:border-white/35 disabled:opacity-40"
               aria-label="Password"
             />
             <button
               type="submit"
               disabled={loading || !email.trim() || !password}
-              className="font-sans text-base text-white/25 transition-all duration-300 hover:text-white/70 disabled:opacity-0"
+              className="font-sans text-xl text-ash transition-all duration-300 hover:text-spark disabled:opacity-30"
               aria-label="Log in"
             >
               →
@@ -158,13 +158,13 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
           autoFocus
           spellCheck={false}
           disabled={loading}
-          className="w-44 border-b border-white/15 bg-transparent pb-2 text-center font-serif italic text-2xl tracking-widest text-spark placeholder-white/25 outline-none transition-all duration-500 focus:border-white/35 disabled:opacity-40 sm:w-56 sm:text-3xl"
+          className="w-44 border-b border-white/30 bg-transparent pb-2 text-center font-serif italic text-2xl tracking-widest text-spark placeholder-white/45 outline-none transition-all duration-500 focus:border-white/35 disabled:opacity-40 sm:w-56 sm:text-3xl"
           aria-label="Enter access code or token"
         />
         <button
           onClick={submit}
           disabled={loading || !code.trim()}
-          className="absolute left-full top-1/2 ml-5 -translate-y-1/2 font-sans text-base text-white/25 transition-all duration-300 hover:text-white/70 disabled:opacity-0"
+          className="absolute left-full top-1/2 ml-5 -translate-y-1/2 font-sans text-xl text-ash transition-all duration-300 hover:text-spark disabled:opacity-0"
           aria-label="Confirm"
         >
           →
@@ -175,7 +175,7 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
       <button
         type="button"
         onClick={() => setMode(mode === 'code' ? 'password' : 'code')}
-        className="mt-10 font-sans text-[10px] tracking-[0.25em] text-white/30 uppercase transition-colors hover:text-white/60"
+        className="mt-10 font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-spark"
       >
         {mode === 'code' ? 'Log in with password' : 'Log in with code'}
       </button>
@@ -183,7 +183,7 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
       {/* Zugang verloren — erst auf Klick, damit die Seite karg bleibt */}
       <div className="mt-8 flex min-h-[3.5rem] w-full max-w-xs flex-col items-center px-6">
         {recoverSent ? (
-          <p className="text-center font-sans text-[11px] font-light leading-relaxed text-mist">
+          <p className="text-center font-sans text-[13px] leading-relaxed text-smoke">
             If this address has access, the link will arrive in your inbox shortly.
           </p>
         ) : recoverOpen ? (
@@ -199,13 +199,13 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
               autoComplete="email"
               autoFocus
               disabled={recoverLoading}
-              className="w-full border-b border-white/15 bg-transparent pb-1.5 text-center font-sans text-xs font-light text-ash placeholder-white/20 outline-none transition-colors focus:border-white/35 disabled:opacity-40"
+              className="w-full border-b border-white/30 bg-transparent pb-1.5 text-center font-sans text-xs font-light text-ash placeholder-white/45 outline-none transition-colors focus:border-white/35 disabled:opacity-40"
               aria-label="Email address for the access link"
             />
             <button
               onClick={recover}
               disabled={recoverLoading || !recoverEmail.trim()}
-              className="absolute left-full top-1/2 ml-3 -translate-y-1/2 font-sans text-sm text-white/25 transition-colors hover:text-white/70 disabled:opacity-0"
+              className="absolute left-full top-1/2 ml-3 -translate-y-1/2 font-sans text-lg text-ash transition-colors hover:text-spark disabled:opacity-0"
               aria-label="Send access link"
             >
               →
@@ -214,7 +214,7 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
         ) : (
           <button
             onClick={() => setRecoverOpen(true)}
-            className="font-sans text-[10px] tracking-[0.25em] text-white/15 uppercase transition-colors hover:text-white/35"
+            className="font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-spark"
           >
             Forgot password / access?
           </button>
@@ -224,7 +224,7 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
       {/* Back link — barely there */}
       <Link
         href="/"
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 font-sans text-[10px] tracking-[0.3em] text-white/15 uppercase transition-colors hover:text-white/30"
+        className="absolute bottom-10 left-1/2 -translate-x-1/2 font-sans text-[12px] tracking-[0.3em] text-smoke uppercase transition-colors hover:text-spark"
       >
         ← Back
       </Link>

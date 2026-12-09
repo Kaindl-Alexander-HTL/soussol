@@ -24,7 +24,7 @@ export default async function GalerienPage() {
   }, {})
 
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-4xl">
       <h1 className="mb-8 font-serif italic text-3xl text-paper">Galerien</h1>
 
       {!mementos?.length ? (
@@ -41,12 +41,12 @@ export default async function GalerienPage() {
                 {m.caption ?? `${m.kind} — ${m.id.slice(0, 8)}`}
               </span>
               {m.date_label && (
-                <span className="font-sans text-[10px] text-white/25">{m.date_label}</span>
+                <span className="font-sans text-[12px] text-white/50">{m.date_label}</span>
               )}
-              <span className="font-sans text-[11px] text-mist">
+              <span className="font-sans text-[13px] text-mist">
                 {countMap[m.id] ?? 0} Fotos
               </span>
-              <span className="font-sans text-[11px] text-white/20 group-hover:text-white/40 transition-colors">
+              <span className="font-sans text-[13px] text-white/50 group-hover:text-white/60 transition-colors">
                 →
               </span>
             </Link>

@@ -55,7 +55,7 @@ export default async function AdminDashboard() {
             <p className="mb-3 font-sans text-[40px] font-light leading-none text-spark">
               {value}
             </p>
-            <p className="font-sans text-[10px] tracking-[0.2em] text-mist uppercase transition-colors group-hover:text-ash">
+            <p className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors group-hover:text-ash">
               {label}
             </p>
           </Link>

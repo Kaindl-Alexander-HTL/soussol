@@ -35,7 +35,7 @@ export function LandingPage({
         transition={{ duration: 0.7, delay: 0.05, ease }}
       >
         <span
-          className="font-serif text-[11px] font-light tracking-[0.4em] text-mist uppercase"
+          className="font-serif text-[13px] font-light tracking-[0.4em] text-mist uppercase"
           aria-label="SOUS SOL"
         >
           SOUS SOL
@@ -70,7 +70,7 @@ export function LandingPage({
       >
         <Link
           href="/upcoming"
-          className="group inline-flex items-center gap-3 font-sans text-[11px] font-light tracking-[0.35em] text-ash uppercase transition-colors duration-500 hover:text-spark"
+          className="group inline-flex items-center gap-3 font-sans text-[13px] font-light tracking-[0.35em] text-ash uppercase transition-colors duration-500 hover:text-spark"
         >
           <span>Events</span>
           <span
@@ -80,7 +80,7 @@ export function LandingPage({
             →
           </span>
         </Link>
-        <Link href="/shop" className="group inline-flex items-center gap-3 font-sans text-[11px] font-light tracking-[0.35em] text-ash uppercase transition-colors duration-500 hover:text-spark">
+        <Link href="/shop" className="group inline-flex items-center gap-3 font-sans text-[13px] font-light tracking-[0.35em] text-ash uppercase transition-colors duration-500 hover:text-spark">
           <span>Shop</span><span aria-hidden="true" className="transition-transform duration-500 group-hover:translate-x-1.5">→</span>
         </Link>
       </motion.div>
@@ -95,13 +95,13 @@ export function LandingPage({
         <nav className="flex gap-x-6" aria-label="Legal">
           <Link
             href="/impressum"
-            className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+            className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
           >
             Legal notice
           </Link>
           <Link
             href="/datenschutz"
-            className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+            className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
           >
             Privacy
           </Link>
@@ -110,7 +110,7 @@ export function LandingPage({
               href={stravaUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+              className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
             >
               Strava
             </a>
@@ -120,14 +120,14 @@ export function LandingPage({
               href={instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+              className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
             >
               Instagram
             </a>
           )}
         </nav>
         {footerCredit && (
-          <span className="ml-auto font-sans text-[10px] tracking-[0.2em] text-white/15 uppercase">
+          <span className="ml-auto font-sans text-[12px] tracking-[0.2em] text-white/50 uppercase">
             {footerCredit}
           </span>
         )}

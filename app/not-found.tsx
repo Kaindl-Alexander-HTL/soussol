@@ -20,16 +20,16 @@ export default async function NotFound() {
       >
         404
       </span>
-      <p className="mt-2 font-sans text-[11px] tracking-[0.35em] text-mist uppercase">
+      <p className="mt-2 font-sans text-[13px] tracking-[0.35em] text-mist uppercase">
         {notFoundText}
       </p>
       <Link
         href="/"
-        className="mt-10 font-sans text-[10px] tracking-[0.3em] text-mist uppercase transition-colors hover:text-ash"
+        className="mt-10 font-sans text-[12px] tracking-[0.3em] text-mist uppercase transition-colors hover:text-ash"
       >
         ← Back
       </Link>
-      <Link href="/shop" className="mt-6 font-sans text-[10px] tracking-[0.3em] text-mist uppercase transition-colors hover:text-ash">Shop</Link>
+      <Link href="/shop" className="mt-6 font-sans text-[12px] tracking-[0.3em] text-mist uppercase transition-colors hover:text-ash">Shop</Link>
     </main>
   )
 }

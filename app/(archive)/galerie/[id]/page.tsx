@@ -46,7 +46,7 @@ export default async function GaleriePage({
       <header className="px-6 pb-10 pt-16 sm:px-12 md:px-20 lg:px-32">
         <Link
           href={`/archive/${id}`}
-          className="mb-10 inline-block font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+          className="mb-10 inline-block font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
         >
           ← Back
         </Link>
@@ -65,11 +65,11 @@ export default async function GaleriePage({
 
           <div className="flex shrink-0 flex-col items-end gap-1">
             {memento.date_label && (
-              <span className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+              <span className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
                 {memento.date_label}
               </span>
             )}
-            <span className="font-sans text-[10px] tracking-[0.25em] text-white/20 uppercase">
+            <span className="font-sans text-[12px] tracking-[0.25em] text-white/50 uppercase">
               {photos.length} {photos.length === 1 ? 'Foto' : 'Fotos'}
             </span>
           </div>
@@ -88,7 +88,7 @@ export default async function GaleriePage({
       <div className="px-6 py-16 sm:px-12 md:px-20 lg:px-32">
         <Link
           href={`/archive/${id}`}
-          className="group inline-flex items-center gap-3 font-sans text-[11px] tracking-[0.3em] text-mist uppercase transition-colors hover:text-spark"
+          className="group inline-flex items-center gap-3 font-sans text-[13px] tracking-[0.3em] text-mist uppercase transition-colors hover:text-spark"
         >
           <span className="inline-block transition-transform duration-300 group-hover:-translate-x-1.5">←</span>
           <span>Back to memento</span>

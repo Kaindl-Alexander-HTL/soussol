@@ -135,7 +135,7 @@ export function MementoForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex max-w-xl flex-col gap-8">
+    <form onSubmit={submit} className="flex max-w-3xl flex-col gap-8">
       {/* Kind */}
       <Field label="Art">
         <div className="flex flex-wrap gap-2">
@@ -144,7 +144,7 @@ export function MementoForm({
               key={value}
               type="button"
               onClick={() => set('kind', value)}
-              className={`px-3 py-1.5 font-sans text-[10px] tracking-[0.2em] uppercase transition-colors ${
+              className={`px-3 py-1.5 font-sans text-[12px] tracking-[0.2em] uppercase transition-colors ${
                 values.kind === value
                   ? 'border border-white/40 text-spark'
                   : 'border border-white/10 text-mist hover:border-white/25 hover:text-ash'
@@ -175,7 +175,7 @@ export function MementoForm({
               type="button"
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
-              className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash disabled:opacity-40"
+              className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash disabled:opacity-40"
             >
               {uploading ? 'Uploading...' : values.image_url ? 'Ersetzen' : 'Hochladen'}
             </button>
@@ -183,7 +183,7 @@ export function MementoForm({
               <button
                 type="button"
                 onClick={() => set('image_url', '')}
-                className="font-sans text-[10px] tracking-[0.2em] text-white/20 uppercase transition-colors hover:text-white/50"
+                className="font-sans text-[12px] tracking-[0.2em] text-smoke uppercase transition-colors hover:text-spark"
               >
                 Remove
               </button>
@@ -197,7 +197,7 @@ export function MementoForm({
             className="hidden"
           />
           {uploadError && (
-            <p className="font-sans text-[11px] text-white/40">{uploadError}</p>
+            <p className="font-sans text-[13px] text-white/60">{uploadError}</p>
           )}
         </div>
       </Field>
@@ -257,7 +257,7 @@ export function MementoForm({
           <option value="outer">Outer + Inner Circle</option>
           <option value="inner">Inner Circle only</option>
         </select>
-        <p className="font-sans text-[11px] leading-relaxed text-mist">Also applies to all photos in this entry’s gallery. Hidden entries remain hidden for everyone.</p>
+        <p className="font-sans text-[13px] leading-relaxed text-mist">Also applies to all photos in this entry’s gallery. Hidden entries remain hidden for everyone.</p>
       </Field>
 
       {/* Visibility */}
@@ -265,7 +265,7 @@ export function MementoForm({
         <button
           type="button"
           onClick={() => set('is_visible', !values.is_visible)}
-          className={`flex items-center gap-2 font-sans text-[11px] tracking-[0.15em] uppercase transition-colors ${
+          className={`flex items-center gap-2 font-sans text-[13px] tracking-[0.15em] uppercase transition-colors ${
             values.is_visible ? 'text-spark' : 'text-mist'
           }`}
         >
@@ -278,14 +278,14 @@ export function MementoForm({
         </button>
       </Field>
 
-      {error && <p className="font-sans text-[11px] text-white/40">{error}</p>}
+      {error && <p className="font-sans text-[13px] text-white/60">{error}</p>}
 
       {/* Actions */}
       <div className="flex items-center gap-6 border-t border-white/8 pt-6">
         <button
           type="submit"
           disabled={loading || uploading}
-          className="font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark disabled:opacity-30"
+          className="btn-primary"
         >
           {loading ? '...' : isEdit ? 'Save →' : 'Create →'}
         </button>
@@ -294,7 +294,7 @@ export function MementoForm({
             type="button"
             onClick={deleteMemento}
             disabled={deleting}
-            className="ml-auto font-sans text-[10px] tracking-[0.2em] text-white/20 uppercase transition-colors hover:text-white/50 disabled:opacity-30"
+            className="ml-auto font-sans text-[12px] tracking-[0.2em] text-smoke uppercase transition-colors hover:text-spark disabled:opacity-30"
           >
             {deleting ? '...' : 'Delete'}
           </button>
@@ -307,11 +307,11 @@ export function MementoForm({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <label className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">{label}</label>
+      <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">{label}</label>
       {children}
     </div>
   )
 }
 
 const inputClass =
-  'border-b border-white/15 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35 placeholder-white/20 w-full'
+  'border-b border-white/30 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35 placeholder-white/45 w-full'

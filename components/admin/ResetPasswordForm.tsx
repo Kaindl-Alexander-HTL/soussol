@@ -8,7 +8,7 @@ import { createClient } from '@/lib/supabase/browser'
 type Phase = 'checking' | 'ready' | 'invalid' | 'done'
 
 const inputClass =
-  'border-b border-white/15 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35 disabled:opacity-40'
+  'border-b border-white/30 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35 disabled:opacity-40'
 
 export function ResetPasswordForm() {
   const router = useRouter()
@@ -80,12 +80,12 @@ export function ResetPasswordForm() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-ink px-6">
       <div className="w-full max-w-sm">
-        <p className="mb-12 font-serif text-[11px] tracking-[0.4em] text-mist uppercase">
+        <p className="mb-12 font-serif text-[13px] tracking-[0.4em] text-mist uppercase">
           <Link href="/" className="transition-colors hover:text-ash">SOUS SOL</Link> — Admin
         </p>
 
         {phase === 'checking' && (
-          <p className="font-sans text-[11px] tracking-[0.2em] text-mist uppercase">
+          <p className="font-sans text-[13px] tracking-[0.2em] text-mist uppercase">
             One moment...
           </p>
         )}
@@ -93,13 +93,13 @@ export function ResetPasswordForm() {
         {phase === 'invalid' && (
           <div className="flex flex-col gap-6">
             <h1 className="font-serif italic text-2xl text-paper">Link expired.</h1>
-            <p className="font-sans text-[12px] font-light leading-relaxed text-mist">
+            <p className="font-sans text-[12px] leading-relaxed text-smoke">
               This link has already been used or is no longer valid. Request a new one
               from the login page.
             </p>
             <Link
               href="/admin/login"
-              className="self-start font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
+              className="self-start font-sans text-[13px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
             >
               Go to login →
             </Link>
@@ -114,7 +114,7 @@ export function ResetPasswordForm() {
                 router.push('/admin')
                 router.refresh()
               }}
-              className="self-start font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
+              className="self-start font-sans text-[13px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
             >
               Go to back office →
             </button>
@@ -124,7 +124,7 @@ export function ResetPasswordForm() {
         {phase === 'ready' && (
           <form onSubmit={submit} className="flex flex-col gap-6">
             <div className="flex flex-col gap-1.5">
-              <label className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">
+              <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
                 New password
               </label>
               <input
@@ -139,7 +139,7 @@ export function ResetPasswordForm() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">
+              <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
                 Repeat password
               </label>
               <input
@@ -153,12 +153,12 @@ export function ResetPasswordForm() {
               />
             </div>
 
-            {error && <p className="font-sans text-[11px] text-white/40">{error}</p>}
+            {error && <p className="font-sans text-[13px] text-white/60">{error}</p>}
 
             <button
               type="submit"
               disabled={loading || !password || !confirm}
-              className="mt-2 self-start font-sans text-[11px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark disabled:opacity-30"
+              className="mt-2 self-start btn-primary"
             >
               {loading ? '...' : 'Save password →'}
             </button>

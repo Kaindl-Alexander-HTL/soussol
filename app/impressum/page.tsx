@@ -14,21 +14,21 @@ export default async function LegalNoticePage() {
     <main className="min-h-screen bg-ink px-6 pb-24 pt-16 sm:px-12 md:px-20 lg:px-32">
       <Link
         href="/"
-        className="mb-12 inline-block font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+        className="mb-12 inline-block font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
       >
         ← SOUS SOL
       </Link>
-      <Link href="/shop" className="mb-12 ml-8 inline-block font-sans text-[10px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash">Shop</Link>
+      <Link href="/shop" className="mb-12 ml-8 inline-block font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash">Shop</Link>
 
       <h1 className="mb-12 font-serif italic text-[clamp(2rem,5vw,3.5rem)] leading-tight text-spark">
         Legal notice
       </h1>
 
-      <div className="max-w-lg space-y-10 font-sans text-sm font-light leading-relaxed text-ash">
+      <div className="max-w-2xl space-y-10 font-sans text-sm font-light leading-relaxed text-ash">
 
         {/* Site owner */}
         <section className="space-y-3">
-          <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
             Site owner & operator
           </h2>
           <p>
@@ -44,7 +44,7 @@ export default async function LegalNoticePage() {
 
         {/* Art des Mediums */}
         <section className="space-y-3">
-          <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
             Nature of this website
           </h2>
           <p>
@@ -56,7 +56,7 @@ export default async function LegalNoticePage() {
 
         {/* ECG */}
         <section className="space-y-3">
-          <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
             Editorial purpose
           </h2>
           <p>
@@ -67,7 +67,7 @@ export default async function LegalNoticePage() {
 
         {/* Haftung */}
         <section className="space-y-3">
-          <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
             External links
           </h2>
           <p>

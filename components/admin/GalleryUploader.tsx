@@ -70,14 +70,14 @@ export function GalleryUploader({
   return (
     <div className="mt-12">
       <div className="mb-5 flex items-center justify-between">
-        <h2 className="font-sans text-[10px] tracking-[0.3em] text-mist uppercase">
+        <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
           Galerie ({photos.length} Fotos)
         </h2>
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
-          className="font-sans text-[10px] tracking-[0.25em] text-ash uppercase transition-colors hover:text-spark disabled:opacity-30"
+          className="font-sans text-[12px] tracking-[0.25em] text-ash uppercase transition-colors hover:text-spark disabled:opacity-30"
         >
           {uploading ? 'Uploading...' : '+ Add photos'}
         </button>
@@ -92,7 +92,7 @@ export function GalleryUploader({
       </div>
 
       {uploadError && (
-        <p className="mb-4 font-sans text-[11px] text-white/40">{uploadError}</p>
+        <p className="mb-4 font-sans text-[13px] text-white/60">{uploadError}</p>
       )}
 
       {photos.length === 0 ? (
@@ -100,7 +100,7 @@ export function GalleryUploader({
           onClick={() => fileRef.current?.click()}
           className="flex cursor-pointer items-center justify-center border border-dashed border-white/10 py-12 transition-colors hover:border-white/25"
         >
-          <span className="font-sans text-[10px] tracking-[0.25em] text-mist uppercase">
+          <span className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
             Drop photos here or click to upload
           </span>
         </div>
@@ -117,7 +117,7 @@ export function GalleryUploader({
               />
               <button
                 onClick={() => deletePhoto(photo.id)}
-                className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center bg-ink/80 font-sans text-[11px] text-white/50 opacity-0 transition-opacity group-hover:opacity-100 hover:text-white"
+                className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center bg-ink/80 font-sans text-[13px] text-white/50 opacity-0 transition-opacity group-hover:opacity-100 hover:text-white"
               >
                 ×
               </button>

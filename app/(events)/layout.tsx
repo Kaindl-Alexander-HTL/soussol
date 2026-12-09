@@ -1,3 +1,4 @@
+import { GatedNav } from '@/components/GatedNav'
 import { PublicNav } from '@/components/PublicNav'
 import { getCurrentMember, hasArchiveAccess } from '@/lib/member'
 
@@ -10,8 +11,9 @@ export default async function EventsLayout({
 
   return (
     <div className="min-h-screen bg-ink">
-      <PublicNav isMember={hasArchiveAccess(member)} memberName={member?.name ?? ''} />
-      <main>{children}</main>
+      {/* Members get the same navigation everywhere, so tabs never move between sections. */}
+      {member && hasArchiveAccess(member) ? <GatedNav memberName={member.name} /> : <PublicNav />}
+      <main className={member && hasArchiveAccess(member) ? 'pb-16 sm:pb-0' : undefined}>{children}</main>
     </div>
   )
 }

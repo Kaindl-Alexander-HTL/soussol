@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { errorMessage } from '@/lib/form-error'
 import type { ProductStatus } from '@/lib/types'
@@ -72,6 +72,9 @@ export function NewProductForm() {
   const [name, setName] = useState('')
   const [price, setPrice] = useState('')
   const [files, setFiles] = useState<File[]>([])
+  // Local previews of the chosen files; revoked when the selection changes or the form unmounts.
+  const previews = useMemo(() => files.map((file) => URL.createObjectURL(file)), [files])
+  useEffect(() => () => previews.forEach((url) => URL.revokeObjectURL(url)), [previews])
 
   async function create() {
     // Upload first: a failed upload leaves no half-created product behind.
@@ -93,8 +96,23 @@ export function NewProductForm() {
       <label className="mt-5 flex cursor-pointer items-center gap-3 font-sans text-[11px] text-mist">
         <span className={actionClass}>+ Fotos wählen</span>
         <span>{files.length ? `${files.length} Foto${files.length === 1 ? '' : 's'} — das erste ist das Bild im Schrank` : 'optional, max. 12'}</span>
-        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 12))} />
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => {
+          const chosen = Array.from(e.target.files ?? [])
+          setFiles((current) => [...current, ...chosen].slice(0, 12))
+          e.target.value = ''
+        }} />
       </label>
+      {previews.length > 0 && (
+        <div className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-6">
+          {previews.map((url, i) => (
+            <div key={url} className="group relative aspect-square bg-white/[0.03]">
+              {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
+              <img src={url} alt={files[i]?.name ?? ''} className="h-full w-full object-cover" />
+              <button type="button" disabled={loading} onClick={() => setFiles((current) => current.filter((_, j) => j !== i))} className={`absolute inset-x-0 bottom-0 bg-black/60 px-2 py-1 opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 ${actionClass}`} aria-label={`${files[i]?.name ?? 'Foto'} entfernen`}>Entfernen</button>
+            </div>
+          ))}
+        </div>
+      )}
       {error && <p role="alert" className="mt-4 font-sans text-[11px] text-white/50">{error}</p>}
       <button type="button" onClick={create} disabled={loading || !name || !price} className={`mt-5 ${actionClass}`}>
         {loading ? '…' : '+ Produkt anlegen'}

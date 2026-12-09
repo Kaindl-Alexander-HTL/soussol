@@ -45,10 +45,10 @@ export default async function MementoDetailPage({
   const hasGallery = signedPhotos.length > 0
 
   return (
-    <main className="min-h-screen bg-ink px-6 pb-32 pt-16 sm:px-12 md:px-20 lg:px-32">
+    <main className="min-h-screen bg-ink px-6 pb-32 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
       <Link
         href="/archive"
-        className="mb-16 inline-block font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+        className="mb-16 inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-paper"
       >
         ← Archive
       </Link>
@@ -88,7 +88,7 @@ export default async function MementoDetailPage({
             href={`/galerie/${id}`}
             className="group inline-flex items-center gap-3 font-sans text-[13px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
           >
-            <span>Mehr Fotos</span>
+            <span>More photos</span>
             <span className="inline-block transition-transform duration-300 group-hover:translate-x-1.5">
               →
             </span>

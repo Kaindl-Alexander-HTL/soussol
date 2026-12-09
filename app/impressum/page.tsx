@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function LegalNoticePage() {
   const contactEmail = await getLegalContactEmail()
   return (
-    <main className="min-h-screen bg-ink px-6 pb-24 pt-16 sm:px-12 md:px-20 lg:px-32">
+    <main className="min-h-screen bg-ink px-6 pb-24 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
       <Link
         href="/"
         className="mb-12 inline-block font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"

@@ -109,10 +109,10 @@ export default async function EventPage({
   const endsStr = event.ends_at ? formatVienna(event.ends_at, 'HH:mm') : null
 
   return (
-    <div className="px-6 pb-32 pt-16 sm:pt-24 sm:px-12 md:px-20 lg:px-32">
+    <div className="px-6 pb-32 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
       <Link
         href="/upcoming"
-        className="mb-8 sm:mb-12 inline-block font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+        className="mb-8 sm:mb-12 inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-paper"
       >
         ← Upcoming
       </Link>

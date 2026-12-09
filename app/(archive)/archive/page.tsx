@@ -48,7 +48,7 @@ export default async function ArchivePage({
 
   if (isGrid) {
     return (
-      <div className="px-6 pb-24 pt-8 sm:px-12 md:px-20 lg:px-32">
+      <div className="px-6 pb-24 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
         <div className="mb-8 flex items-center justify-between">
           <p className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
             {mementos.length} Mementos

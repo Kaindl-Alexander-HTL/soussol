@@ -11,8 +11,8 @@ export function parseEuro(value: string): number | null {
 export function priceError(value: string): string {
   if (value.trim() === '') return ''
   const cents = parseEuro(value)
-  if (cents === null) return 'Preis nur als Zahl, z. B. 25 oder 24,90.'
-  if (cents < 50 || cents > 1_000_000) return 'Preis zwischen 0,50 € und 10.000 €.'
+  if (cents === null) return 'Price must be a number, e.g. 25 or 24,90.'
+  if (cents < 50 || cents > 1_000_000) return 'Price must be between 0,50 € and 10.000 €.'
   return ''
 }
 

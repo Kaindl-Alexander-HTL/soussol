@@ -17,7 +17,8 @@ export function GatedNav({ memberName }: { memberName: string }) {
       {/* ── Desktop Top Nav ────────────────────────────────────────────────── */}
       <header className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between bg-ink/80 px-6 py-5 backdrop-blur-sm sm:px-12 md:px-20 lg:px-32">
         <Link
-          href="/archive"
+          href="/"
+          aria-label="SOUS SOL — website"
           className="whitespace-nowrap font-serif text-[13px] tracking-[0.3em] sm:tracking-[0.4em] text-paper/80 uppercase transition-colors hover:text-paper"
         >
           SOUS SOL

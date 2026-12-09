@@ -43,10 +43,10 @@ export default async function GaleriePage({
     <div className="min-h-screen bg-ink">
 
       {/* ── Editorial Header ────────────────────────────────────────── */}
-      <header className="px-6 pb-10 pt-16 sm:px-12 md:px-20 lg:px-32">
+      <header className="px-6 pb-10 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
         <Link
           href={`/archive/${id}`}
-          className="mb-10 inline-block font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+          className="mb-10 inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-paper"
         >
           ← Back
         </Link>
@@ -70,7 +70,7 @@ export default async function GaleriePage({
               </span>
             )}
             <span className="font-sans text-[12px] tracking-[0.25em] text-white/50 uppercase">
-              {photos.length} {photos.length === 1 ? 'Foto' : 'Fotos'}
+              {photos.length} {photos.length === 1 ? 'photo' : 'photos'}
             </span>
           </div>
         </div>

@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
             price_data: {
               currency: 'eur',
               unit_amount: item.unit_price_cents,
-              product_data: { name: `${product?.name ?? 'Artikel'} — ${variant?.label ?? ''}` },
+              product_data: { name: `${product?.name ?? 'Item'} — ${variant?.label ?? ''}` },
             },
             quantity: item.quantity,
           }

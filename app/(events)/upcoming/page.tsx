@@ -36,7 +36,7 @@ export default async function UpcomingPage() {
   }
 
   return (
-    <div className="px-6 pb-32 pt-16 sm:px-12 md:px-20 lg:px-32">
+    <div className="px-6 pb-32 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
       {!events?.length ? (
         <p className="font-serif italic text-2xl text-smoke">Soon.</p>
       ) : (

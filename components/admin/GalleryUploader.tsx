@@ -71,7 +71,7 @@ export function GalleryUploader({
     <div className="mt-12">
       <div className="mb-5 flex items-center justify-between">
         <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
-          Galerie ({photos.length} Fotos)
+          Gallery ({photos.length} photos)
         </h2>
         <button
           type="button"

@@ -26,7 +26,7 @@ export default async function ApplyPage() {
   return (
     <div className="min-h-screen bg-ink">
       {isMember ? <GatedNav memberName={member!.name} /> : <PublicNav />}
-      <div className="px-6 pb-32 pt-28 sm:px-12 md:px-20 lg:px-32">
+      <div className="px-6 pb-32 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
         <h1 className="opsz-display mb-6 font-serif italic text-[clamp(1.8rem,6vw,4rem)] leading-[1.1] text-paper">
           {headline}
         </h1>

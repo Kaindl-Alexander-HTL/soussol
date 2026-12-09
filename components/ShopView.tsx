@@ -120,7 +120,7 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="flex min-h-screen flex-col pt-28 pb-40">
+    <div className="flex min-h-screen flex-col pt-32 sm:pt-40 pb-40">
       <header className="px-6 text-center">
         <p className="font-sans text-[12px] tracking-[0.4em] text-smoke uppercase">Members Shop</p>
         <h1 className="mt-4 font-serif italic text-5xl text-paper sm:text-6xl">Take your pick.</h1>
@@ -139,7 +139,7 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
       )}
 
       {products.length === 0 ? (
-        <p className="mt-24 text-center font-sans text-sm text-smoke">Noch nichts im Shop. Bald.</p>
+        <p className="mt-24 text-center font-sans text-sm text-smoke">Nothing in the shop yet. Soon.</p>
       ) : (
         <Wardrobe products={products} onOpen={setOpenProduct} hiddenId={openProduct?.id ?? null} />
       )}
@@ -190,9 +190,9 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
                       <p className="font-sans text-[13px] text-smoke">{entry.variant.label} · {euro(entry.product.price_cents)}</p>
                     </div>
                     <div className="flex items-center gap-3 font-sans text-sm text-ash">
-                      <button type="button" onClick={() => setQuantity(line.variantId, line.quantity - 1)} className="h-8 w-8 border border-white/15 hover:border-white/40" aria-label="Weniger">−</button>
+                      <button type="button" onClick={() => setQuantity(line.variantId, line.quantity - 1)} className="h-8 w-8 border border-white/15 hover:border-white/40" aria-label="Fewer">−</button>
                       <span className="w-4 text-center tabular-nums">{line.quantity}</span>
-                      <button type="button" onClick={() => setQuantity(line.variantId, line.quantity + 1)} disabled={line.quantity >= limitFor(line.variantId)} className="h-8 w-8 border border-white/15 hover:border-white/40 disabled:opacity-30" aria-label="Mehr">+</button>
+                      <button type="button" onClick={() => setQuantity(line.variantId, line.quantity + 1)} disabled={line.quantity >= limitFor(line.variantId)} className="h-8 w-8 border border-white/15 hover:border-white/40 disabled:opacity-30" aria-label="More">+</button>
                     </div>
                   </li>
                 )
@@ -447,7 +447,7 @@ function ProductDetail({
             ))}
           </div>
           {variant?.remaining != null && variant.remaining <= 3 && (
-            <p className="mt-3 font-sans text-[13px] text-smoke">Nur noch {variant.remaining}.</p>
+            <p className="mt-3 font-sans text-[13px] text-smoke">Only {variant.remaining} left.</p>
           )}
           <div className="mt-8 flex gap-3">
             <button

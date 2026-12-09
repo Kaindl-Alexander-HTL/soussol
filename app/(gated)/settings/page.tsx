@@ -24,7 +24,7 @@ export default async function SettingsPage() {
   ]
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-6 pt-28 pb-24 sm:px-12">
+    <div className="mx-auto w-full max-w-2xl px-6 pt-32 sm:pt-40 pb-24 sm:px-12">
       <h1 className="mb-12 font-serif italic text-4xl text-paper sm:text-5xl">Settings.</h1>
 
       <section className="mb-12">

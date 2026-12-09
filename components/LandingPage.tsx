@@ -92,16 +92,16 @@ export function LandingPage({
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6, delay: footerDelay }}
       >
-        <nav className="flex gap-x-6" aria-label="Legal">
+        <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Legal">
           <Link
             href="/impressum"
-            className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+            className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-paper"
           >
             Legal notice
           </Link>
           <Link
             href="/datenschutz"
-            className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+            className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-paper"
           >
             Privacy
           </Link>
@@ -110,7 +110,7 @@ export function LandingPage({
               href={stravaUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+              className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-paper"
             >
               Strava
             </a>
@@ -120,7 +120,7 @@ export function LandingPage({
               href={instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+              className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-paper"
             >
               Instagram
             </a>

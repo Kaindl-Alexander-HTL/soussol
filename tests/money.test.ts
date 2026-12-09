@@ -12,9 +12,9 @@ test('euro amounts parse to cents', () => {
 test('price errors name the problem', () => {
   assert.equal(priceError(''), '')
   assert.equal(priceError('19,90'), '')
-  assert.match(priceError('zwölf'), /Zahl/)
+  assert.match(priceError('zwölf'), /number/)
   assert.match(priceError('0,10'), /0,50/)
-  assert.match(priceError('20000'), /10.000/)
+  assert.match(priceError('20000'), /10\.000/)
 })
 
 test('price input drops letters', () => {

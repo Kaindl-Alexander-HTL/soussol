@@ -157,7 +157,7 @@ export function MementoForm({
       </Field>
 
       {/* Image upload */}
-      <Field label="Bild">
+      <Field label="Image">
         <div className="flex flex-col gap-3">
           {values.image_url && (
             <div className="relative h-40 w-40 overflow-hidden">
@@ -177,7 +177,7 @@ export function MementoForm({
               disabled={uploading}
               className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash disabled:opacity-40"
             >
-              {uploading ? 'Uploading...' : values.image_url ? 'Ersetzen' : 'Hochladen'}
+              {uploading ? 'Uploading...' : values.image_url ? 'Replace' : 'Upload'}
             </button>
             {values.image_url && (
               <button
@@ -242,7 +242,7 @@ export function MementoForm({
           onChange={(e) => set('event_id', e.target.value)}
           className={`${inputClass} cursor-pointer`}
         >
-          <option value="">— kein Event —</option>
+          <option value="">— no event —</option>
           {events.map((ev) => (
             <option key={ev.id} value={ev.id}>
               {ev.title}

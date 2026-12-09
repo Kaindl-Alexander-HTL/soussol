@@ -21,9 +21,9 @@ export function orderNumber(orderId: string): string {
 
 // Maps the 'shop:<reason>' exceptions raised by reserve_shop_order to an HTTP answer.
 export function reserveErrorResponse(message: string): { status: number; error: string } {
-  if (message.includes('shop:sold_out')) return { status: 409, error: 'Leider nicht mehr genug auf Lager.' }
-  if (message.includes('shop:unavailable')) return { status: 409, error: 'Ein Artikel ist nicht mehr verfügbar.' }
-  if (message.includes('shop:not_member')) return { status: 403, error: 'Nur für Mitglieder.' }
-  if (message.includes('shop:invalid_cart')) return { status: 400, error: 'Warenkorb ungültig.' }
-  return { status: 500, error: 'Bestellung konnte nicht reserviert werden.' }
+  if (message.includes('shop:sold_out')) return { status: 409, error: 'Sorry, not enough left in stock.' }
+  if (message.includes('shop:unavailable')) return { status: 409, error: 'An item is no longer available.' }
+  if (message.includes('shop:not_member')) return { status: 403, error: 'Members only.' }
+  if (message.includes('shop:invalid_cart')) return { status: 400, error: 'Invalid cart.' }
+  return { status: 500, error: 'Could not reserve your order.' }
 }

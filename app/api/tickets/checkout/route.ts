@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
       .single(),
   ])
 
-  if (!event) return NextResponse.json({ error: 'Event nicht gefunden.' }, { status: 404 })
+  if (!event) return NextResponse.json({ error: 'Event not found.' }, { status: 404 })
   if (!event.ticketing_enabled || event.status !== 'upcoming') {
     return NextResponse.json({ error: 'Ticket sales are unavailable.' }, { status: 409 })
   }
@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
 
   if (reserveError) {
     console.error('[ticket-checkout] Reservierung fehlgeschlagen:', reserveError.message)
-    return NextResponse.json({ error: 'Ticket konnte nicht reserviert werden.' }, { status: 500 })
+    return NextResponse.json({ error: 'Could not reserve your ticket.' }, { status: 500 })
   }
   if (!reserved) {
     return NextResponse.json({ error: 'Not enough spots available.' }, { status: 409 })

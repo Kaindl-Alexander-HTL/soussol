@@ -30,8 +30,8 @@ export function TicketTypesManager({ eventId, initial }: { eventId: string; init
     const cents = parseEuro(price)
     const spots = parseCount(capacity, 1)
     const max = maximum.trim() === '' ? null : parseCount(maximum, 1)
-    if (cents === null || priceError(price)) return setError(priceError(price) || 'Preis fehlt.')
-    if (spots === null || (maximum.trim() !== '' && max === null)) return setError('Spots nur als ganze Zahl ab 1.')
+    if (cents === null || priceError(price)) return setError(priceError(price) || 'Price is missing.')
+    if (spots === null || (maximum.trim() !== '' && max === null)) return setError('Spots must be a whole number, at least 1.')
     if (await call('POST', { event_id: eventId, name, price_cents: cents, capacity_per_ticket: spots, max_tickets: max })) {
       setName(''); setPrice(''); setCapacity('1'); setMaximum('')
     }

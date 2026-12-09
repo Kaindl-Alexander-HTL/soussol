@@ -101,7 +101,7 @@ export function GalleryView({ photos }: { photos: Photo[] }) {
                 <button
                   onClick={(e) => handleDownload(e, photo.url, photo.caption, photo.id)}
                   className="absolute left-3 top-3 font-sans text-[11px] tracking-[0.2em] text-white/0 uppercase transition-colors duration-300 group-hover:text-white/50 hover:!text-white"
-                  aria-label="Foto herunterladen"
+                  aria-label="Download photo"
                 >
                   {downloading === photo.id ? '...' : '↓'}
                 </button>
@@ -194,7 +194,7 @@ export function GalleryView({ photos }: { photos: Photo[] }) {
                 <button
                   onClick={prev}
                   className="shrink-0 font-sans text-[13px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-spark"
-                  aria-label="Vorheriges Foto"
+                  aria-label="Previous photo"
                 >
                   ← Prev
                 </button>

@@ -20,9 +20,9 @@ type EditableProduct = {
 
 const STATUS_OPTIONS: Array<{ value: ProductStatus; label: string; hint: string }> = [
   { value: 'draft', label: 'Entwurf', hint: 'unsichtbar' },
-  { value: 'teaser', label: 'Teaser', hint: 'verpixelt mit Schloss, nicht kaufbar' },
+  { value: 'teaser', label: 'Teaser', hint: 'pixelated with a lock, not for sale' },
   { value: 'live', label: 'Live', hint: 'kaufbar' },
-  { value: 'sold_out', label: 'Sold out', hint: 'sichtbar, nicht kaufbar' },
+  { value: 'sold_out', label: 'Sold out', hint: 'visible, not for sale' },
 ]
 
 const inputClass = 'w-full border-b border-white/30 bg-transparent py-2 font-sans text-sm text-spark outline-none focus:border-white/35'
@@ -95,8 +95,8 @@ export function NewProductForm() {
       </div>
       {priceError(price) && <p role="alert" className="mt-2 font-sans text-[13px] text-spark">{priceError(price)}</p>}
       <label className="mt-5 flex cursor-pointer items-center gap-3 font-sans text-[13px] text-mist">
-        <span className="btn-secondary">+ Fotos wählen</span>
-        <span>{files.length ? `${files.length} Foto${files.length === 1 ? '' : 's'} — das erste ist das Bild im Schrank` : 'optional, max. 12'}</span>
+        <span className="btn-secondary">+ Choose photos</span>
+        <span>{files.length ? `${files.length} photo${files.length === 1 ? '' : 's'} — the first one shows in the wardrobe` : 'optional, max. 12'}</span>
         <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => {
           const chosen = Array.from(e.target.files ?? [])
           setFiles((current) => [...current, ...chosen].slice(0, 12))
@@ -109,7 +109,7 @@ export function NewProductForm() {
             <div key={url} className="group relative aspect-square bg-white/[0.03]">
               {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
               <img src={url} alt={files[i]?.name ?? ''} className="h-full w-full object-cover" />
-              <button type="button" disabled={loading} onClick={() => setFiles((current) => current.filter((_, j) => j !== i))} className={removeXClass} aria-label={`${files[i]?.name ?? 'Foto'} entfernen`}>✕</button>
+              <button type="button" disabled={loading} onClick={() => setFiles((current) => current.filter((_, j) => j !== i))} className={removeXClass} aria-label={`Remove ${files[i]?.name ?? 'photo'}`}>✕</button>
             </div>
           ))}
         </div>
@@ -165,22 +165,22 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
   }
 
   async function remove() {
-    if (!confirm(`„${product.name}“ löschen?`)) return
+    if (!confirm(`Delete “${product.name}”?`)) return
     if (await call('/api/admin/shop/products', 'DELETE', { id: product.id })) router.push('/admin/shop')
   }
 
   async function addVariant() {
     const count = stock.trim() === '' ? null : parseCount(stock)
-    if (stock.trim() !== '' && count === null) return setError('Bestand nur als ganze Zahl (oder leer für unlimited).')
+    if (stock.trim() !== '' && count === null) return setError('Stock must be a whole number (or empty for unlimited).')
     const ok = await call('/api/admin/shop/variants', 'POST', { product_id: product.id, label, stock: count })
     if (ok) { setLabel(''); setStock('') }
   }
 
   async function editStock(variantId: string, current: number | null) {
-    const value = prompt('Gesamtbestand (leer = unlimited):', current === null ? '' : String(current))
+    const value = prompt('Total stock (empty = unlimited):', current === null ? '' : String(current))
     if (value === null) return
     const count = value.trim() === '' ? null : parseCount(value)
-    if (value.trim() !== '' && count === null) return setError('Bestand nur als ganze Zahl (oder leer für unlimited).')
+    if (value.trim() !== '' && count === null) return setError('Stock must be a whole number (or empty for unlimited).')
     await call('/api/admin/shop/variants', 'PATCH', { id: variantId, stock: count })
   }
 
@@ -191,7 +191,7 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
         <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Beschreibung (optional)" rows={3} className={inputClass} />
         <div className="grid grid-cols-2 gap-4">
           <input value={price} onChange={(e) => setPrice(priceInput(e.target.value))} placeholder="Price in €" inputMode="decimal" aria-invalid={!!priceError(price)} className={inputClass} />
-          <input value={sortOrder} onChange={(e) => setSortOrder(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="Reihenfolge" title="Reihenfolge im Schrank (klein = zuerst)" className={inputClass} />
+          <input value={sortOrder} onChange={(e) => setSortOrder(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="Order" title="Order in the wardrobe (lower = first)" className={inputClass} />
         </div>
         <button
           type="button"
@@ -218,8 +218,8 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
 
       <section>
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Fotos ({product.images.length})</h2>
-          <button type="button" onClick={() => fileRef.current?.click()} disabled={loading} className="btn-secondary">+ Fotos hochladen</button>
+          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Photos ({product.images.length})</h2>
+          <button type="button" onClick={() => fileRef.current?.click()} disabled={loading} className="btn-secondary">+ Upload photos</button>
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => upload(e.target.files)} />
         </div>
         <div className="grid grid-cols-3 gap-3">
@@ -227,7 +227,7 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
             <div key={product.images[i]} className="group relative aspect-square bg-white/[0.03]">
               {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URLs */}
               <img src={url} alt="" className="h-full w-full object-cover" />
-              <button type="button" disabled={loading} onClick={() => patch({ images: product.images.filter((_, j) => j !== i) })} className={removeXClass} aria-label={`Foto ${i + 1} entfernen`}>✕</button>
+              <button type="button" disabled={loading} onClick={() => patch({ images: product.images.filter((_, j) => j !== i) })} className={removeXClass} aria-label={`Remove photo ${i + 1}`}>✕</button>
               <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/60 px-2 py-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                 <button type="button" disabled={loading || i === 0} onClick={() => moveImage(i, -1)} className={actionClass} aria-label="Nach vorne">←</button>
                 <button type="button" disabled={loading || i === product.images.length - 1} onClick={() => moveImage(i, 1)} className={actionClass} aria-label="Nach hinten">→</button>
@@ -235,7 +235,7 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
             </div>
           ))}
         </div>
-        <p className="mt-3 font-sans text-[13px] text-mist">Das erste Foto ist das Bild im Schrank.</p>
+        <p className="mt-3 font-sans text-[13px] text-mist">The first photo shows in the wardrobe.</p>
       </section>
 
       <section>
@@ -245,9 +245,9 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
             <div key={variant.id} className="flex flex-wrap items-center gap-4 py-3">
               <span className={`flex-1 font-sans text-sm ${variant.is_active ? 'text-ash' : 'text-white/50 line-through'}`}>{variant.label}</span>
               <span className="font-sans text-[13px] text-mist">
-                {variant.stock === null ? 'unlimited' : `${variant.remaining} von ${variant.stock} left`}
+                {variant.stock === null ? 'unlimited' : `${variant.remaining} of ${variant.stock} left`}
               </span>
-              <button type="button" disabled={loading} onClick={() => editStock(variant.id, variant.stock)} className={actionClass}>Bestand</button>
+              <button type="button" disabled={loading} onClick={() => editStock(variant.id, variant.stock)} className={actionClass}>Stock</button>
               <button type="button" disabled={loading} onClick={() => call('/api/admin/shop/variants', 'PATCH', { id: variant.id, is_active: !variant.is_active })} className={actionClass}>
                 {variant.is_active ? 'Deactivate' : 'Activate'}
               </button>
@@ -256,7 +256,7 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
         </div>
         <div className="grid grid-cols-2 gap-4">
           <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Size (e.g. M, One Size)" className={inputClass} />
-          <input value={stock} onChange={(e) => setStock(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="Bestand (leer = unlimited)" className={inputClass} />
+          <input value={stock} onChange={(e) => setStock(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="Stock (empty = unlimited)" className={inputClass} />
         </div>
         <button type="button" onClick={addVariant} disabled={loading || !label} className="mt-5 btn-secondary">+ Add size</button>
       </section>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 import { errorMessage } from '@/lib/form-error'
 import type { ProductStatus } from '@/lib/types'
 
@@ -17,6 +18,8 @@ type Product = {
   variants: Variant[]
 }
 type CartLine = { variantId: string; quantity: number }
+
+const STATUS_LABEL: Record<ProductStatus, string> = { draft: 'Draft · hidden', teaser: 'Teaser', live: 'Live', sold_out: 'Sold out' }
 
 export const CART_KEY = 'soussol-cart'
 const MAX_PER_LINE = 10
@@ -44,7 +47,8 @@ function CartIcon() {
   )
 }
 
-export function ShopView({ products, notice }: { products: Product[]; notice: 'success' | 'cancelled' | null }) {
+// editBase: admin preview — every piece (drafts and teasers too) links to its editor, no cart.
+export function ShopView({ products, notice, editBase }: { products: Product[]; notice: 'success' | 'cancelled' | null; editBase?: string }) {
   const variants = new Map(
     products.flatMap((product) => product.variants.map((variant) => [variant.id, { product, variant }] as const)),
   )
@@ -148,11 +152,11 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
       {products.length === 0 ? (
         <p className="mt-24 text-center font-sans text-sm text-smoke">Nothing in the shop yet. Soon.</p>
       ) : (
-        <Wardrobe products={products} onOpen={setOpenProduct} hiddenId={openProduct?.id ?? null} />
+        <Wardrobe products={products} onOpen={setOpenProduct} hiddenId={openProduct?.id ?? null} editBase={editBase} />
       )}
 
       {/* Aligned with the reserved cart slot in GatedNav. */}
-          <button
+          {!editBase && <button
             type="button"
             aria-label={`Open cart, ${count} ${count === 1 ? 'item' : 'items'}`}
             onClick={() => setCartOpen(true)}
@@ -170,7 +174,7 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
                 {count}
               </motion.span>
             )}
-          </button>
+          </button>}
 
       <AnimatePresence>
         {openProduct && (
@@ -260,8 +264,9 @@ function Hanger() {
 }
 
 // A rail of hanging pieces: scroll sideways through the wardrobe, pick one to pull it out.
-function Wardrobe({ products, onOpen, hiddenId }: { products: Product[]; onOpen: (product: Product) => void; hiddenId: string | null }) {
+function Wardrobe({ products, onOpen, hiddenId, editBase }: { products: Product[]; onOpen: (product: Product) => void; hiddenId: string | null; editBase?: string }) {
   const railRef = useRef<HTMLUListElement>(null)
+  const router = useRouter()
 
   // Mouse wheels only scroll vertically: walk along the rail instead, and hand the wheel
   // back to the page at either end so the page never gets stuck. Native listener: React's is passive.
@@ -376,7 +381,7 @@ function Wardrobe({ products, onOpen, hiddenId }: { products: Product[]; onOpen:
         className="flex cursor-grab snap-x snap-mandatory gap-4 select-none overflow-x-auto scroll-px-6 px-6 pb-10 [scrollbar-width:none] sm:gap-5 sm:px-12 md:px-20 lg:px-32 [&::-webkit-scrollbar]:hidden"
       >
         {products.map((product, index) => {
-          const locked = product.status === 'teaser'
+          const locked = !editBase && product.status === 'teaser'
           const soldOut = product.status === 'sold_out' || product.variants.every((v) => !v.is_active || v.remaining === 0)
           return (
             <motion.li
@@ -391,8 +396,8 @@ function Wardrobe({ products, onOpen, hiddenId }: { products: Product[]; onOpen:
               <button
                 type="button"
                 disabled={locked}
-                onClick={() => onOpen(product)}
-                aria-label={locked ? 'Coming soon' : `${product.name}, ${soldOut ? 'sold out' : euro(product.price_cents)}`}
+                onClick={() => (editBase ? router.push(`${editBase}/${product.id}`) : onOpen(product))}
+                aria-label={editBase ? `Edit ${product.name}` : locked ? 'Coming soon' : `${product.name}, ${soldOut ? 'sold out' : euro(product.price_cents)}`}
                 className="hang group block w-full pt-1 text-left text-paper/60 outline-none enabled:hover:text-paper focus-visible:text-paper"
               >
                 <Hanger />
@@ -407,6 +412,12 @@ function Wardrobe({ products, onOpen, hiddenId }: { products: Product[]; onOpen:
                       style={{ opacity: hiddenId === product.id ? 0 : 1 }}
                       className={`h-full w-full object-cover ${locked ? 'scale-110 blur-xl saturate-50' : ''} ${soldOut && !locked ? 'grayscale' : ''}`}
                     />
+                  )}
+                  {editBase && (
+                    <>
+                      <span className="absolute top-2 left-2 bg-ink/80 px-2 py-1 font-sans text-[11px] tracking-[0.2em] text-paper uppercase">{STATUS_LABEL[product.status]}</span>
+                      <span className="absolute inset-x-0 bottom-0 bg-ink/80 py-2 text-center font-sans text-[12px] tracking-[0.3em] text-paper uppercase opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Edit</span>
+                    </>
                   )}
                   {locked && (
                     <span className="absolute inset-0 m-auto flex h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-white/15 text-paper backdrop-blur-md">

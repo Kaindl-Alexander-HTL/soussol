@@ -28,7 +28,10 @@ export default async function ShopAdminPage() {
 
   return (
     <div className="max-w-5xl">
-      <h1 className="mb-10 font-serif italic text-3xl text-paper">Shop</h1>
+      <div className="mb-10 flex flex-wrap items-baseline justify-between gap-4">
+        <h1 className="font-serif italic text-3xl text-paper">Shop</h1>
+        <Link href="/admin/shop/preview" className="inline-flex min-h-11 items-center font-sans text-[13px] tracking-[0.2em] text-ash uppercase hover:text-paper">Preview shop →</Link>
+      </div>
 
       <section>
         <h2 className="mb-5 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Products ({products.length})</h2>

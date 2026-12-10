@@ -8,11 +8,13 @@ import { CART_KEY } from '@/components/ShopView'
 const SPARKS = Array.from({ length: 12 }, (_, i) => (i / 12) * Math.PI * 2)
 
 // Landing page after a paid Stripe checkout: the checkmark draws itself, sparks fly out.
-export function OrderDone() {
+type DoneLink = { href: string; label: string }
+
+export function OrderDone({ message, primary, secondary, clearCart = false }: { message: string; primary: DoneLink; secondary: DoneLink; clearCart?: boolean }) {
   useEffect(() => {
-    localStorage.removeItem(CART_KEY)
+    if (clearCart) localStorage.removeItem(CART_KEY)
     navigator.vibrate?.([12, 60, 24])
-  }, [])
+  }, [clearCart])
 
   return (
     <MotionConfig reducedMotion="user">
@@ -50,11 +52,11 @@ export function OrderDone() {
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.5 }}>
           <h1 className="mt-10 font-serif italic text-5xl text-paper sm:text-6xl">Done.</h1>
           <p role="status" className="mx-auto mt-5 max-w-sm font-sans text-sm text-smoke">
-            Your order is paid. The confirmation with your order number is on its way to your inbox. Pick it up at the next SOUS SOL event.
+            {message}
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
-            <Link href="/shop" className="btn-primary">Back to the rail</Link>
-            <Link href="/upcoming" className="inline-flex min-h-11 items-center font-sans text-[13px] tracking-[0.2em] text-smoke uppercase hover:text-paper">Next event →</Link>
+            <Link href={primary.href} className="btn-primary">{primary.label}</Link>
+            <Link href={secondary.href} className="inline-flex min-h-11 items-center font-sans text-[13px] tracking-[0.2em] text-smoke uppercase hover:text-paper">{secondary.label}</Link>
           </div>
         </motion.div>
       </main>

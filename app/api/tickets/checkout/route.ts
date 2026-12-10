@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
           quantity,
         }],
         metadata: { order_id: orderId, event_id, ticket_type_id },
-        success_url: `${request.nextUrl.origin}/event/${event.slug}?ticket=success`,
+        success_url: `${request.nextUrl.origin}/event/${event.slug}/done`,
         cancel_url: `${request.nextUrl.origin}/event/${event.slug}?ticket=cancelled`,
         expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
         integration_identifier: integrationIdentifier,

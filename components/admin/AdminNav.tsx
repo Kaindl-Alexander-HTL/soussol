@@ -10,7 +10,7 @@ type Item = { href: string; label: string; badge?: keyof Badges; icon: keyof typ
 
 // Sidebar groups on desktop (Apple HIG › Sidebars: at most two levels).
 const groups: Array<{ title: string; items: Item[] }> = [
-  { title: 'Overview', items: [{ href: '/admin', label: 'Dashboard', icon: 'home' }] },
+  { title: 'Overview', items: [{ href: '/admin', label: 'Dashboard', icon: 'home' }, { href: '/admin/sales', label: 'Sales', icon: 'chart' }] },
   {
     title: 'Content',
     items: [
@@ -31,6 +31,7 @@ const tabs: Item[] = [
   { href: '/admin/shop', label: 'Shop', badge: 'pickups', icon: 'bag' },
 ]
 const moreItems: Item[] = [
+  { href: '/admin/sales', label: 'Sales', icon: 'chart' },
   { href: '/admin/archive', label: 'Archive', icon: 'archive' },
   { href: '/admin/settings', label: 'Fonts & copy', icon: 'type' },
 ]
@@ -42,6 +43,7 @@ const icons = {
   bag: 'M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2',
   people: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3',
   type: 'M4 7V5h16v2M12 5v14M9 19h6',
+  chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
 }
 

@@ -140,7 +140,8 @@ export function PickupButton({ orderId, pickedUp }: { orderId: string; pickedUp:
   )
 }
 
-export function ProductEditor({ product }: { product: EditableProduct }) {
+// onClose: shown inside the Edit popup — Save closes it, and a deleted product closes it too.
+export function ProductEditor({ product, onClose }: { product: EditableProduct; onClose?: () => void }) {
   const { call, error, setError, loading, setLoading, router } = useApi()
   const [name, setName] = useState(product.name)
   const [description, setDescription] = useState(product.description ?? '')
@@ -151,10 +152,18 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
   const [stockFor, setStockFor] = useState<{ size: string; variantId?: string; current: number | null } | null>(null)
 
   const patch = (updates: object) => call('/api/admin/shop/products', 'PATCH', { id: product.id, ...updates })
+  const canSave = !loading && !!name && parseEuro(price) !== null && !priceError(price)
+  async function save() {
+    const ok = await patch({ name, description: description.trim() || null, price_cents: parseEuro(price), sort_order: Number(sortOrder) || 0 })
+    if (ok && onClose) onClose()
+  }
 
   async function remove() {
     if (!confirm(`Delete “${product.name}”?`)) return
-    if (await call('/api/admin/shop/products', 'DELETE', { id: product.id })) router.push('/admin/shop')
+    if (await call('/api/admin/shop/products', 'DELETE', { id: product.id })) {
+      if (onClose) onClose()
+      else router.push('/admin/shop')
+    }
   }
 
   async function saveStock(count: number | null) {
@@ -177,14 +186,11 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
           <input value={price} onChange={(e) => setPrice(priceInput(e.target.value))} placeholder="Price in €" inputMode="decimal" aria-invalid={!!priceError(price)} className={inputClass} />
           <input value={sortOrder} onChange={(e) => setSortOrder(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="Order" title="Order in the wardrobe (lower = first)" className={inputClass} />
         </div>
-        <button
-          type="button"
-          disabled={loading || !name || parseEuro(price) === null || !!priceError(price)}
-          onClick={() => patch({ name, description: description.trim() || null, price_cents: parseEuro(price), sort_order: Number(sortOrder) || 0 })}
-          className="self-start btn-primary"
-        >
-          Save
-        </button>
+        {!onClose && (
+          <button type="button" disabled={!canSave} onClick={save} className="self-start btn-primary">
+            Save
+          </button>
+        )}
         {priceError(price) && <p role="alert" className="font-sans text-[13px] text-spark">{priceError(price)}</p>}
       </section>
 
@@ -270,6 +276,13 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
       <button type="button" onClick={remove} disabled={loading} className="self-start font-sans text-[12px] tracking-[0.2em] text-white/50 uppercase hover:text-white/60 disabled:opacity-30">
         Delete product
       </button>
+
+      {onClose && (
+        <div className="sticky bottom-0 -mx-6 -mb-6 flex items-center justify-end gap-6 border-t border-white/10 bg-ink/95 px-6 py-4 backdrop-blur-sm sm:-mx-10 sm:-mb-10 sm:px-10">
+          <button type="button" onClick={onClose} className={actionClass}>Cancel</button>
+          <button type="button" disabled={!canSave} onClick={save} className="btn-primary">{loading ? '…' : 'Save'}</button>
+        </div>
+      )}
     </div>
   )
 }
@@ -426,5 +439,84 @@ function StockDialog({ request, loading, onCancel, onSave }: {
         </motion.div>
       )}
     </AnimatePresence>
+  )
+}
+
+const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = { draft: 'Draft', teaser: 'Teaser', live: 'Live', sold_out: 'Sold out' }
+
+// Product rows with an Edit button; editing happens in a popup on top of the list.
+export function ProductList({ products }: { products: EditableProduct[] }) {
+  const [editingId, setEditingId] = useState<string | null>(null)
+  // Looked up by id so the popup shows fresh data after each save (router.refresh).
+  const editing = products.find((p) => p.id === editingId) ?? null
+
+  useEffect(() => {
+    if (!editing) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[aria-labelledby="stock-dialog-title"]')) setEditingId(null) }
+    window.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
+  }, [editing])
+
+  return (
+    <>
+      <div className="mb-8 flex flex-col divide-y divide-white/5">
+        {products.length === 0 && <p className="py-3 font-sans text-sm text-mist">No products yet.</p>}
+        {products.map((product) => {
+          const left = product.variants.some((v) => v.remaining === null)
+            ? '∞'
+            : product.variants.reduce((sum, v) => sum + (v.is_active ? v.remaining ?? 0 : 0), 0)
+          return (
+            <div key={product.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+              {product.imageUrls[0] ? (
+                // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URLs
+                <img src={product.imageUrls[0]} alt="" className="h-12 w-10 shrink-0 object-cover ring-1 ring-white/10" />
+              ) : <span className="h-12 w-10 shrink-0 bg-white/[0.04] ring-1 ring-white/10" />}
+              <span className="min-w-0 flex-1 font-sans text-sm text-ash">{product.name}</span>
+              <span className="font-sans text-[13px] text-mist">{(product.price_cents / 100).toFixed(2).replace('.', ',')} € · {product.variants.length} sizes · {left} left</span>
+              <span className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase">
+                {product.status === 'live' && isSoldOut(product.status, product.variants) ? 'Sold out · auto' : PRODUCT_STATUS_LABELS[product.status]}
+              </span>
+              <button type="button" onClick={() => setEditingId(product.id)} className="inline-flex min-h-11 items-center border border-white/20 px-4 font-sans text-[12px] tracking-[0.2em] text-ash uppercase transition-colors hover:border-paper hover:text-paper">
+                Edit
+              </button>
+            </div>
+          )
+        })}
+      </div>
+
+      <AnimatePresence>
+        {editing && (
+          <motion.div
+            className="fixed inset-0 z-40 flex items-end justify-center bg-black/70 sm:items-center sm:p-6"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setEditingId(null)}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="edit-product-title"
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[92vh] w-full max-w-3xl overflow-y-auto border border-white/10 bg-ink p-6 sm:p-10"
+              initial={{ y: 32 }}
+              animate={{ y: 0 }}
+              exit={{ y: 32 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+            >
+              <div className="mb-8 flex items-start justify-between gap-4">
+                <div>
+                  <p className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Edit</p>
+                  <h2 id="edit-product-title" className="mt-1 font-serif italic text-3xl text-paper">{editing.name}</h2>
+                </div>
+                <button type="button" onClick={() => setEditingId(null)} aria-label="Close" className="flex h-11 w-11 items-center justify-center font-sans text-lg text-smoke hover:text-paper">✕</button>
+              </div>
+              <ProductEditor key={editing.id} product={editing} onClose={() => setEditingId(null)} />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   )
 }

@@ -23,5 +23,10 @@ test('no request for events beyond the forecast range or in the past', async () 
 test('daily forecast rounds temperatures and keeps the date', async () => {
   const { toDays } = await import('../lib/weather.ts')
   const days = toDays({ time: ['2026-12-09'], weather_code: [71], temperature_2m_max: [1.7], temperature_2m_min: [-0.4], precipitation_probability_max: [100] })
-  assert.deepEqual(days, [{ date: '2026-12-09', label: 'Snow', max: 2, min: 0, rainChance: 100 }])
+  assert.deepEqual(days, [{ date: '2026-12-09', label: 'Snow', kind: 'snow', max: 2, min: 0, rainChance: 100 }])
+})
+
+test('weather kinds group the codes for icons and backdrop', async () => {
+  const { weatherKind } = await import('../lib/weather.ts')
+  assert.deepEqual([0, 2, 45, 61, 71, 80, 86, 95].map(weatherKind), ['clear', 'cloudy', 'fog', 'rain', 'snow', 'rain', 'snow', 'storm'])
 })

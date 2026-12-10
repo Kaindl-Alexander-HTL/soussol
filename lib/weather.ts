@@ -25,6 +25,18 @@ export function weatherLabel(code: number): string {
   return 'Thunderstorm'
 }
 
+export type WeatherKind = 'clear' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'storm'
+
+// Coarse groups that pick the icon and the animated backdrop.
+export function weatherKind(code: number): WeatherKind {
+  if (code <= 1) return 'clear'
+  if (code <= 3) return 'cloudy'
+  if (code <= 48) return 'fog'
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow'
+  if (code >= 95) return 'storm'
+  return 'rain'
+}
+
 export function pickHour(hourly: Hourly, viennaHour: string): EventWeather | null {
   const i = hourly.time.indexOf(viennaHour)
   if (i === -1) return null
@@ -55,15 +67,29 @@ export async function eventWeather(startsAt: string, now = Date.now()): Promise<
   return json && pickHour(json.hourly, formatVienna(startsAt, "yyyy-MM-dd'T'HH:00"))
 }
 
-export type DayForecast = { date: string; label: string; max: number; min: number; rainChance: number | null }
-export type LinzForecast = { now: { temperature: number; feelsLike: number; label: string }; days: DayForecast[] }
+export type DayForecast = { date: string; label: string; kind: WeatherKind; max: number; min: number; rainChance: number | null }
+export type HourForecast = { time: string; temperature: number; kind: WeatherKind; isDay: boolean; rainChance: number | null }
+export type LinzForecast = { now: { temperature: number; feelsLike: number; label: string; kind: WeatherKind; isDay: boolean }; hours: HourForecast[]; days: DayForecast[] }
 
 type Daily = { time: string[]; weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_probability_max: (number | null)[] }
+
+type HourlyWithDay = Hourly & { is_day: number[] }
+
+export function toHours(hourly: HourlyWithDay): HourForecast[] {
+  return hourly.time.map((time, i) => ({
+    time,
+    temperature: degrees(hourly.temperature_2m[i]),
+    kind: weatherKind(hourly.weather_code[i]),
+    isDay: hourly.is_day[i] === 1,
+    rainChance: hourly.precipitation_probability[i] ?? null,
+  }))
+}
 
 export function toDays(daily: Daily): DayForecast[] {
   return daily.time.map((date, i) => ({
     date,
     label: weatherLabel(daily.weather_code[i]),
+    kind: weatherKind(daily.weather_code[i]),
     max: degrees(daily.temperature_2m_max[i]),
     min: degrees(daily.temperature_2m_min[i]),
     rainChance: daily.precipitation_probability_max[i] ?? null,
@@ -76,15 +102,24 @@ export async function linzForecast(): Promise<LinzForecast | null> {
   url.search = new URLSearchParams({
     latitude: String(LINZ.latitude),
     longitude: String(LINZ.longitude),
-    current: 'temperature_2m,apparent_temperature,weather_code',
+    current: 'temperature_2m,apparent_temperature,weather_code,is_day',
+    hourly: 'temperature_2m,weather_code,precipitation_probability,is_day',
+    forecast_hours: '24',
     daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
     timezone: 'Europe/Vienna',
     forecast_days: '10',
   }).toString()
-  const json = await openMeteo<{ current: { temperature_2m: number; apparent_temperature: number; weather_code: number }; daily: Daily }>(url)
+  const json = await openMeteo<{ current: { temperature_2m: number; apparent_temperature: number; weather_code: number; is_day: number }; hourly: HourlyWithDay; daily: Daily }>(url)
   if (!json) return null
   return {
-    now: { temperature: degrees(json.current.temperature_2m), feelsLike: degrees(json.current.apparent_temperature), label: weatherLabel(json.current.weather_code) },
+    now: {
+      temperature: degrees(json.current.temperature_2m),
+      feelsLike: degrees(json.current.apparent_temperature),
+      label: weatherLabel(json.current.weather_code),
+      kind: weatherKind(json.current.weather_code),
+      isDay: json.current.is_day === 1,
+    },
+    hours: toHours(json.hourly),
     days: toDays(json.daily),
   }
 }

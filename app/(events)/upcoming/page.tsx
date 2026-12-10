@@ -60,11 +60,9 @@ export default async function UpcomingPage() {
                 {monthEvents!.map((event) => {
                   const blurb = event.description?.split('\n\n')[0]?.trim() ?? ''
                   return (
-                  <Link
-                    key={event.id}
-                    href={`/event/${event.slug}`}
-                    className="group py-5 sm:py-7"
-                  >
+                  <div key={event.id} className="group relative py-5 sm:py-7">
+                    {/* The whole row opens the event; the weather link sits above it and opens the forecast. */}
+                    <Link href={`/event/${event.slug}`} aria-label={event.title} className="absolute inset-0" />
                     {/* ── Mobile layout: gestackt ─────────────────────── */}
                     <div className="flex items-start justify-between gap-4 sm:hidden">
                       <div className="flex flex-col gap-1.5">
@@ -92,9 +90,9 @@ export default async function UpcomingPage() {
                           {weather.get(event.id) && (
                             <>
                               <span className="text-mist">·</span>
-                              <span className="font-sans text-[11px] tracking-[0.12em] text-ash">
+                              <Link href="/weather" title="Open the full forecast" className="relative z-10 font-sans text-[11px] tracking-[0.12em] text-ash underline-offset-4 transition-colors hover:text-paper hover:underline">
                                 <WeatherIcon kind={weather.get(event.id)!.kind} isDay={weather.get(event.id)!.isDay} className="mr-1 inline h-4 w-4 -translate-y-px align-middle text-paper" />{weather.get(event.id)!.temperature}°C {weather.get(event.id)!.label}
-                              </span>
+                              </Link>
                             </>
                           )}
                           {event.visibility === 'outer' && (
@@ -141,9 +139,9 @@ export default async function UpcomingPage() {
                           {weather.get(event.id) && (
                             <>
                               <span className="text-mist">·</span>
-                              <span className="font-sans text-[12px] tracking-[0.15em] text-ash">
+                              <Link href="/weather" title="Open the full forecast" className="relative z-10 font-sans text-[12px] tracking-[0.15em] text-ash underline-offset-4 transition-colors hover:text-paper hover:underline">
                                 <WeatherIcon kind={weather.get(event.id)!.kind} isDay={weather.get(event.id)!.isDay} className="mr-1 inline h-4 w-4 -translate-y-px align-middle text-paper" />{weather.get(event.id)!.temperature}°C {weather.get(event.id)!.label}
-                              </span>
+                              </Link>
                             </>
                           )}
                           {event.visibility === 'outer' && (
@@ -162,7 +160,7 @@ export default async function UpcomingPage() {
                         →
                       </span>
                     </div>
-                  </Link>
+                  </div>
                   )
                 })}
               </div>

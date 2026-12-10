@@ -78,7 +78,7 @@ export function TicketPurchaseForm({ eventId, ticketTypes }: { eventId: string; 
           <label className="flex flex-col gap-2"><span className={labelClass}>Email *</span><input type="email" required maxLength={200} value={buyerEmail} onChange={(e) => setBuyerEmail(e.target.value)} disabled={loading} className={inputClass} /></label>
           {error && <p role="alert" className="font-sans text-[13px] text-white/50">{error}</p>}
           <button type="submit" disabled={loading || !ticketTypeId} className="text-left btn-primary">
-            {loading ? 'Redirecting …' : 'Pay securely with Stripe →'}
+            {loading ? 'Redirecting …' : 'Pay →'}
           </button>
         </form>
       )}

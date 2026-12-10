@@ -147,7 +147,7 @@ input:autofill {
   30%      { transform: rotate(1.6deg); }
   65%      { transform: rotate(-1deg); }
 }
-.hang { transform-origin: 50% 0; }
+.hang { transform-origin: 50% 11px; } /* the hook */
 .hang:enabled:hover { animation: sway 1.4s ease-in-out; }
 @media (prefers-reduced-motion: reduce) {
   .hang:enabled:hover { animation: none; }

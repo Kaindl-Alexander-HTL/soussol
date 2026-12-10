@@ -54,6 +54,13 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
   const [cartOpen, setCartOpen] = useState(false)
   // Stable, so PieceView's open/close effect runs once per piece, not on every cart change.
   const closePiece = useCallback(() => setOpenProduct(null), [])
+  // Short "Added" note after the product view closes, so the tap has visible feedback.
+  const [added, setAdded] = useState<string | null>(null)
+  useEffect(() => {
+    if (!added) return
+    const timer = setTimeout(() => setAdded(null), 2500)
+    return () => clearTimeout(timer)
+  }, [added])
   const [error, setError] = useState('')
   const [paying, setPaying] = useState(false)
 
@@ -152,7 +159,17 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
             className="fixed top-5 right-6 z-40 flex h-10 w-10 items-center justify-center text-paper/80 transition-colors hover:text-paper sm:right-12 md:right-20 lg:right-32"
           >
             <CartIcon />
-            {count > 0 && <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-paper px-1 font-sans text-[11px] tabular-nums text-ink">{count}</span>}
+            {count > 0 && (
+              <motion.span
+                key={count}
+                initial={{ scale: 1.8 }}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 15 }}
+                className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-paper px-1 font-sans text-[11px] tabular-nums text-ink"
+              >
+                {count}
+              </motion.span>
+            )}
           </button>
 
       <AnimatePresence>
@@ -161,10 +178,28 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
             <ProductDetail
               product={openProduct}
               quantityOf={quantityOf}
-              onAdd={(variantId) => setQuantity(variantId, quantityOf(variantId) + 1)}
+              onAdd={(variantId) => { setQuantity(variantId, quantityOf(variantId) + 1); setAdded(openProduct.name); setOpenProduct(null) }}
               onDone={() => { setOpenProduct(null); setCartOpen(true) }}
             />
           </PieceView>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {added && (
+          <motion.div
+            role="status"
+            className="fixed top-20 right-6 z-40 flex items-center gap-4 border border-white/15 bg-ink/95 px-4 py-3 backdrop-blur-sm sm:right-12 md:right-20 lg:right-32"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.25 }}
+          >
+            <span className="font-sans text-[13px] text-ash">{added} added</span>
+            <button type="button" onClick={() => { setAdded(null); setCartOpen(true) }} className="min-h-11 font-sans text-[12px] tracking-[0.2em] text-paper uppercase hover:text-spark">
+              View cart
+            </button>
+          </motion.div>
         )}
       </AnimatePresence>
 
@@ -205,7 +240,7 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
             <p className="mt-3 font-sans text-[13px] text-smoke">Pick up at the next SOUS SOL event. No shipping.</p>
             {error && <p role="alert" className="mt-4 font-sans text-sm text-white/70">{error}</p>}
             <button type="button" onClick={checkout} disabled={paying} className="mt-6 w-full bg-paper py-4 font-sans text-[13px] tracking-[0.25em] text-ink uppercase disabled:opacity-50">
-              {paying ? '…' : 'Pay securely with Stripe →'}
+              {paying ? '…' : `Pay ${euro(total)}`}
             </button>
           </>
         )}
@@ -217,7 +252,7 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
 
 function Hanger() {
   return (
-    <svg viewBox="0 0 120 44" className="mx-auto -mb-px block w-[62%]" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 120 44" className="mx-auto -mb-px block h-[44px] w-[120px]" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M60 18V12a5 5 0 1 0-5-5" />
       <path d="M60 18 6 40h108L60 18Z" />
     </svg>
@@ -244,6 +279,26 @@ function Wardrobe({ products, onOpen, hiddenId }: { products: Product[]; onOpen:
     return () => rail.removeEventListener('wheel', onWheel)
   }, [])
 
+  // Pieces swing a little when the rail moves, like clothes on a real rod.
+  useEffect(() => {
+    const rail = railRef.current
+    if (!rail || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let last = rail.scrollLeft
+    let lastTime = performance.now()
+    let settle: ReturnType<typeof setTimeout> | undefined
+    const onScroll = () => {
+      const now = performance.now()
+      const velocity = (rail.scrollLeft - last) / Math.max(1, now - lastTime)
+      last = rail.scrollLeft
+      lastTime = now
+      rail.style.setProperty('--sway', `${Math.max(-6, Math.min(6, -velocity * 4))}deg`)
+      clearTimeout(settle)
+      settle = setTimeout(() => rail.style.setProperty('--sway', '0deg'), 90)
+    }
+    rail.addEventListener('scroll', onScroll, { passive: true })
+    return () => { rail.removeEventListener('scroll', onScroll); clearTimeout(settle) }
+  }, [])
+
   function step(direction: number) {
     const rail = railRef.current
     rail?.scrollBy({ left: direction * rail.clientWidth * 0.6, behavior: 'smooth' })
@@ -252,7 +307,7 @@ function Wardrobe({ products, onOpen, hiddenId }: { products: Product[]; onOpen:
   return (
     <div className="relative mt-14">
       {/* The rod; pieces hang from it and scroll beneath. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[22px] h-[3px] bg-gradient-to-b from-paper/70 to-paper/20 shadow-[0_6px_18px_rgba(0,0,0,0.6)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[10px] z-10 h-[3px] bg-gradient-to-b from-paper/70 to-paper/20 shadow-[0_6px_18px_rgba(0,0,0,0.6)]" />
       <ul
         ref={railRef}
         onKeyDown={(e) => {
@@ -262,11 +317,19 @@ function Wardrobe({ products, onOpen, hiddenId }: { products: Product[]; onOpen:
         aria-label="Wardrobe"
         className="flex snap-x snap-proximity gap-4 overflow-x-auto scroll-px-6 px-6 pb-10 [scrollbar-width:none] sm:gap-5 sm:px-12 md:px-20 lg:px-32 [&::-webkit-scrollbar]:hidden"
       >
-        {products.map((product) => {
+        {products.map((product, index) => {
           const locked = product.status === 'teaser'
           const soldOut = product.status === 'sold_out' || product.variants.every((v) => !v.is_active || v.remaining === 0)
           return (
-            <li key={product.id} className="w-[56vw] max-w-[230px] shrink-0 snap-start">
+            <motion.li
+              key={product.id}
+              className="w-[56vw] max-w-[230px] shrink-0 snap-start"
+              style={{ transformOrigin: '50% 11px' }}
+              initial={{ opacity: 0, y: -36, rotate: -5 }}
+              animate={{ opacity: 1, y: 0, rotate: 0 }}
+              transition={{ type: 'spring', stiffness: 140, damping: 11, delay: 0.15 + index * 0.08 }}
+            >
+              <div className="[transform:rotate(var(--sway,0deg))] transition-transform duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)] [transform-origin:50%_11px]">
               <button
                 type="button"
                 disabled={locked}
@@ -298,7 +361,8 @@ function Wardrobe({ products, onOpen, hiddenId }: { products: Product[]; onOpen:
                   <span className="shrink-0 text-smoke">{locked ? '' : soldOut ? 'Sold out' : euro(product.price_cents)}</span>
                 </span>
               </button>
-            </li>
+              </div>
+            </motion.li>
           )
         })}
       </ul>

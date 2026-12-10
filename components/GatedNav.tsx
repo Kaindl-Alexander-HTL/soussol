@@ -9,9 +9,9 @@ export function GatedNav({ memberName, isAdmin = false }: { memberName: string; 
 
 
   const isArchive  = pathname.startsWith('/archive') || pathname.startsWith('/galerie')
-  const isUpcoming = pathname.startsWith('/upcoming') || pathname.startsWith('/event')
+  // The forecast is reached from the events, so it counts as part of Upcoming.
+  const isUpcoming = pathname.startsWith('/upcoming') || pathname.startsWith('/event') || pathname.startsWith('/weather')
   const isShop     = pathname.startsWith('/shop')
-  const isWeather  = pathname.startsWith('/weather')
 
   return (
     <>
@@ -43,14 +43,6 @@ export function GatedNav({ memberName, isAdmin = false }: { memberName: string; 
               }`}
             >
               Upcoming
-            </Link>
-            <Link
-              href="/weather"
-              className={`font-sans text-[12px] tracking-[0.12em] sm:tracking-[0.3em] uppercase transition-colors ${
-                isWeather ? 'text-paper' : 'text-smoke hover:text-ash'
-              }`}
-            >
-              Weather
             </Link>
             <Link
               href="/shop"
@@ -100,18 +92,6 @@ export function GatedNav({ memberName, isAdmin = false }: { memberName: string; 
             <line x1="13" y1="1" x2="13" y2="5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
           </svg>
           <span className="font-sans text-[11px] tracking-[0.2em] uppercase">Upcoming</span>
-        </Link>
-
-        <Link
-          href="/weather"
-          className={`flex flex-1 flex-col items-center gap-1 py-4 transition-colors ${
-            isWeather ? 'text-paper' : 'text-white/55'
-          }`}
-        >
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-            <path d="M5 14.5h8.5a3 3 0 0 0 .3-6A4.5 4.5 0 0 0 5.2 7.6 3.5 3.5 0 0 0 5 14.5Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"/>
-          </svg>
-          <span className="font-sans text-[11px] tracking-[0.2em] uppercase">Weather</span>
         </Link>
 
         <Link

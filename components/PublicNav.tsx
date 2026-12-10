@@ -37,8 +37,6 @@ export function PublicNav({
           Events
         </Link>
 
-        <Link href="/weather" className={`hidden font-sans text-[12px] tracking-[0.3em] uppercase transition-colors sm:inline ${pathname.startsWith('/weather') ? 'text-paper' : 'text-smoke hover:text-ash'}`}>Weather</Link>
-
         <Link href="/shop" className="font-sans text-[12px] tracking-[0.12em] sm:tracking-[0.3em] text-smoke uppercase transition-colors hover:text-ash">Shop</Link>
 
         {isAdmin && <Link href="/admin" className="font-sans text-[12px] tracking-[0.12em] sm:tracking-[0.3em] text-spark uppercase transition-opacity hover:opacity-70">Admin</Link>}

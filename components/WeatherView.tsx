@@ -19,12 +19,16 @@ export function WeatherView({ forecast, today, dayNames, eventsByDay }: {
   const low = Math.min(...forecast.days.map((day) => day.min))
   const high = Math.max(...forecast.days.map((day) => day.max))
   const span = Math.max(1, high - low)
+  const eventDays = forecast.days.filter((day) => eventsByDay[day.date]?.length)
 
   return (
     <MotionConfig reducedMotion="user">
       <WeatherBackdrop kind={forecast.now.kind} isDay={forecast.now.isDay} />
 
       <div className="relative mx-auto w-full max-w-3xl px-6 pb-32 pt-32 sm:px-12 sm:pt-40">
+        <Link href="/upcoming" className="mb-6 inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-paper">
+          ← Upcoming
+        </Link>
         <motion.section
           className="mb-10 text-center"
           initial={{ opacity: 0, y: 16 }}
@@ -40,6 +44,36 @@ export function WeatherView({ forecast, today, dayNames, eventsByDay }: {
             Feels like {forecast.now.feelsLike}° · H {forecast.days[0].max}° L {forecast.days[0].min}°
           </p>
         </motion.section>
+
+        {/* Event days first: the reason this forecast exists. */}
+        {eventDays.length > 0 && (
+          <motion.section
+            aria-labelledby="event-days"
+            className={`${panel} mb-6 p-4`}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.1, ease }}
+          >
+            <h2 id="event-days" className="mb-2 font-sans text-[12px] tracking-[0.3em] text-smoke uppercase">Event days</h2>
+            <ul className="divide-y divide-white/10">
+              {eventDays.flatMap((day) => eventsByDay[day.date].map((event) => (
+                <li key={event.slug}>
+                  <Link href={`/event/${event.slug}`} className="flex min-h-14 items-center gap-4 py-2 transition-colors hover:text-paper">
+                    <WeatherIcon kind={day.kind} className="h-7 w-7 shrink-0 text-paper" />
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="font-sans text-[15px] leading-snug text-paper">{event.title}</span>
+                      <span className="font-sans text-[12px] text-smoke">
+                        {day.date === today ? 'Today' : dayNames[day.date]} · {event.time} · {day.label}{day.rainChance ? ` · ${day.rainChance}% rain` : ''}
+                      </span>
+                    </span>
+                    <span className="font-sans text-[15px] text-paper tabular-nums">{day.max}° <span className="text-smoke">{day.min}°</span></span>
+                    <span aria-hidden="true" className="text-smoke">→</span>
+                  </Link>
+                </li>
+              )))}
+            </ul>
+          </motion.section>
+        )}
 
         {/* Next 24 hours */}
         <motion.section
@@ -80,7 +114,7 @@ export function WeatherView({ forecast, today, dayNames, eventsByDay }: {
             {forecast.days.map((day, i) => (
               <motion.li
                 key={day.date}
-                className="py-3"
+                className={`py-3 ${eventsByDay[day.date]?.length ? '-mx-2 rounded-xl bg-white/[0.06] px-2' : ''}`}
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.5, delay: 0.4 + i * 0.05, ease }}

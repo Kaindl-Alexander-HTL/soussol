@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 
 // Nur die Initialen im Kreis. Der Name steht im Dropdown, nicht in der Leiste —
 // dort kostet er Spot und sagt niemandem etwas, der ohnehin weiß, wer er ist.
-export function MemberMenu({ name }: { name: string }) {
+export function MemberMenu({ name, isAdmin = false }: { name: string; isAdmin?: boolean }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -78,6 +78,16 @@ export function MemberMenu({ name }: { name: string }) {
             <p className="mt-1 font-serif italic text-base text-paper">{name}</p>
           </div>
 
+          {isAdmin && (
+            <Link
+              href="/admin"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="block w-full px-4 py-3 text-left font-sans text-[12px] tracking-[0.25em] text-spark uppercase transition-colors hover:bg-white/[0.04]"
+            >
+              Admin dashboard
+            </Link>
+          )}
           <Link
             href="/settings"
             role="menuitem"

@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { MemberMenu } from '@/components/MemberMenu'
 
-export function GatedNav({ memberName }: { memberName: string }) {
+export function GatedNav({ memberName, isAdmin = false }: { memberName: string; isAdmin?: boolean }) {
   const pathname = usePathname()
 
 
@@ -60,10 +60,11 @@ export function GatedNav({ memberName }: { memberName: string }) {
             >
               Shop
             </Link>
+            {isAdmin && <Link href="/admin" className="font-sans text-[12px] tracking-[0.12em] sm:tracking-[0.3em] text-spark uppercase transition-opacity hover:opacity-70">Admin</Link>}
           </nav>
 
           {/* Wer ist eingeloggt — Name und Abmelden liegen im Dropdown */}
-          <MemberMenu name={memberName} />
+          <MemberMenu name={memberName} isAdmin={isAdmin} />
           {/* Room for the shop's cart button; reserved on every page so nothing shifts. */}
           <span className="h-10 w-10 shrink-0" aria-hidden="true" />
         </div>

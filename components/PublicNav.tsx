@@ -7,9 +7,11 @@ import { MemberMenu } from '@/components/MemberMenu'
 export function PublicNav({
   isMember = false,
   memberName = '',
+  isAdmin = false,
 }: {
   isMember?: boolean
   memberName?: string
+  isAdmin?: boolean
 }) {
   const pathname = usePathname()
 
@@ -39,6 +41,7 @@ export function PublicNav({
 
         <Link href="/shop" className="font-sans text-[12px] tracking-[0.12em] sm:tracking-[0.3em] text-smoke uppercase transition-colors hover:text-ash">Shop</Link>
 
+        {isAdmin && <Link href="/admin" className="font-sans text-[12px] tracking-[0.12em] sm:tracking-[0.3em] text-spark uppercase transition-opacity hover:opacity-70">Admin</Link>}
         {!isMember && <Link href="/archive" className="font-sans text-[12px] tracking-[0.12em] sm:tracking-[0.3em] text-smoke uppercase transition-colors hover:text-ash">Archive</Link>}
         {!isMember && <Link href="/enter?next=%2Farchive" className="font-sans text-[12px] tracking-[0.12em] sm:tracking-[0.3em] text-smoke uppercase transition-colors hover:text-ash">Enter</Link>}
 
@@ -52,7 +55,7 @@ export function PublicNav({
             >
               Archive
             </Link>
-            <MemberMenu name={memberName} />
+            <MemberMenu name={memberName} isAdmin={isAdmin} />
           </>
         ) : null}
       </nav>

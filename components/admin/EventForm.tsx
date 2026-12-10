@@ -4,6 +4,7 @@ import { errorMessage } from '@/lib/form-error'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { fromViennaDatetimeLocal, toViennaDatetimeLocal } from '@/lib/date-time'
+import { DialogFooter, EditDialog } from './EditDialog'
 
 type Sport = 'running' | 'cycling' | 'volleyball' | 'other'
 type Status = 'upcoming' | 'past' | 'cancelled'
@@ -53,7 +54,8 @@ const STATUSES: { value: Status; label: string }[] = [
   { value: 'cancelled', label: 'Cancelled' },
 ]
 
-export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { id?: string } }) {
+// onClose: shown inside the Edit popup — saving or deleting closes it instead of leaving the page.
+export function EventForm({ initial, onClose }: { initial?: Partial<EventFormValues> & { id?: string }; onClose?: () => void }) {
   const router = useRouter()
   const isEdit = !!initial?.id
 
@@ -69,6 +71,12 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
 
   function set<K extends keyof EventFormValues>(key: K, value: EventFormValues[K]) {
     setValues((v) => ({ ...v, [key]: value }))
+  }
+
+  function done() {
+    router.refresh()
+    if (onClose) onClose()
+    else router.push('/admin/events')
   }
 
   async function submit(e: React.FormEvent) {
@@ -117,8 +125,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
       return
     }
 
-    router.push('/admin/events')
-    router.refresh()
+    done()
   }
 
   async function deleteEvent() {
@@ -130,8 +137,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: initial.id }),
     })
-    router.push('/admin/events')
-    router.refresh()
+    done()
   }
 
   return (
@@ -315,7 +321,14 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
 
       {error && <p className="font-sans text-[13px] text-white/60">{error}</p>}
 
-      {/* Actions */}
+      {onClose ? (
+        <>
+          <button type="button" onClick={deleteEvent} disabled={deleting} className="self-start font-sans text-[12px] tracking-[0.2em] text-white/50 uppercase hover:text-spark disabled:opacity-30">
+            {deleting ? '...' : 'Delete event'}
+          </button>
+          <DialogFooter onCancel={onClose} disabled={loading} saveLabel={loading ? '...' : 'Save'} />
+        </>
+      ) : (
       <div className="flex items-center gap-6 border-t border-white/8 pt-6">
         <button
           type="submit"
@@ -335,6 +348,7 @@ export function EventForm({ initial }: { initial?: Partial<EventFormValues> & { 
           </button>
         )}
       </div>
+      )}
     </form>
   )
 }
@@ -350,3 +364,20 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 const inputClass =
   'border-b border-white/30 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35 placeholder-white/45 w-full'
+
+type EditableEvent = Partial<EventFormValues> & { id: string; title: string; starts_at: string }
+
+// Edit button for an event row: opens the whole event form in a popup.
+export function EditEventButton({ event }: { event: EditableEvent }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-11 items-center border border-white/20 px-4 font-sans text-[12px] tracking-[0.2em] text-ash uppercase transition-colors hover:border-paper hover:text-paper">
+        Edit
+      </button>
+      <EditDialog open={open} title={event.title} onClose={() => setOpen(false)}>
+        <EventForm initial={event} onClose={() => setOpen(false)} />
+      </EditDialog>
+    </>
+  )
+}

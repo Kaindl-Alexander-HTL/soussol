@@ -4,6 +4,7 @@ import { getEventAccess } from '@/lib/events'
 import { expirePastEvents } from '@/lib/expire-events'
 import { formatVienna, viennaMonthKey } from '@/lib/date-time'
 import { eventWeather } from '@/lib/weather'
+import { WeatherIcon } from '@/components/WeatherBackdrop'
 
 export const metadata: Metadata = { title: 'Upcoming — SOUS SOL' }
 
@@ -92,7 +93,7 @@ export default async function UpcomingPage() {
                             <>
                               <span className="text-mist">·</span>
                               <span className="font-sans text-[11px] tracking-[0.12em] text-ash">
-                                {weather.get(event.id)!.temperature}°C {weather.get(event.id)!.label}
+                                <WeatherIcon kind={weather.get(event.id)!.kind} isDay={weather.get(event.id)!.isDay} className="mr-1 inline h-4 w-4 -translate-y-px align-middle text-paper" />{weather.get(event.id)!.temperature}°C {weather.get(event.id)!.label}
                               </span>
                             </>
                           )}
@@ -141,7 +142,7 @@ export default async function UpcomingPage() {
                             <>
                               <span className="text-mist">·</span>
                               <span className="font-sans text-[12px] tracking-[0.15em] text-ash">
-                                {weather.get(event.id)!.temperature}°C {weather.get(event.id)!.label}
+                                <WeatherIcon kind={weather.get(event.id)!.kind} isDay={weather.get(event.id)!.isDay} className="mr-1 inline h-4 w-4 -translate-y-px align-middle text-paper" />{weather.get(event.id)!.temperature}°C {weather.get(event.id)!.label}
                               </span>
                             </>
                           )}

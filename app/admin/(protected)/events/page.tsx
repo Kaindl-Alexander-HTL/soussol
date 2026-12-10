@@ -5,6 +5,7 @@ import { getAdminClient } from '@/lib/admin'
 import { formatVienna } from '@/lib/date-time'
 import { DeleteEventButton } from '@/components/admin/DeleteEventButton'
 import { EventStatusActions } from '@/components/admin/EventStatusActions'
+import { EditEventButton } from '@/components/admin/EventForm'
 import { expirePastEvents } from '@/lib/expire-events'
 
 export const metadata: Metadata = { title: 'Events — SOUS SOL Admin' }
@@ -39,7 +40,7 @@ export default async function EventsPage({
   const [{ data: events }, { data: regCounts }] = await Promise.all([
     supabase
       .from('events')
-      .select('id, title, sport, starts_at, registration_enabled, status')
+      .select('*')
       .eq('status', activeTab)
       .order('starts_at', { ascending: activeTab === 'upcoming' }),
     supabase
@@ -107,6 +108,23 @@ export default async function EventsPage({
                   </span>
                 )}
               </Link>
+              <EditEventButton
+                event={{
+                  id: event.id,
+                  title: event.title,
+                  sport: event.sport,
+                  starts_at: event.starts_at,
+                  ends_at: event.ends_at ?? '',
+                  meeting_point: event.meeting_point ?? '',
+                  description: event.description ?? '',
+                  max_participants: event.max_participants?.toString() ?? '',
+                  registration_enabled: event.registration_enabled,
+                  external_signup_url: event.external_signup_url ?? '',
+                  ticketing_enabled: event.ticketing_enabled ?? false,
+                  status: event.status,
+                  visibility: event.visibility ?? 'public',
+                }}
+              />
               <EventStatusActions id={event.id} status={activeTab} />
               <DeleteEventButton id={event.id} title={event.title} />
             </div>

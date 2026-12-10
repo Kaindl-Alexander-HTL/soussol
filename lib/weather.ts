@@ -5,7 +5,7 @@ const LINZ = { latitude: 48.3069, longitude: 14.2858 }
 const FORECAST_DAYS = 15 // Open-Meteo answers 400 beyond 16 days
 
 export type EventWeather = { temperature: number; label: string; rainChance: number | null }
-export type EventDayWeather = EventWeather & { hours: HourForecast[] }
+export type EventDayWeather = EventWeather & { kind: WeatherKind; isDay: boolean; hours: HourForecast[] }
 
 type Hourly = { time: string[]; temperature_2m: number[]; weather_code: number[]; precipitation_probability: (number | null)[] }
 
@@ -79,7 +79,9 @@ export async function eventWeather(startsAt: string, endsAt: string | null = nul
   if (!json || !atStart) return null
   // An end on another day simply runs the window to midnight.
   const endHour = endsAt ? formatVienna(endsAt, "yyyy-MM-dd'T'HH:00") : null
-  return { ...atStart, hours: eventWindow(toHours(json.hourly), startHour, endHour?.startsWith(day) ? endHour : null) }
+  const hours = toHours(json.hourly)
+  const startForecast = hours.find((h) => h.time === startHour)!
+  return { ...atStart, kind: startForecast.kind, isDay: startForecast.isDay, hours: eventWindow(hours, startHour, endHour?.startsWith(day) ? endHour : null) }
 }
 
 export type DayForecast = { date: string; label: string; kind: WeatherKind; max: number; min: number; rainChance: number | null }

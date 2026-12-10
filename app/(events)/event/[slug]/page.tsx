@@ -134,10 +134,12 @@ export default async function EventPage({
           <span className="font-sans text-[12px] text-smoke">{event.meeting_point}</span>
         )}
         {weather && (
-          <span className="font-sans text-[12px] text-ash" title="Forecast for the start time (Open-Meteo)">
+          <Link href="/weather" className="inline-flex min-h-11 items-center gap-1.5 font-sans text-[12px] text-ash transition-colors hover:text-paper sm:min-h-0" title="Forecast for the start time — open the full forecast">
+            <WeatherIcon kind={weather.kind} isDay={weather.isDay} className="h-5 w-5 text-paper" />
             {weather.temperature}°C · {weather.label}
             {weather.rainChance !== null && weather.rainChance > 0 ? ` · ${weather.rainChance}% chance` : ''}
-          </span>
+            <span aria-hidden="true" className="text-smoke">→</span>
+          </Link>
         )}
       </div>
 
@@ -178,7 +180,10 @@ export default async function EventPage({
               )
             })}
           </ol>
-          <p className="mt-2 font-sans text-[12px] text-smoke">Highlighted: during the event. Forecast by Open-Meteo.</p>
+          <p className="mt-2 font-sans text-[12px] text-smoke">
+            Highlighted: during the event. Forecast by Open-Meteo.{' '}
+            <Link href="/weather" className="text-ash underline-offset-4 hover:text-paper hover:underline">Full forecast →</Link>
+          </p>
         </section>
       )}
 

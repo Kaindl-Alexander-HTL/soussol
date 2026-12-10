@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { errorMessage } from '@/lib/form-error'
 import { AnimatePresence, motion } from 'framer-motion'
+import { DialogFooter, EditDialog } from './EditDialog'
 import { isSoldOut } from '@/lib/shop'
 import { parseCount, parseEuro, priceError, priceInput } from '@/lib/money'
 import type { ProductStatus } from '@/lib/types'
@@ -277,12 +278,7 @@ export function ProductEditor({ product, onClose }: { product: EditableProduct; 
         Delete product
       </button>
 
-      {onClose && (
-        <div className="sticky bottom-0 -mx-6 -mb-6 flex items-center justify-end gap-6 border-t border-white/10 bg-ink/95 px-6 py-4 backdrop-blur-sm sm:-mx-10 sm:-mb-10 sm:px-10">
-          <button type="button" onClick={onClose} className={actionClass}>Cancel</button>
-          <button type="button" disabled={!canSave} onClick={save} className="btn-primary">{loading ? '…' : 'Save'}</button>
-        </div>
-      )}
+      {onClose && <DialogFooter onCancel={onClose} onSave={save} disabled={!canSave} saveLabel={loading ? '…' : 'Save'} />}
     </div>
   )
 }
@@ -449,14 +445,7 @@ export function ProductList({ products }: { products: EditableProduct[] }) {
   const [editingId, setEditingId] = useState<string | null>(null)
   // Looked up by id so the popup shows fresh data after each save (router.refresh).
   const editing = products.find((p) => p.id === editingId) ?? null
-
-  useEffect(() => {
-    if (!editing) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[aria-labelledby="stock-dialog-title"]')) setEditingId(null) }
-    window.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
-  }, [editing])
+  const closeEditor = useCallback(() => setEditingId(null), [])
 
   return (
     <>
@@ -485,38 +474,9 @@ export function ProductList({ products }: { products: EditableProduct[] }) {
         })}
       </div>
 
-      <AnimatePresence>
-        {editing && (
-          <motion.div
-            className="fixed inset-0 z-40 flex items-end justify-center bg-black/70 sm:items-center sm:p-6"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setEditingId(null)}
-          >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="edit-product-title"
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[92vh] w-full max-w-3xl overflow-y-auto border border-white/10 bg-ink p-6 sm:p-10"
-              initial={{ y: 32 }}
-              animate={{ y: 0 }}
-              exit={{ y: 32 }}
-              transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-            >
-              <div className="mb-8 flex items-start justify-between gap-4">
-                <div>
-                  <p className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Edit</p>
-                  <h2 id="edit-product-title" className="mt-1 font-serif italic text-3xl text-paper">{editing.name}</h2>
-                </div>
-                <button type="button" onClick={() => setEditingId(null)} aria-label="Close" className="flex h-11 w-11 items-center justify-center font-sans text-lg text-smoke hover:text-paper">✕</button>
-              </div>
-              <ProductEditor key={editing.id} product={editing} onClose={() => setEditingId(null)} />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <EditDialog open={!!editing} title={editing?.name ?? ''} onClose={closeEditor}>
+        {editing && <ProductEditor key={editing.id} product={editing} onClose={closeEditor} />}
+      </EditDialog>
     </>
   )
 }

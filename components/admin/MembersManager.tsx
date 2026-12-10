@@ -1,9 +1,10 @@
 'use client'
 
 import { errorMessage } from '@/lib/form-error'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { formatVienna } from '@/lib/date-time'
+import { DialogFooter, EditDialog } from './EditDialog'
 import type { Member, MemberRole, Application } from '@/lib/types'
 
 const ROLES: { value: MemberRole; label: string }[] = [
@@ -281,6 +282,13 @@ function MemberRow({
   const [email, setEmail] = useState(member.email)
   const [role, setRole] = useState<MemberRole>(member.role)
 
+  const closeEdit = useCallback(() => {
+    setEditing(false)
+    setName(member.name)
+    setEmail(member.email)
+    setRole(member.role)
+  }, [member])
+
   async function saveEdit() {
     const result = await call('/api/admin/members', 'PATCH', {
       id: member.id,
@@ -291,52 +299,34 @@ function MemberRow({
     if (result.ok) setEditing(false)
   }
 
-  if (editing) {
-    return (
-      <div className="flex flex-col gap-4 py-4">
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          <input type="text" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
-        </div>
-        <div className="flex items-center gap-2">
-          {ROLES.map(({ value, label }) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setRole(value)}
-              className={`px-3 py-1.5 font-sans text-[12px] tracking-[0.2em] uppercase transition-colors ${
-                role === value
-                  ? 'border border-white/40 text-spark'
-                  : 'border border-white/10 text-mist hover:border-white/25 hover:text-ash'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center gap-6">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={saveEdit}
-            className="btn-primary"
-          >
-            Save →
-          </button>
-          <button
-            type="button"
-            onClick={() => setEditing(false)}
-            className="font-sans text-[12px] tracking-[0.2em] text-smoke uppercase transition-colors hover:text-spark"
-          >
-            Cancel
-          </button>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+      <EditDialog open={editing} title={member.name} onClose={closeEdit}>
+        <div className="flex flex-col gap-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <label className="flex flex-col gap-2 font-sans text-[12px] tracking-[0.25em] text-mist uppercase">Name<input type="text" value={name} onChange={(e) => setName(e.target.value)} className={`${inputClass} normal-case tracking-normal`} /></label>
+            <label className="flex flex-col gap-2 font-sans text-[12px] tracking-[0.25em] text-mist uppercase">Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputClass} normal-case tracking-normal`} /></label>
+          </div>
+          <p className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">Role</p>
+          <div role="group" aria-label="Role" className="-mt-4 flex flex-wrap items-center gap-2">
+            {ROLES.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setRole(value)}
+                className={`px-3 py-1.5 font-sans text-[12px] tracking-[0.2em] uppercase transition-colors ${
+                  role === value
+                    ? 'border border-white/40 text-spark'
+                    : 'border border-white/10 text-mist hover:border-white/25 hover:text-ash'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <DialogFooter onCancel={closeEdit} onSave={saveEdit} disabled={busy || !name.trim() || !email.trim()} saveLabel={busy ? '...' : 'Save'} />
+      </EditDialog>
       <span className={`font-sans text-sm font-light ${member.is_active ? 'text-ash' : 'text-white/50 line-through'}`}>
         {member.name}
       </span>

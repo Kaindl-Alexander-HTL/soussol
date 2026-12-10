@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState, useRef, useCallback, useEffect } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { safeAppRedirect } from '@/lib/safe-redirect'
 
 export function CodeGateForm({ next, initialCode }: { next: string; initialCode?: string }) {
@@ -13,14 +13,11 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
   const inputRef = useRef<HTMLInputElement>(null)
 
   // Password login for members who set one; remembered per device after the first use.
-  const [mode, setMode] = useState<'code' | 'password'>('code')
+  // Email + password first; a prefilled code (recovery mail link) opens the code form.
+  const [mode, setMode] = useState<'code' | 'password'>(initialCode ? 'code' : 'password')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  useEffect(() => {
-    // A prefilled code (recovery mail link) always shows the code form.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the remembered mode
-    if (!initialCode && localStorage.getItem('soussol-login') === 'password') setMode('password')
-  }, [initialCode])
+  const [error, setError] = useState('')
 
   // "Zugang verloren": Adresse eintragen, bestehenden Link nochmal zuschicken.
   const [recoverOpen, setRecoverOpen] = useState(false)
@@ -48,6 +45,7 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
   const submit = useCallback(async () => {
     if (!code.trim() || loading) return
     setLoading(true)
+    setError('')
 
     try {
       const res = await fetch('/api/verify-code', {
@@ -63,6 +61,7 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
       } else {
         setCode('')
         setLoading(false)
+        setError('That code didn’t work.')
         triggerShake()
         inputRef.current?.focus()
       }
@@ -75,6 +74,7 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
   const login = useCallback(async () => {
     if (!email.trim() || !password || loading) return
     setLoading(true)
+    setError('')
     try {
       const res = await fetch('/api/login', {
         method: 'POST',
@@ -82,7 +82,6 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
         body: JSON.stringify({ email: email.trim(), password }),
       })
       if (res.ok) {
-        localStorage.setItem('soussol-login', 'password')
         router.push(safeAppRedirect(next))
         return
       }
@@ -91,143 +90,91 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
     }
     setPassword('')
     setLoading(false)
+    setError('Wrong email or password. No password yet? Log in once with your access code.')
     triggerShake()
   }, [email, password, loading, next, router, triggerShake])
 
+  const labelClass = 'font-sans text-[12px] tracking-[0.25em] text-mist uppercase'
+  const fieldClass = 'border-b border-white/30 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/35 disabled:opacity-40'
+  const linkClass = 'inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash'
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-ink">
-      <Link href="/shop" className="absolute top-6 right-6 font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-paper sm:right-12">Shop</Link>
-      {mode === 'password' ? (
+    <main className="flex min-h-screen items-center justify-center bg-ink px-6">
+      <div className="w-full max-w-sm">
+        <p className="mb-12 font-serif text-[13px] tracking-[0.4em] text-mist uppercase">
+          <Link href="/" className="transition-colors hover:text-ash">SOUS SOL</Link> — Members
+        </p>
+
         <form
-          onSubmit={(e) => { e.preventDefault(); login() }}
-          className="flex w-full max-w-xs flex-col items-center gap-6 px-6"
+          onSubmit={(e) => { e.preventDefault(); if (mode === 'password') login(); else submit() }}
+          className="flex flex-col gap-6"
           style={shaking ? { animation: 'shake 0.45s ease-in-out' } : undefined}
         >
-          <input
-            id="login-email"
-            name="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            autoComplete="username"
-            autoFocus
-            disabled={loading}
-            className="w-full border-b border-white/30 bg-transparent pb-2 text-center font-sans text-sm font-light text-spark placeholder-white/45 outline-none transition-colors focus:border-white/35 disabled:opacity-40"
-            aria-label="Email"
-          />
-          <div className="flex w-full items-center gap-3">
-            <input
-              id="login-password"
-              name="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              autoComplete="current-password"
-              disabled={loading}
-              className="w-full border-b border-white/30 bg-transparent pb-2 text-center font-sans text-sm font-light text-spark placeholder-white/45 outline-none transition-colors focus:border-white/35 disabled:opacity-40"
-              aria-label="Password"
-            />
-            <button
-              type="submit"
-              disabled={loading || !email.trim() || !password}
-              className="font-sans text-xl text-ash transition-all duration-300 hover:text-spark disabled:opacity-30"
-              aria-label="Log in"
-            >
-              →
-            </button>
-          </div>
-        </form>
-      ) : (
-      <div
-        className="relative transition-transform"
-        style={shaking ? { animation: 'shake 0.45s ease-in-out' } : undefined}
-      >
-        <input
-          ref={inputRef}
-          id="access-code"
-          name="accessCode"
-          type="text"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && submit()}
-          placeholder="——"
-          autoComplete="off"
-          autoCapitalize="none"
-          autoFocus
-          spellCheck={false}
-          disabled={loading}
-          className="w-44 border-b border-white/30 bg-transparent pb-2 text-center font-serif italic text-2xl tracking-widest text-spark placeholder-white/45 outline-none transition-all duration-500 focus:border-white/35 disabled:opacity-40 sm:w-56 sm:text-3xl"
-          aria-label="Enter access code or token"
-        />
-        <button
-          onClick={submit}
-          disabled={loading || !code.trim()}
-          className="absolute left-full top-1/2 ml-5 -translate-y-1/2 font-sans text-xl text-ash transition-all duration-300 hover:text-spark disabled:opacity-0"
-          aria-label="Confirm"
-        >
-          →
-        </button>
-      </div>
-      )}
+          {mode === 'password' ? (
+            <>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="login-email" className={labelClass}>Email</label>
+                <input id="login-email" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" autoFocus disabled={loading} className={fieldClass} />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="login-password" className={labelClass}>Password</label>
+                <input id="login-password" name="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" disabled={loading} className={fieldClass} />
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="access-code" className={labelClass}>Access code</label>
+              <input
+                ref={inputRef}
+                id="access-code"
+                name="accessCode"
+                type="text"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                autoComplete="off"
+                autoCapitalize="none"
+                autoFocus
+                spellCheck={false}
+                disabled={loading}
+                className={fieldClass}
+              />
+              <p className="font-sans text-[13px] text-smoke">The code from your invitation email.</p>
+            </div>
+          )}
 
-      <button
-        type="button"
-        onClick={() => setMode(mode === 'code' ? 'password' : 'code')}
-        className="mt-10 font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-spark"
-      >
-        {mode === 'code' ? 'Log in with password' : 'Log in with code'}
-      </button>
+          {error && <p role="alert" className="font-sans text-[13px] text-white/60">{error}</p>}
 
-      {/* Zugang verloren — erst auf Klick, damit die Seite karg bleibt */}
-      <div className="mt-8 flex min-h-[3.5rem] w-full max-w-xs flex-col items-center px-6">
-        {recoverSent ? (
-          <p className="text-center font-sans text-[13px] leading-relaxed text-smoke">
-            If this address has access, the link will arrive in your inbox shortly.
-          </p>
-        ) : recoverOpen ? (
-          <div className="relative w-full">
-            <input
-              id="recovery-email"
-              name="email"
-              type="email"
-              value={recoverEmail}
-              onChange={(e) => setRecoverEmail(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && recover()}
-              placeholder="you@example.com"
-              autoComplete="email"
-              autoFocus
-              disabled={recoverLoading}
-              className="w-full border-b border-white/30 bg-transparent pb-1.5 text-center font-sans text-xs font-light text-ash placeholder-white/45 outline-none transition-colors focus:border-white/35 disabled:opacity-40"
-              aria-label="Email address for the access link"
-            />
-            <button
-              onClick={recover}
-              disabled={recoverLoading || !recoverEmail.trim()}
-              className="absolute left-full top-1/2 ml-3 -translate-y-1/2 font-sans text-lg text-ash transition-colors hover:text-spark disabled:opacity-0"
-              aria-label="Send access link"
-            >
-              →
-            </button>
-          </div>
-        ) : (
           <button
-            onClick={() => setRecoverOpen(true)}
-            className="font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-spark"
+            type="submit"
+            disabled={loading || (mode === 'password' ? !email.trim() || !password : !code.trim())}
+            className="mt-2 self-start btn-primary"
           >
-            Forgot password / access?
+            {loading ? '...' : mode === 'password' ? 'Log in →' : 'Continue →'}
           </button>
-        )}
-      </div>
+        </form>
 
-      {/* Back link — barely there */}
-      <Link
-        href="/"
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 font-sans text-[12px] tracking-[0.3em] text-smoke uppercase transition-colors hover:text-spark"
-      >
-        ← Back
-      </Link>
+        <div className="mt-6 flex flex-col items-start border-t border-white/[0.06] pt-5">
+          <button type="button" onClick={() => { setMode(mode === 'code' ? 'password' : 'code'); setError('') }} className={linkClass}>
+            {mode === 'code' ? 'Log in with email + password' : 'Log in with access code'}
+          </button>
+
+          {recoverSent ? (
+            <p className="mt-2 font-sans text-[13px] leading-relaxed text-smoke">
+              If this address has access, the link will arrive in your inbox shortly.
+            </p>
+          ) : recoverOpen ? (
+            <form onSubmit={(e) => { e.preventDefault(); recover() }} className="mt-2 flex w-full items-end gap-3">
+              <div className="flex flex-1 flex-col gap-1.5">
+                <label htmlFor="recovery-email" className={labelClass}>Email for a new access link</label>
+                <input id="recovery-email" name="email" type="email" value={recoverEmail} onChange={(e) => setRecoverEmail(e.target.value)} autoComplete="email" autoFocus disabled={recoverLoading} className={fieldClass} />
+              </div>
+              <button type="submit" disabled={recoverLoading || !recoverEmail.trim()} className="btn-secondary">Send</button>
+            </form>
+          ) : (
+            <button type="button" onClick={() => setRecoverOpen(true)} className={linkClass}>Forgot password / access?</button>
+          )}
+        </div>
+      </div>
     </main>
   )
 }

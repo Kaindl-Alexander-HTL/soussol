@@ -22,7 +22,7 @@ export function AdminLoginForm() {
     const { error } = await supabase.auth.signInWithPassword({ email, password })
 
     if (error) {
-      setError('Falsche Zugangsdaten.')
+      setError('Wrong email or password.')
       setLoading(false)
       return
     }

@@ -11,7 +11,8 @@ export const metadata: Metadata = { title: 'Shop — SOUS SOL Admin' }
 
 const STATUS_LABELS = { draft: 'Draft', teaser: 'Teaser', live: 'Live', sold_out: 'Sold out' } as const
 
-export default async function ShopAdminPage() {
+export default async function ShopAdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const tab = (await searchParams).tab === 'orders' ? 'orders' : 'products'
   const supabase = await getAdminClient()
   if (!supabase) redirect('/admin/login')
 
@@ -24,7 +25,10 @@ export default async function ShopAdminPage() {
       .order('created_at', { ascending: false }),
   ])
 
-  const open = (orders ?? []).filter((o) => o.status === 'paid').length
+  const open = (orders ?? []).filter((o) => o.status === 'paid')
+  const done = (orders ?? []).filter((o) => o.status === 'picked_up')
+  const tabClass = (active: boolean) =>
+    `inline-flex min-h-11 items-center gap-2 border-b-2 font-sans text-[12px] tracking-[0.25em] uppercase transition-colors ${active ? 'border-paper text-paper' : 'border-transparent text-mist hover:text-ash'}`
 
   return (
     <div className="max-w-5xl">
@@ -33,8 +37,19 @@ export default async function ShopAdminPage() {
         <Link href="/admin/shop/preview" className="inline-flex min-h-11 items-center font-sans text-[13px] tracking-[0.2em] text-ash uppercase hover:text-paper">Preview shop →</Link>
       </div>
 
+      {/* What we sell vs. what customers bought — two separate tabs. */}
+      <nav aria-label="Shop sections" className="mb-10 flex gap-8 border-b border-white/10">
+        <Link href="/admin/shop" aria-current={tab === 'products' ? 'page' : undefined} className={tabClass(tab === 'products')}>
+          Products <span className="text-smoke">{products.length}</span>
+        </Link>
+        <Link href="/admin/shop?tab=orders" aria-current={tab === 'orders' ? 'page' : undefined} className={tabClass(tab === 'orders')}>
+          Customer orders
+          {open.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-paper px-1.5 text-[11px] tracking-normal text-ink">{open.length}</span>}
+        </Link>
+      </nav>
+
+      {tab === 'products' && (
       <section>
-        <h2 className="mb-5 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Products ({products.length})</h2>
         <div className="mb-8 flex flex-col divide-y divide-white/5">
           {products.map((product) => {
             const left = product.variants.some((v) => v.remaining === null)
@@ -49,14 +64,20 @@ export default async function ShopAdminPage() {
             )
           })}
         </div>
+        <h2 className="mt-12 mb-5 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">New product</h2>
         <NewProductForm />
       </section>
+      )}
 
-      <section className="mt-16">
-        <h2 className="mb-5 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Pickup ({open} open)</h2>
-        {!orders?.length ? <p className="font-sans text-sm text-mist">No paid orders yet.</p> : (
+      {tab === 'orders' && [
+        { title: `To hand out (${open.length})`, list: open, empty: 'Nothing to hand out.' },
+        { title: `Picked up (${done.length})`, list: done, empty: 'Nothing picked up yet.' },
+      ].map(({ title, list, empty }) => (
+      <section key={title} className="mb-14">
+        <h2 className="mb-5 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">{title}</h2>
+        {!list.length ? <p className="font-sans text-sm text-mist">{empty}</p> : (
           <div className="flex flex-col divide-y divide-white/5">
-            {orders.map((order) => (
+            {list.map((order) => (
               <div key={order.id} className={`flex flex-wrap items-start gap-4 py-4 ${order.status === 'picked_up' ? 'opacity-40' : ''}`}>
                 <span className="w-24 font-mono text-sm text-spark">{orderNumber(order.id)}</span>
                 <div className="flex-1">
@@ -76,6 +97,7 @@ export default async function ShopAdminPage() {
           </div>
         )}
       </section>
+      ))}
     </div>
   )
 }

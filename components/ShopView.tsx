@@ -15,6 +15,7 @@ type Product = {
   price_cents: number
   status: ProductStatus
   imageUrls: string[]
+  modelImageUrls?: string[]
   variants: Variant[]
 }
 type CartLine = { variantId: string; quantity: number }
@@ -472,6 +473,10 @@ function PieceView({ product, onClose, children }: { product: Product; onClose: 
     }
   }, [onClose])
 
+  // Product shots first (the first one is the rail image), then the piece being worn.
+  const gallery = [...product.imageUrls, ...(product.modelImageUrls ?? [])]
+  const productShots = product.imageUrls.length
+
   return (
     <motion.div
       role="dialog"
@@ -487,7 +492,7 @@ function PieceView({ product, onClose, children }: { product: Product; onClose: 
       <div className="mx-auto grid min-h-full max-w-6xl items-center gap-8 px-6 py-20 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-14 md:px-12" onClick={(e) => e.stopPropagation()}>
         <div>
           <div className="relative mx-auto aspect-[3/4] max-h-[72vh] overflow-hidden bg-white/[0.04]">
-            {product.imageUrls[0] && (
+            {gallery[0] && (
               // Tap/click zooms 2.5x at that spot; moving the pointer or finger pans. The wrapper carries
               // the zoom so it does not fight motion's layout transform on the image.
               <div
@@ -503,7 +508,7 @@ function PieceView({ product, onClose, children }: { product: Product; onClose: 
               >
                 <motion.img
                   layoutId={`piece-${product.id}`}
-                  src={product.imageUrls[shown] ?? product.imageUrls[0]}
+                  src={gallery[shown] ?? gallery[0]}
                   alt={product.name}
                   transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                   className="h-full w-full object-cover"
@@ -511,18 +516,21 @@ function PieceView({ product, onClose, children }: { product: Product; onClose: 
                 />
               </div>
             )}
-            {!zoom && product.imageUrls[0] && (
+            {!zoom && gallery[0] && (
               <span className="pointer-events-none absolute right-3 bottom-3 bg-ink/70 px-2 py-1 font-sans text-[11px] tracking-[0.2em] text-ash uppercase">Tap to zoom</span>
             )}
           </div>
-          {product.imageUrls.length > 1 && (
+          {gallery.length > 1 && (
             <div className="mt-3 flex justify-center gap-2 overflow-x-auto [scrollbar-width:none]">
-              {product.imageUrls.map((url, i) => (
-                <button key={url} type="button" onClick={() => { setShown(i); setZoom(null) }} aria-label={`Photo ${i + 1}`} aria-pressed={shown === i} className={`h-16 w-12 shrink-0 overflow-hidden ring-1 transition ${shown === i ? 'ring-paper' : 'ring-white/10 opacity-60 hover:opacity-100'}`}>
+              {gallery.map((url, i) => (
+                <button key={url} type="button" onClick={() => { setShown(i); setZoom(null) }} aria-label={i < productShots ? `Photo ${i + 1}` : `Model photo ${i - productShots + 1}`} aria-pressed={shown === i} className={`h-16 w-12 shrink-0 overflow-hidden ring-1 transition ${shown === i ? 'ring-paper' : 'ring-white/10 opacity-60 hover:opacity-100'}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URLs */}
                   <img src={url} alt="" className="h-full w-full object-cover" />
                 </button>
               ))}
+              {(product.modelImageUrls?.length ?? 0) > 0 && productShots > 0 && shown < productShots && (
+                <button type="button" onClick={() => { setShown(productShots); setZoom(null) }} className="ml-2 shrink-0 self-center font-sans text-[12px] tracking-[0.2em] text-smoke uppercase hover:text-paper">On model →</button>
+              )}
             </div>
           )}
         </div>

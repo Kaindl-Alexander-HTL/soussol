@@ -73,6 +73,8 @@ export type Product = {
   description: string | null
   price_cents: number
   images: string[]
+  // Photos of the piece being worn; missing until supabase/shop-model-images.sql has run.
+  model_images?: string[]
   status: ProductStatus
   sort_order: number
   created_at: string

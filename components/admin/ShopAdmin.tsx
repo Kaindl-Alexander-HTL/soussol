@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { errorMessage } from '@/lib/form-error'
+import { AnimatePresence, motion } from 'framer-motion'
 import { parseCount, parseEuro, priceError, priceInput } from '@/lib/money'
 import type { ProductStatus } from '@/lib/types'
 
@@ -15,6 +16,8 @@ type EditableProduct = {
   sort_order: number
   images: string[]
   imageUrls: string[]
+  model_images: string[]
+  modelImageUrls: string[]
   variants: Array<{ id: string; label: string; stock: number | null; is_active: boolean; remaining: number | null }>
 }
 
@@ -138,52 +141,30 @@ export function PickupButton({ orderId, pickedUp }: { orderId: string; pickedUp:
 
 export function ProductEditor({ product }: { product: EditableProduct }) {
   const { call, error, setError, loading, setLoading, router } = useApi()
-  const fileRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState(product.name)
   const [description, setDescription] = useState(product.description ?? '')
   const [price, setPrice] = useState((product.price_cents / 100).toFixed(2).replace('.', ','))
   const [sortOrder, setSortOrder] = useState(String(product.sort_order))
   const [label, setLabel] = useState('')
-  const [stock, setStock] = useState('')
+  // Stock popup: adding a new size, or changing the stock of an existing one.
+  const [stockFor, setStockFor] = useState<{ size: string; variantId?: string; current: number | null } | null>(null)
 
   const patch = (updates: object) => call('/api/admin/shop/products', 'PATCH', { id: product.id, ...updates })
-
-  async function upload(files: FileList | null) {
-    if (!files?.length) return
-    setLoading(true)
-    setError('')
-    const { paths, error: uploadError } = await uploadImages(files)
-    setLoading(false)
-    if (uploadError) setError(uploadError)
-    if (paths.length) await patch({ images: [...product.images, ...paths] })
-    if (fileRef.current) fileRef.current.value = ''
-  }
-
-  function moveImage(index: number, delta: number) {
-    const paths = [...product.images]
-    const [moved] = paths.splice(index, 1)
-    paths.splice(index + delta, 0, moved)
-    return patch({ images: paths })
-  }
 
   async function remove() {
     if (!confirm(`Delete “${product.name}”?`)) return
     if (await call('/api/admin/shop/products', 'DELETE', { id: product.id })) router.push('/admin/shop')
   }
 
-  async function addVariant(size = label) {
-    const count = stock.trim() === '' ? null : parseCount(stock)
-    if (stock.trim() !== '' && count === null) return setError('Stock must be a whole number (or empty for unlimited).')
-    const ok = await call('/api/admin/shop/variants', 'POST', { product_id: product.id, label: size, stock: count })
-    if (ok) { setLabel(''); setStock('') }
-  }
-
-  async function editStock(variantId: string, current: number | null) {
-    const value = prompt('Total stock (empty = unlimited):', current === null ? '' : String(current))
-    if (value === null) return
-    const count = value.trim() === '' ? null : parseCount(value)
-    if (value.trim() !== '' && count === null) return setError('Stock must be a whole number (or empty for unlimited).')
-    await call('/api/admin/shop/variants', 'PATCH', { id: variantId, stock: count })
+  async function saveStock(count: number | null) {
+    if (!stockFor) return
+    const ok = stockFor.variantId
+      ? await call('/api/admin/shop/variants', 'PATCH', { id: stockFor.variantId, stock: count })
+      : await call('/api/admin/shop/variants', 'POST', { product_id: product.id, label: stockFor.size, stock: count })
+    if (ok) {
+      if (!stockFor.variantId) setLabel('')
+      setStockFor(null)
+    }
   }
 
   return (
@@ -218,27 +199,27 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
         </div>
       </section>
 
-      <section>
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Photos ({product.images.length})</h2>
-          <button type="button" onClick={() => fileRef.current?.click()} disabled={loading} className="btn-secondary">+ Upload photos</button>
-          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => upload(e.target.files)} />
-        </div>
-        <div className="grid grid-cols-3 gap-3">
-          {product.imageUrls.map((url, i) => (
-            <div key={product.images[i]} className="group relative aspect-square bg-white/[0.03]">
-              {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URLs */}
-              <img src={url} alt="" className="h-full w-full object-cover" />
-              <button type="button" disabled={loading} onClick={() => patch({ images: product.images.filter((_, j) => j !== i) })} className={removeXClass} aria-label={`Remove photo ${i + 1}`}>✕</button>
-              <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/60 px-2 py-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                <button type="button" disabled={loading || i === 0} onClick={() => moveImage(i, -1)} className={actionClass} aria-label="Move left">←</button>
-                <button type="button" disabled={loading || i === product.images.length - 1} onClick={() => moveImage(i, 1)} className={actionClass} aria-label="Move right">→</button>
-              </div>
-            </div>
-          ))}
-        </div>
-        <p className="mt-3 font-sans text-[13px] text-mist">The first photo shows in the wardrobe.</p>
-      </section>
+      <PhotoSection
+        title="Product photos"
+        hint="The first photo hangs on the rail. Shown first when a piece is opened."
+        paths={product.images}
+        urls={product.imageUrls}
+        loading={loading}
+        setLoading={setLoading}
+        setError={setError}
+        save={(paths) => patch({ images: paths })}
+      />
+
+      <PhotoSection
+        title="Model photos"
+        hint="The piece being worn. Shown after the product photos when a member opens it."
+        paths={product.model_images}
+        urls={product.modelImageUrls}
+        loading={loading}
+        setLoading={setLoading}
+        setError={setError}
+        save={(paths) => patch({ model_images: paths })}
+      />
 
       <section>
         <h2 className="mb-5 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Sizes ({product.variants.length})</h2>
@@ -249,39 +230,195 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
               <span className="font-sans text-[13px] text-mist">
                 {variant.stock === null ? 'unlimited' : `${variant.remaining} of ${variant.stock} left`}
               </span>
-              <button type="button" disabled={loading} onClick={() => editStock(variant.id, variant.stock)} className={actionClass}>Stock</button>
+              <button type="button" disabled={loading} onClick={() => setStockFor({ size: variant.label, variantId: variant.id, current: variant.stock })} className={actionClass}>Stock</button>
               <button type="button" disabled={loading} onClick={() => call('/api/admin/shop/variants', 'PATCH', { id: variant.id, is_active: !variant.is_active })} className={actionClass}>
                 {variant.is_active ? 'Deactivate' : 'Activate'}
               </button>
             </div>
           ))}
         </div>
-        <p className="mb-3 font-sans text-[13px] text-mist">Tap a size to add it (stock from the field below, empty = unlimited):</p>
+        <p className="mb-3 font-sans text-[13px] text-mist">Add a size:</p>
         <div className="mb-6 flex flex-wrap gap-2">
           {SIZE_PRESETS.filter((size) => !product.variants.some((v) => v.label.toLowerCase() === size.toLowerCase())).map((size) => (
             <button
               key={size}
               type="button"
               disabled={loading}
-              onClick={() => addVariant(size)}
+              onClick={() => setStockFor({ size, current: null })}
               className="min-h-11 min-w-11 border border-white/20 px-3 font-sans text-sm text-ash transition-colors hover:border-paper hover:text-paper disabled:opacity-40"
             >
               + {size}
             </button>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <form onSubmit={(e) => { e.preventDefault(); if (label.trim()) setStockFor({ size: label.trim(), current: null }) }} className="flex items-end gap-4">
           <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Other size (e.g. 42, XXS)" className={inputClass} />
-          <input value={stock} onChange={(e) => setStock(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="Stock (empty = unlimited)" className={inputClass} />
-        </div>
-        <button type="button" onClick={() => addVariant()} disabled={loading || !label} className="mt-5 btn-secondary">+ Add size</button>
+          <button type="submit" disabled={loading || !label.trim()} className="shrink-0 btn-secondary">+ Add</button>
+        </form>
       </section>
 
       {error && <p role="alert" className="font-sans text-[13px] text-white/50">{error}</p>}
+
+      <StockDialog request={stockFor} loading={loading} onCancel={() => setStockFor(null)} onSave={saveStock} />
 
       <button type="button" onClick={remove} disabled={loading} className="self-start font-sans text-[12px] tracking-[0.2em] text-white/50 uppercase hover:text-white/60 disabled:opacity-30">
         Delete product
       </button>
     </div>
+  )
+}
+
+function PhotoSection({ title, hint, paths, urls, loading, setLoading, setError, save }: {
+  title: string
+  hint: string
+  paths: string[]
+  urls: string[]
+  loading: boolean
+  setLoading: (v: boolean) => void
+  setError: (v: string) => void
+  save: (paths: string[]) => Promise<unknown>
+}) {
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  async function upload(files: FileList | null) {
+    if (!files?.length) return
+    setLoading(true)
+    setError('')
+    const { paths: added, error: uploadError } = await uploadImages(files)
+    setLoading(false)
+    if (uploadError) setError(uploadError)
+    if (added.length) await save([...paths, ...added])
+    if (fileRef.current) fileRef.current.value = ''
+  }
+
+  function move(index: number, delta: number) {
+    const next = [...paths]
+    const [moved] = next.splice(index, 1)
+    next.splice(index + delta, 0, moved)
+    return save(next)
+  }
+
+  return (
+    <section>
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">{title} ({paths.length})</h2>
+        <button type="button" onClick={() => fileRef.current?.click()} disabled={loading || paths.length >= 12} className="btn-secondary">+ Upload</button>
+        <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => upload(e.target.files)} />
+      </div>
+      {urls.length > 0 && (
+        <div className="grid grid-cols-3 gap-3">
+          {urls.map((url, i) => (
+            <div key={paths[i]} className="group relative aspect-square bg-white/[0.03]">
+              {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URLs */}
+              <img src={url} alt="" className="h-full w-full object-cover" />
+              <button type="button" disabled={loading} onClick={() => save(paths.filter((_, j) => j !== i))} className={removeXClass} aria-label={`Remove photo ${i + 1}`}>✕</button>
+              <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/60 px-2 py-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                <button type="button" disabled={loading || i === 0} onClick={() => move(i, -1)} className={actionClass} aria-label="Move left">←</button>
+                <button type="button" disabled={loading || i === paths.length - 1} onClick={() => move(i, 1)} className={actionClass} aria-label="Move right">→</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <p className="mt-3 font-sans text-[13px] text-mist">{hint}</p>
+    </section>
+  )
+}
+
+const QUICK_STOCK = [1, 5, 10, 20, 50]
+
+// "How many?" right after picking a size — quick picks, a number field, or unlimited.
+function StockDialog({ request, loading, onCancel, onSave }: {
+  request: { size: string; variantId?: string; current: number | null } | null
+  loading: boolean
+  onCancel: () => void
+  onSave: (count: number | null) => void
+}) {
+  const [value, setValue] = useState('')
+  const [lastRequest, setLastRequest] = useState(request)
+  if (request !== lastRequest) {
+    setLastRequest(request)
+    setValue(request?.current == null ? '' : String(request.current))
+  }
+
+  useEffect(() => {
+    if (!request) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [request, onCancel])
+
+  const count = value.trim() === '' ? null : parseCount(value)
+  const invalid = value.trim() !== '' && count === null
+
+  return (
+    <AnimatePresence>
+      {request && (
+        <motion.div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onCancel}
+        >
+          <motion.form
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="stock-dialog-title"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => { e.preventDefault(); if (!invalid) onSave(count) }}
+            className="w-full max-w-sm border border-white/10 bg-ink p-6"
+            initial={{ y: 24, scale: 0.97 }}
+            animate={{ y: 0, scale: 1 }}
+            exit={{ y: 24, scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+          >
+            <p className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">{request.variantId ? 'Change stock' : 'New size'}</p>
+            <h2 id="stock-dialog-title" className="mt-2 font-serif italic text-3xl text-paper">How many {request.size}?</h2>
+
+            <div className="mt-6 flex flex-wrap gap-2">
+              {QUICK_STOCK.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setValue(String(n))}
+                  aria-pressed={value === String(n)}
+                  className={`min-h-11 min-w-11 border px-3 font-sans text-sm transition-colors ${value === String(n) ? 'border-paper bg-paper text-ink' : 'border-white/20 text-ash hover:border-paper'}`}
+                >
+                  {n}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setValue('')}
+                aria-pressed={value === ''}
+                className={`min-h-11 border px-3 font-sans text-sm transition-colors ${value === '' ? 'border-paper bg-paper text-ink' : 'border-white/20 text-ash hover:border-paper'}`}
+              >
+                Unlimited
+              </button>
+            </div>
+
+            <label htmlFor="stock-count" className="mt-6 block font-sans text-[12px] tracking-[0.25em] text-mist uppercase">Or type a number</label>
+            <input
+              id="stock-count"
+              value={value}
+              onChange={(e) => setValue(e.target.value.replace(/[^\d]/g, ''))}
+              inputMode="numeric"
+              autoFocus
+              placeholder="empty = unlimited"
+              className={inputClass}
+            />
+            {invalid && <p role="alert" className="mt-2 font-sans text-[13px] text-spark">Whole numbers only.</p>}
+
+            <div className="mt-8 flex items-center justify-between gap-4">
+              <button type="button" onClick={onCancel} className={actionClass}>Cancel</button>
+              <button type="submit" disabled={loading || invalid} className="btn-primary">
+                {loading ? '…' : request.variantId ? 'Save' : `Add ${request.size}`}
+              </button>
+            </div>
+          </motion.form>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }

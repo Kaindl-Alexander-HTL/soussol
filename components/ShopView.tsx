@@ -171,7 +171,7 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
       <Sheet open={cartOpen} onClose={() => setCartOpen(false)} label="Cart">
         <h2 className="font-serif italic text-3xl text-paper">Cart</h2>
         {cart.length === 0 ? (
-          <p className="mt-6 font-sans text-sm text-smoke">Leer.</p>
+          <p className="mt-6 font-sans text-sm text-smoke">Your cart is empty.</p>
         ) : (
           <>
             <ul className="mt-6 flex flex-col divide-y divide-white/8">
@@ -199,7 +199,7 @@ export function ShopView({ products, notice }: { products: Product[]; notice: 's
               })}
             </ul>
             <div className="mt-6 flex items-baseline justify-between border-t border-white/8 pt-5">
-              <span className="font-sans text-[12px] tracking-[0.3em] text-smoke uppercase">Summe</span>
+              <span className="font-sans text-[12px] tracking-[0.3em] text-smoke uppercase">Total</span>
               <span className="font-sans text-lg text-paper">{euro(total)}</span>
             </div>
             <p className="mt-3 font-sans text-[13px] text-smoke">Pick up at the next SOUS SOL event. No shipping.</p>
@@ -483,23 +483,19 @@ function Sheet({ open, onClose, label, children }: { open: boolean; onClose: () 
       {open && (
         <>
           <motion.div className="fixed inset-0 z-50 bg-black/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
-          {/* Bottom sheet on phones, centred dialog from sm up */}
+          {/* Drawer from the right edge, like most shops' carts; full width on phones. */}
           <motion.div
-            className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6"
-            initial={{ y: 60, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 60, opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={label}
+            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col overflow-y-auto border-l border-white/10 bg-ink px-6 pt-6 pb-[max(2.5rem,env(safe-area-inset-bottom))]"
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label={label}
-              className="pointer-events-auto max-h-[90vh] w-full max-w-lg overflow-y-auto border-t border-white/10 bg-ink px-6 pt-6 pb-10 sm:border"
-            >
-              <button type="button" onClick={onClose} className="mb-4 ml-auto block font-sans text-[12px] tracking-[0.2em] text-smoke uppercase hover:text-paper">Close ✕</button>
-              {children}
-            </div>
+            <button type="button" onClick={onClose} className="mb-4 ml-auto block min-h-11 px-2 font-sans text-[12px] tracking-[0.2em] text-smoke uppercase hover:text-paper">Close ✕</button>
+            {children}
           </motion.div>
         </>
       )}

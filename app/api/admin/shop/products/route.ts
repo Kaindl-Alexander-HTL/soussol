@@ -3,7 +3,9 @@ import { z } from 'zod'
 import { getAdminUser } from '@/lib/admin'
 import { archiveObjectPath } from '@/lib/archive-media'
 import { RequestBodyError, readJsonBody } from '@/lib/request-body'
+import { deleteBlocker } from '@/lib/shop'
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import type { ShopOrderStatus } from '@/lib/types'
 
 const fields = {
   name: z.string().trim().min(1).max(200),
@@ -56,10 +58,36 @@ export async function PATCH(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   const r = await handle(request, deleteSchema)
   if (r.response) return r.response
-  const { error } = await supabaseAdmin.from('products').delete().eq('id', r.data.id as string)
-  // FK from shop_order_items blocks deleting sold products — archive them via status instead.
+  const id = r.data.id as string
+
+  // Orders that contain one of this product's sizes.
+  const { data: items, error: itemsError } = await supabaseAdmin
+    .from('shop_order_items')
+    .select('order_id, product_variants!inner(product_id), shop_orders!inner(status, created_at)')
+    .eq('product_variants.product_id', id)
+  if (itemsError) return NextResponse.json({ error: 'Could not delete.' }, { status: 500 })
+  const orders = new Map<string, { status: ShopOrderStatus; created_at: string }>()
+  for (const item of items ?? []) {
+    const order = Array.isArray(item.shop_orders) ? item.shop_orders[0] : item.shop_orders
+    if (order) orders.set(item.order_id, order as { status: ShopOrderStatus; created_at: string })
+  }
+
+  const blocker = deleteBlocker([...orders.values()])
+  if (blocker === 'sold') {
+    return NextResponse.json({ error: 'This piece was sold — the orders still need it. Set it to Draft to hide it.' }, { status: 409 })
+  }
+  if (blocker === 'checkout') {
+    return NextResponse.json({ error: 'Someone is paying for this piece right now. Try again in 30 minutes.' }, { status: 409 })
+  }
+  // Abandoned and failed checkouts go with it (their items would block the delete).
+  if (orders.size) {
+    const { error: cleanupError } = await supabaseAdmin.from('shop_orders').delete().in('id', [...orders.keys()]).in('status', ['pending', 'failed'])
+    if (cleanupError) return NextResponse.json({ error: 'Could not delete.' }, { status: 500 })
+  }
+
+  const { error } = await supabaseAdmin.from('products').delete().eq('id', id)
   if (error?.code === '23503') {
-    return NextResponse.json({ error: 'This product has orders — set its status to draft.' }, { status: 409 })
+    return NextResponse.json({ error: 'This piece has orders — set it to Draft to hide it.' }, { status: 409 })
   }
   if (error) return NextResponse.json({ error: 'Could not delete.' }, { status: 500 })
   return NextResponse.json({ ok: true })

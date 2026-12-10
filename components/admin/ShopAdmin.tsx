@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { errorMessage } from '@/lib/form-error'
 import { AnimatePresence, motion } from 'framer-motion'
+import { isSoldOut } from '@/lib/shop'
 import { parseCount, parseEuro, priceError, priceInput } from '@/lib/money'
 import type { ProductStatus } from '@/lib/types'
 
@@ -197,6 +198,11 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
             </label>
           ))}
         </div>
+        {product.status === 'live' && isSoldOut(product.status, product.variants) && (
+          <p role="status" className="mt-4 border border-white/10 px-4 py-3 font-sans text-[13px] text-ash">
+            Members see this piece as <span className="text-paper">sold out</span> — every size is gone. Add stock below and it is for sale again on its own.
+          </p>
+        )}
       </section>
 
       <PhotoSection

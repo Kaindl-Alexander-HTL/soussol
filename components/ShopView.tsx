@@ -5,6 +5,7 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { errorMessage } from '@/lib/form-error'
+import { isSoldOut } from '@/lib/shop'
 import type { ProductStatus } from '@/lib/types'
 
 type Variant = { id: string; label: string; is_active: boolean; remaining: number | null }
@@ -383,7 +384,7 @@ function Wardrobe({ products, onOpen, hiddenId, editBase }: { products: Product[
       >
         {products.map((product, index) => {
           const locked = !editBase && product.status === 'teaser'
-          const soldOut = product.status === 'sold_out' || product.variants.every((v) => !v.is_active || v.remaining === 0)
+          const soldOut = isSoldOut(product.status, product.variants)
           return (
             <motion.li
               key={product.id}

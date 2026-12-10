@@ -1,4 +1,4 @@
-import type { ShopOrderStatus } from './types.ts'
+import type { ProductStatus, ShopOrderStatus } from './types.ts'
 
 const RESERVING: ShopOrderStatus[] = ['pending', 'paid', 'picked_up']
 
@@ -26,4 +26,28 @@ export function reserveErrorResponse(message: string): { status: number; error: 
   if (message.includes('shop:not_member')) return { status: 403, error: 'Members only.' }
   if (message.includes('shop:invalid_cart')) return { status: 400, error: 'Invalid cart.' }
   return { status: 500, error: 'Could not reserve your order.' }
+}
+
+// Nothing left to buy (every size switched off or used up) counts as sold out on its own —
+// nobody has to flip the status. Adding stock brings the piece back automatically.
+export function isSoldOut(
+  status: ProductStatus,
+  variants: Array<{ is_active: boolean; remaining: number | null }>,
+): boolean {
+  return status === 'sold_out' || variants.every((v) => !v.is_active || v.remaining === 0)
+}
+
+// Same window as the Stripe checkout session (expires_at in the checkout route).
+const CHECKOUT_WINDOW_MS = 30 * 60 * 1000
+
+// Can a product be deleted, given the orders that contain it? Real sales keep it (the order must
+// still say what was bought); a checkout still open could get paid any minute. Abandoned or failed
+// checkouts don't count — they are removed together with the product.
+export function deleteBlocker(
+  orders: Array<{ status: ShopOrderStatus; created_at: string }>,
+  now = new Date(),
+): 'sold' | 'checkout' | null {
+  if (orders.some((o) => o.status === 'paid' || o.status === 'picked_up' || o.status === 'refunded')) return 'sold'
+  if (orders.some((o) => o.status === 'pending' && now.getTime() - new Date(o.created_at).getTime() < CHECKOUT_WINDOW_MS)) return 'checkout'
+  return null
 }

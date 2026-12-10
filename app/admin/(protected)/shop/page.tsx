@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { format } from 'date-fns'
 import { getAdminClient } from '@/lib/admin'
-import { orderNumber } from '@/lib/shop'
+import { isSoldOut, orderNumber } from '@/lib/shop'
 import { loadShopProducts } from '@/lib/shop-data'
 import { NewProductForm, PickupButton } from '@/components/admin/ShopAdmin'
 
@@ -59,7 +59,7 @@ export default async function ShopAdminPage({ searchParams }: { searchParams: Pr
               <Link key={product.id} href={`/admin/shop/${product.id}`} className="flex flex-wrap items-center gap-4 py-3 transition-colors hover:bg-white/[0.02]">
                 <span className="flex-1 font-sans text-sm text-ash">{product.name}</span>
                 <span className="font-sans text-[13px] text-mist">{(product.price_cents / 100).toFixed(2).replace('.', ',')} € · {product.variants.length} Sizes · {left} left</span>
-                <span className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase">{STATUS_LABELS[product.status]}</span>
+                <span className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase">{product.status === 'live' && isSoldOut(product.status, product.variants) ? 'Sold out · auto' : STATUS_LABELS[product.status]}</span>
               </Link>
             )
           })}

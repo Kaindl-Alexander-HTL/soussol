@@ -3,9 +3,9 @@
 import Link from 'next/link'
 import { MotionConfig, motion } from 'framer-motion'
 import { WeatherBackdrop, WeatherIcon } from '@/components/WeatherBackdrop'
-import type { LinzForecast } from '@/lib/weather'
+import type { LinzForecast, WeatherKind } from '@/lib/weather'
 
-export type DayEvent = { slug: string; title: string; time: string }
+export type DayEvent = { slug: string; title: string; time: string; weather: { temperature: number; label: string; rainChance: number | null; kind: WeatherKind; isDay: boolean } | null }
 
 const ease = [0.22, 1, 0.36, 1] as const
 const panel = 'rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-md'
@@ -56,21 +56,28 @@ export function WeatherView({ forecast, today, dayNames, eventsByDay }: {
           >
             <h2 id="event-days" className="mb-2 font-sans text-[12px] tracking-[0.3em] text-smoke uppercase">Event days</h2>
             <ul className="divide-y divide-white/10">
-              {eventDays.flatMap((day) => eventsByDay[day.date].map((event) => (
+              {eventDays.flatMap((day) => eventsByDay[day.date].map((event) => {
+                // At the start time; falls back to the whole day if that hour is missing.
+                const w = event.weather
+                const rain = w ? w.rainChance : day.rainChance
+                return (
                 <li key={event.slug}>
                   <Link href={`/event/${event.slug}`} className="flex min-h-14 items-center gap-4 py-2 transition-colors hover:text-paper">
-                    <WeatherIcon kind={day.kind} className="h-7 w-7 shrink-0 text-paper" />
+                    <WeatherIcon kind={w?.kind ?? day.kind} isDay={w?.isDay ?? true} className="h-7 w-7 shrink-0 text-paper" />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="font-sans text-[15px] leading-snug text-paper">{event.title}</span>
                       <span className="font-sans text-[12px] text-smoke">
-                        {day.date === today ? 'Today' : dayNames[day.date]} · {event.time} · {day.label}{day.rainChance ? ` · ${day.rainChance}% rain` : ''}
+                        {day.date === today ? 'Today' : dayNames[day.date]} · {w ? `at ${event.time}` : event.time} · {w?.label ?? day.label}{rain ? ` · ${rain}% rain` : ''}
                       </span>
                     </span>
-                    <span className="font-sans text-[15px] text-paper tabular-nums">{day.max}° <span className="text-smoke">{day.min}°</span></span>
+                    <span className="font-sans text-[15px] text-paper tabular-nums">
+                      {w ? `${w.temperature}°` : <>{day.max}° <span className="text-smoke">{day.min}°</span></>}
+                    </span>
                     <span aria-hidden="true" className="text-smoke">→</span>
                   </Link>
                 </li>
-              )))}
+                )
+              }))}
             </ul>
           </motion.section>
         )}

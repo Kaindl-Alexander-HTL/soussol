@@ -18,7 +18,7 @@ type Product = {
 }
 type CartLine = { variantId: string; quantity: number }
 
-const CART_KEY = 'soussol-cart'
+export const CART_KEY = 'soussol-cart'
 const MAX_PER_LINE = 10
 
 function euro(cents: number) {
@@ -291,12 +291,70 @@ function Wardrobe({ products, onOpen, hiddenId }: { products: Product[]; onOpen:
       const velocity = (rail.scrollLeft - last) / Math.max(1, now - lastTime)
       last = rail.scrollLeft
       lastTime = now
-      rail.style.setProperty('--sway', `${Math.max(-6, Math.min(6, -velocity * 4))}deg`)
+      rail.style.setProperty('--sway', `${Math.max(-9, Math.min(9, -velocity * 6))}deg`)
       clearTimeout(settle)
       settle = setTimeout(() => rail.style.setProperty('--sway', '0deg'), 90)
     }
     rail.addEventListener('scroll', onScroll, { passive: true })
     return () => { rail.removeEventListener('scroll', onScroll); clearTimeout(settle) }
+  }, [])
+
+  // Mouse: grab the rail and fling it, like a finger does on a phone. A drag never opens a piece.
+  useEffect(() => {
+    const rail = railRef.current
+    if (!rail) return
+    let startX = 0
+    let startLeft = 0
+    let lastX = 0
+    let lastTime = 0
+    let velocity = 0
+    let dragging = false
+    let moved = false
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return
+      dragging = true
+      moved = false
+      startX = lastX = e.clientX
+      startLeft = rail.scrollLeft
+      lastTime = performance.now()
+      velocity = 0
+    }
+    const onMove = (e: PointerEvent) => {
+      if (!dragging) return
+      if (!moved && Math.abs(e.clientX - startX) < 5) return
+      if (!moved) {
+        moved = true
+        rail.style.scrollSnapType = 'none'
+        rail.style.cursor = 'grabbing'
+      }
+      const now = performance.now()
+      velocity = (e.clientX - lastX) / Math.max(1, now - lastTime)
+      lastX = e.clientX
+      lastTime = now
+      rail.scrollLeft = startLeft - (e.clientX - startX)
+    }
+    const onUp = () => {
+      if (!dragging) return
+      dragging = false
+      rail.style.cursor = ''
+      if (!moved) return
+      // Coast on, then let snapping settle the nearest piece.
+      rail.scrollBy({ left: -velocity * 250, behavior: 'smooth' })
+      setTimeout(() => { rail.style.scrollSnapType = '' }, 350)
+    }
+    const onClick = (e: MouseEvent) => {
+      if (moved) { e.preventDefault(); e.stopPropagation(); moved = false }
+    }
+    rail.addEventListener('pointerdown', onDown)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    rail.addEventListener('click', onClick, true)
+    return () => {
+      rail.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      rail.removeEventListener('click', onClick, true)
+    }
   }, [])
 
   function step(direction: number) {
@@ -315,7 +373,7 @@ function Wardrobe({ products, onOpen, hiddenId }: { products: Product[]; onOpen:
           if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) }
         }}
         aria-label="Wardrobe"
-        className="flex snap-x snap-proximity gap-4 overflow-x-auto scroll-px-6 px-6 pb-10 [scrollbar-width:none] sm:gap-5 sm:px-12 md:px-20 lg:px-32 [&::-webkit-scrollbar]:hidden"
+        className="flex cursor-grab snap-x snap-mandatory gap-4 select-none overflow-x-auto scroll-px-6 px-6 pb-10 [scrollbar-width:none] sm:gap-5 sm:px-12 md:px-20 lg:px-32 [&::-webkit-scrollbar]:hidden"
       >
         {products.map((product, index) => {
           const locked = product.status === 'teaser'

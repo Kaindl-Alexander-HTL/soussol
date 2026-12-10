@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
           }
         }),
         metadata: { kind: 'shop', order_id: orderId },
-        success_url: `${request.nextUrl.origin}/shop?order=success`,
+        success_url: `${request.nextUrl.origin}/shop/thanks`,
         cancel_url: `${request.nextUrl.origin}/shop?order=cancelled`,
         expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
       },

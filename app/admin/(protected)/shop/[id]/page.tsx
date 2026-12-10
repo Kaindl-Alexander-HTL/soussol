@@ -5,7 +5,7 @@ import { getAdminUser } from '@/lib/admin'
 import { loadShopProducts } from '@/lib/shop-data'
 import { ProductEditor } from '@/components/admin/ShopAdmin'
 
-export const metadata: Metadata = { title: 'Produkt bearbeiten — SOUS SOL Admin' }
+export const metadata: Metadata = { title: 'Edit product — SOUS SOL Admin' }
 
 export default async function ProductEditPage({ params }: { params: Promise<{ id: string }> }) {
   if (!(await getAdminUser())) redirect('/admin/login')

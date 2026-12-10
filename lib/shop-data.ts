@@ -20,7 +20,7 @@ export async function loadShopProducts(statuses?: ProductStatus[]): Promise<Shop
     .order('created_at')
   if (statuses) query = query.in('status', statuses)
   const { data, error } = await query
-  if (error) throw new Error(`Produkte konnten nicht geladen werden: ${error.message}`)
+  if (error) throw new Error(`Could not load products: ${error.message}`)
 
   const allPaths = (data ?? []).flatMap((product) => product.images as string[])
   // Web copies, not the multi-MB originals (created on upload, see lib/display-image).

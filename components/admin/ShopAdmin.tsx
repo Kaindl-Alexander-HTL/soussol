@@ -18,10 +18,12 @@ type EditableProduct = {
   variants: Array<{ id: string; label: string; stock: number | null; is_active: boolean; remaining: number | null }>
 }
 
+const SIZE_PRESETS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'One Size']
+
 const STATUS_OPTIONS: Array<{ value: ProductStatus; label: string; hint: string }> = [
-  { value: 'draft', label: 'Entwurf', hint: 'unsichtbar' },
+  { value: 'draft', label: 'Draft', hint: 'hidden' },
   { value: 'teaser', label: 'Teaser', hint: 'pixelated with a lock, not for sale' },
-  { value: 'live', label: 'Live', hint: 'kaufbar' },
+  { value: 'live', label: 'Live', hint: 'for sale' },
   { value: 'sold_out', label: 'Sold out', hint: 'visible, not for sale' },
 ]
 
@@ -90,7 +92,7 @@ export function NewProductForm() {
   return (
     <div>
       <div className="grid grid-cols-2 gap-4">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Produktname" className={inputClass} />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Product name" className={inputClass} />
         <input value={price} onChange={(e) => setPrice(priceInput(e.target.value))} placeholder="Price in €" inputMode="decimal" aria-invalid={!!priceError(price)} className={inputClass} />
       </div>
       {priceError(price) && <p role="alert" className="mt-2 font-sans text-[13px] text-spark">{priceError(price)}</p>}
@@ -116,7 +118,7 @@ export function NewProductForm() {
       )}
       {error && <p role="alert" className="mt-4 font-sans text-[13px] text-white/50">{error}</p>}
       <button type="button" onClick={create} disabled={loading || !name || parseEuro(price) === null || !!priceError(price)} className="mt-6 btn-primary">
-        {loading ? '…' : '+ Produkt anlegen'}
+        {loading ? '…' : '+ Add product'}
       </button>
     </div>
   )
@@ -169,10 +171,10 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
     if (await call('/api/admin/shop/products', 'DELETE', { id: product.id })) router.push('/admin/shop')
   }
 
-  async function addVariant() {
+  async function addVariant(size = label) {
     const count = stock.trim() === '' ? null : parseCount(stock)
     if (stock.trim() !== '' && count === null) return setError('Stock must be a whole number (or empty for unlimited).')
-    const ok = await call('/api/admin/shop/variants', 'POST', { product_id: product.id, label, stock: count })
+    const ok = await call('/api/admin/shop/variants', 'POST', { product_id: product.id, label: size, stock: count })
     if (ok) { setLabel(''); setStock('') }
   }
 
@@ -188,7 +190,7 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
     <div className="flex flex-col gap-14">
       <section className="flex flex-col gap-5">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className={inputClass} />
-        <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Beschreibung (optional)" rows={3} className={inputClass} />
+        <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description (optional)" rows={3} className={inputClass} />
         <div className="grid grid-cols-2 gap-4">
           <input value={price} onChange={(e) => setPrice(priceInput(e.target.value))} placeholder="Price in €" inputMode="decimal" aria-invalid={!!priceError(price)} className={inputClass} />
           <input value={sortOrder} onChange={(e) => setSortOrder(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="Order" title="Order in the wardrobe (lower = first)" className={inputClass} />
@@ -229,8 +231,8 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
               <img src={url} alt="" className="h-full w-full object-cover" />
               <button type="button" disabled={loading} onClick={() => patch({ images: product.images.filter((_, j) => j !== i) })} className={removeXClass} aria-label={`Remove photo ${i + 1}`}>✕</button>
               <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/60 px-2 py-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                <button type="button" disabled={loading || i === 0} onClick={() => moveImage(i, -1)} className={actionClass} aria-label="Nach vorne">←</button>
-                <button type="button" disabled={loading || i === product.images.length - 1} onClick={() => moveImage(i, 1)} className={actionClass} aria-label="Nach hinten">→</button>
+                <button type="button" disabled={loading || i === 0} onClick={() => moveImage(i, -1)} className={actionClass} aria-label="Move left">←</button>
+                <button type="button" disabled={loading || i === product.images.length - 1} onClick={() => moveImage(i, 1)} className={actionClass} aria-label="Move right">→</button>
               </div>
             </div>
           ))}
@@ -254,11 +256,25 @@ export function ProductEditor({ product }: { product: EditableProduct }) {
             </div>
           ))}
         </div>
+        <p className="mb-3 font-sans text-[13px] text-mist">Tap a size to add it (stock from the field below, empty = unlimited):</p>
+        <div className="mb-6 flex flex-wrap gap-2">
+          {SIZE_PRESETS.filter((size) => !product.variants.some((v) => v.label.toLowerCase() === size.toLowerCase())).map((size) => (
+            <button
+              key={size}
+              type="button"
+              disabled={loading}
+              onClick={() => addVariant(size)}
+              className="min-h-11 min-w-11 border border-white/20 px-3 font-sans text-sm text-ash transition-colors hover:border-paper hover:text-paper disabled:opacity-40"
+            >
+              + {size}
+            </button>
+          ))}
+        </div>
         <div className="grid grid-cols-2 gap-4">
-          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Size (e.g. M, One Size)" className={inputClass} />
+          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Other size (e.g. 42, XXS)" className={inputClass} />
           <input value={stock} onChange={(e) => setStock(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="Stock (empty = unlimited)" className={inputClass} />
         </div>
-        <button type="button" onClick={addVariant} disabled={loading || !label} className="mt-5 btn-secondary">+ Add size</button>
+        <button type="button" onClick={() => addVariant()} disabled={loading || !label} className="mt-5 btn-secondary">+ Add size</button>
       </section>
 
       {error && <p role="alert" className="font-sans text-[13px] text-white/50">{error}</p>}

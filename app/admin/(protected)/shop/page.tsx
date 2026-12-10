@@ -9,7 +9,7 @@ import { NewProductForm, PickupButton } from '@/components/admin/ShopAdmin'
 
 export const metadata: Metadata = { title: 'Shop — SOUS SOL Admin' }
 
-const STATUS_LABELS = { draft: 'Entwurf', teaser: 'Teaser', live: 'Live', sold_out: 'Sold out' } as const
+const STATUS_LABELS = { draft: 'Draft', teaser: 'Teaser', live: 'Live', sold_out: 'Sold out' } as const
 
 export default async function ShopAdminPage() {
   const supabase = await getAdminClient()
@@ -31,7 +31,7 @@ export default async function ShopAdminPage() {
       <h1 className="mb-10 font-serif italic text-3xl text-paper">Shop</h1>
 
       <section>
-        <h2 className="mb-5 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Produkte ({products.length})</h2>
+        <h2 className="mb-5 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Products ({products.length})</h2>
         <div className="mb-8 flex flex-col divide-y divide-white/5">
           {products.map((product) => {
             const left = product.variants.some((v) => v.remaining === null)

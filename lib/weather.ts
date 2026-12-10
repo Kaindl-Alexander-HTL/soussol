@@ -5,6 +5,7 @@ const LINZ = { latitude: 48.3069, longitude: 14.2858 }
 const FORECAST_DAYS = 15 // Open-Meteo answers 400 beyond 16 days
 
 export type EventWeather = { temperature: number; label: string; rainChance: number | null }
+export type EventDayWeather = EventWeather & { hours: HourForecast[] }
 
 type Hourly = { time: string[]; temperature_2m: number[]; weather_code: number[]; precipitation_probability: (number | null)[] }
 
@@ -47,8 +48,17 @@ export function pickHour(hourly: Hourly, viennaHour: string): EventWeather | nul
   }
 }
 
-/** Forecast for the event's start hour in Linz, or null when it is too far out, past, or the service fails. */
-export async function eventWeather(startsAt: string, now = Date.now()): Promise<EventWeather | null> {
+/** Hours from 2 h before the start to 2 h after the end (or start + 1 h), within the event day. */
+export function eventWindow(hours: HourForecast[], startHour: string, endHour: string | null): HourForecast[] {
+  const start = hours.findIndex((hour) => hour.time === startHour)
+  if (start === -1) return []
+  const end = endHour ? hours.findIndex((hour) => hour.time === endHour) : -1
+  const last = Math.max(end, start + 1) + 2
+  return hours.slice(Math.max(0, start - 2), last + 1)
+}
+
+/** Forecast for the event's start hour in Linz plus the hours around it, or null when it is too far out, past, or the service fails. */
+export async function eventWeather(startsAt: string, endsAt: string | null = null, now = Date.now()): Promise<EventDayWeather | null> {
   const daysAhead = (new Date(startsAt).getTime() - now) / 86_400_000
   if (daysAhead < -0.5 || daysAhead > FORECAST_DAYS) return null
 
@@ -57,14 +67,19 @@ export async function eventWeather(startsAt: string, now = Date.now()): Promise<
   url.search = new URLSearchParams({
     latitude: String(LINZ.latitude),
     longitude: String(LINZ.longitude),
-    hourly: 'temperature_2m,weather_code,precipitation_probability',
+    hourly: 'temperature_2m,weather_code,precipitation_probability,is_day',
     timezone: 'Europe/Vienna',
     start_date: day,
     end_date: day,
   }).toString()
 
-  const json = await openMeteo<{ hourly: Hourly }>(url)
-  return json && pickHour(json.hourly, formatVienna(startsAt, "yyyy-MM-dd'T'HH:00"))
+  const json = await openMeteo<{ hourly: HourlyWithDay }>(url)
+  const startHour = formatVienna(startsAt, "yyyy-MM-dd'T'HH:00")
+  const atStart = json && pickHour(json.hourly, startHour)
+  if (!json || !atStart) return null
+  // An end on another day simply runs the window to midnight.
+  const endHour = endsAt ? formatVienna(endsAt, "yyyy-MM-dd'T'HH:00") : null
+  return { ...atStart, hours: eventWindow(toHours(json.hourly), startHour, endHour?.startsWith(day) ? endHour : null) }
 }
 
 export type DayForecast = { date: string; label: string; kind: WeatherKind; max: number; min: number; rainChance: number | null }

@@ -11,6 +11,7 @@ import { TicketPurchaseForm, type TicketTypeWithAvailability } from '@/component
 import { getRemainingTicketSpots } from '@/lib/tickets'
 import { formatVienna } from '@/lib/date-time'
 import { eventWeather } from '@/lib/weather'
+import { WeatherIcon } from '@/components/WeatherBackdrop'
 
 const SPORT_LABELS: Record<string, string> = {
   running: 'Running',
@@ -105,7 +106,9 @@ export default async function EventPage({
     memberRegistration = findRegistrationByEmail(registrations ?? [], member.email)
   }
 
-  const weather = await eventWeather(event.starts_at)
+  const weather = await eventWeather(event.starts_at, event.ends_at)
+  const eventStartHour = formatVienna(event.starts_at, "yyyy-MM-dd'T'HH:00")
+  const eventEndHour = event.ends_at ? formatVienna(event.ends_at, "yyyy-MM-dd'T'HH:00") : eventStartHour
   const dateStr = formatVienna(event.starts_at, 'eeee, d MMMM yyyy')
   const timeStr = formatVienna(event.starts_at, 'HH:mm')
   const endsStr = event.ends_at ? formatVienna(event.ends_at, 'HH:mm') : null
@@ -152,6 +155,31 @@ export default async function EventPage({
             </p>
           ))}
         </div>
+      )}
+
+      {/* Hourly forecast around the event; the event's own hours are highlighted. */}
+      {weather && weather.hours.length > 0 && (
+        <section aria-labelledby="event-weather" className="mb-16 max-w-2xl">
+          <h2 id="event-weather" className="mb-3 font-sans text-[12px] tracking-[0.3em] text-smoke uppercase">Weather on the day</h2>
+          <ol className="flex gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.04] p-2 [scrollbar-width:none]">
+            {weather.hours.map((hour) => {
+              const during = hour.time >= eventStartHour && hour.time <= eventEndHour
+              return (
+                <li
+                  key={hour.time}
+                  className={`flex w-14 shrink-0 flex-col items-center gap-2 rounded-xl py-3 ${during ? 'bg-white/10' : ''}`}
+                  aria-current={hour.time === eventStartHour ? 'time' : undefined}
+                >
+                  <span className={`font-sans text-[12px] ${during ? 'text-paper' : 'text-smoke'}`}>{hour.time.slice(11, 16)}</span>
+                  <WeatherIcon kind={hour.kind} isDay={hour.isDay} className="h-6 w-6 text-paper" />
+                  <span className="h-3 font-sans text-[11px] text-ash">{hour.rainChance ? `${hour.rainChance}%` : ''}</span>
+                  <span className="font-sans text-[15px] text-paper tabular-nums">{hour.temperature}°</span>
+                </li>
+              )
+            })}
+          </ol>
+          <p className="mt-2 font-sans text-[12px] text-smoke">Highlighted: during the event. Forecast by Open-Meteo.</p>
+        </section>
       )}
 
       {ticket === 'success' && (

@@ -49,7 +49,8 @@ export function LongPressCircle({ href = '/apply' }: { href?: string }) {
   }
 
   const active = phase !== 'idle'
-  const origin = 'calc(100% - 3.7rem) 3.7rem'
+  // Radius 300px * scale 9 = 2700px — covers every viewport up to 4K using GPU transform instead of clip-path repaint.
+  const circlePos = 'absolute right-14 top-14 -mr-[300px] -mt-[300px] h-[600px] w-[600px] rounded-full will-change-transform sm:right-[4.25rem] sm:top-[4.25rem]'
 
   return (
     <>
@@ -68,16 +69,19 @@ export function LongPressCircle({ href = '/apply' }: { href?: string }) {
       >
         {/* Skalierung beim Halten (getrennt von der Rotation) */}
         <span
-          className="block"
+          className="block will-change-transform"
           style={{
-            transform: `scale(${phase === 'holding' ? 1.08 : 1})`,
+            transform: `scale3d(${phase === 'holding' ? 1.08 : 1}, ${phase === 'holding' ? 1.08 : 1}, 1)`,
             transition: 'transform 600ms cubic-bezier(0.16,1,0.3,1)',
           }}
         >
-          {/* rotierender Kreis mit SOUS-SOL-Schrift */}
+          {/* rotierender Kreis mit SOUS-SOL-Schrift — als GPU-Layer gecacht */}
           <span
-            className="block"
-            style={{ animation: `sous-spin ${phase === 'holding' ? '4s' : '16s'} linear infinite` }}
+            className="block will-change-transform motion-reduce:animate-none"
+            style={{
+              animation: `sous-spin ${phase === 'holding' ? '4s' : '16s'} linear infinite`,
+              transform: 'translateZ(0)',
+            }}
           >
             <svg width="64" height="64" viewBox="0 0 64 64" className="block">
               <defs>
@@ -115,30 +119,28 @@ export function LongPressCircle({ href = '/apply' }: { href?: string }) {
         />
       </button>
 
-      {/* Paper-Kreis: expandiert sichtbar mit der Haltedauer über die ganze Seite */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 z-[44] bg-paper"
-        style={{
-          clipPath: `circle(${active ? '150vmax' : '0px'} at ${origin})`,
-          transition:
-            phase === 'holding'
-              ? `clip-path ${HOLD_MS}ms linear`
-              : phase === 'idle'
-                ? `clip-path ${RETRACT_MS}ms cubic-bezier(0.83,0,0.17,1)`
-                : 'none',
-        }}
-      />
-
-      {/* Ink flutet über das volle Paper, dann Navigation */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 z-[46] bg-ink"
-        style={{
-          clipPath: `circle(${phase === 'inking' ? '150vmax' : '0px'} at ${origin})`,
-          transition: phase === 'inking' ? `clip-path ${INK_MS}ms cubic-bezier(0.83,0,0.17,1)` : 'none',
-        }}
-      />
+      {/* Paper + Ink Kreise: GPU-composited scale in overflow-hidden wrapper (kein clip-path repaint, kein Overflow) */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 z-[44] overflow-hidden">
+        <div
+          className={`${circlePos} bg-paper`}
+          style={{
+            transform: active ? 'scale3d(9, 9, 1)' : 'scale3d(0, 0, 1)',
+            transition:
+              phase === 'holding'
+                ? `transform ${HOLD_MS}ms linear`
+                : phase === 'idle'
+                  ? `transform ${RETRACT_MS}ms cubic-bezier(0.83,0,0.17,1)`
+                  : 'none',
+          }}
+        />
+        <div
+          className={`${circlePos} bg-ink`}
+          style={{
+            transform: phase === 'inking' ? 'scale3d(9, 9, 1)' : 'scale3d(0, 0, 1)',
+            transition: phase === 'inking' ? `transform ${INK_MS}ms cubic-bezier(0.83,0,0.17,1)` : 'none',
+          }}
+        />
+      </div>
 
       {/* „SOUS SOL" — erscheint kurz, sobald das Ink die Seite voll bedeckt */}
       <div
@@ -154,7 +156,7 @@ export function LongPressCircle({ href = '/apply' }: { href?: string }) {
 
       <style>{`
         @keyframes sous-breathe { 0%,100% { opacity: 0.5 } 50% { opacity: 1 } }
-        @keyframes sous-spin { to { transform: rotate(360deg) } }
+        @keyframes sous-spin { from { transform: rotate(0deg) translateZ(0) } to { transform: rotate(360deg) translateZ(0) } }
       `}</style>
     </>
   )

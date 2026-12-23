@@ -8,6 +8,7 @@ export type Memento = {
   body: string | null
   date_label: string | null
   event_id: string | null
+  gallery_url?: string | null
   x: number
   y: number
   rotation: number

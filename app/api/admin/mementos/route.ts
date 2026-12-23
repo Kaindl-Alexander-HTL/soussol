@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAdminUser } from '@/lib/admin'
 import { z } from 'zod'
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import { safeGalleryUrl } from '@/lib/archive-access'
 import { normalizeArchiveMediaRef, signMementoMedia } from '@/lib/archive-media'
 
 const kindEnum = z.enum(['polaroid', 'note', 'stamp', 'scan', 'strava', 'other'])
@@ -14,6 +15,7 @@ const createSchema = z.object({
   body: z.string().nullable().optional(),
   date_label: z.string().max(100).nullable().optional(),
   event_id: z.guid().nullable().optional(),
+  gallery_url: z.string().max(2048).nullable().optional(),
   is_visible: z.boolean().default(true),
   visibility: visibilityEnum.default('outer'),
 })
@@ -43,10 +45,18 @@ export async function POST(request: NextRequest) {
   if (parsed.data.image_url && !normalizedImage) {
     return NextResponse.json({ error: 'Invalid image URL.' }, { status: 400 })
   }
+  const normalizedGallery = safeGalleryUrl(parsed.data.gallery_url)
+  if (parsed.data.gallery_url?.trim() && !normalizedGallery) {
+    return NextResponse.json({ error: 'Invalid gallery URL. Use an https:// link.' }, { status: 400 })
+  }
+
+  const insertPayload = { ...parsed.data, image_url: normalizedImage }
+  if (normalizedGallery) insertPayload.gallery_url = normalizedGallery
+  else delete insertPayload.gallery_url
 
   const { data, error } = await supabaseAdmin
     .from('mementos')
-    .insert({ ...parsed.data, image_url: normalizedImage })
+    .insert(insertPayload)
     .select()
     .single()
 
@@ -70,6 +80,13 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid image URL.' }, { status: 400 })
     }
     updates.image_url = normalizedImage
+  }
+  if ('gallery_url' in updates) {
+    const normalizedGallery = safeGalleryUrl(updates.gallery_url)
+    if (updates.gallery_url?.trim() && !normalizedGallery) {
+      return NextResponse.json({ error: 'Invalid gallery URL. Use an https:// link.' }, { status: 400 })
+    }
+    updates.gallery_url = normalizedGallery
   }
 
   const { data, error } = await supabaseAdmin

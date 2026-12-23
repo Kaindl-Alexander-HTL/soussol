@@ -52,7 +52,7 @@ function CartIcon() {
 }
 
 // editBase: admin preview — every piece (drafts and teasers too) links to its editor, no cart.
-export function ShopView({ products, notice, paidOrderIds = [], editBase }: { products: Product[]; notice: 'cancelled' | null; paidOrderIds?: string[]; editBase?: string }) {
+export function ShopView({ products, notice, paidOrderIds = [], isGuest = false, editBase }: { products: Product[]; notice: 'cancelled' | null; paidOrderIds?: string[]; isGuest?: boolean; editBase?: string }) {
   const variants = new Map(
     products.flatMap((product) => product.variants.map((variant) => [variant.id, { product, variant }] as const)),
   )
@@ -72,6 +72,8 @@ export function ShopView({ products, notice, paidOrderIds = [], editBase }: { pr
   const [error, setError] = useState('')
   const [paying, setPaying] = useState(false)
   const [paid, setPaid] = useState(false)
+  const [buyerName, setBuyerName] = useState('')
+  const [buyerEmail, setBuyerEmail] = useState('')
   useBackFromCheckout(() => setPaying(false))
 
   // Cart survives a cancelled Stripe checkout; after a paid one it is cleared — also when the buyer
@@ -121,13 +123,23 @@ export function ShopView({ products, notice, paidOrderIds = [], editBase }: { pr
     return cart.find((line) => line.variantId === variantId)?.quantity ?? 0
   }
 
-  async function checkout() {
+  async function checkout(e?: React.FormEvent) {
+    e?.preventDefault()
+    if (paying) return
+    if (isGuest && (!buyerName.trim() || !buyerEmail.trim())) {
+      setError('Please enter your name and email.')
+      return
+    }
     setPaying(true)
     setError('')
+    const previousOrder = localStorage.getItem(CHECKOUT_KEY) || undefined
     const response = await fetch('/api/shop/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: cart.map((line) => ({ variant_id: line.variantId, quantity: line.quantity })) }),
+      body: JSON.stringify({
+        items: cart.map((line) => ({ variant_id: line.variantId, quantity: line.quantity })),
+        ...(isGuest ? { buyer_name: buyerName.trim(), buyer_email: buyerEmail.trim(), replaces: previousOrder } : {}),
+      }),
     }).catch(() => null)
     const json = await response?.json().catch(() => ({}))
     if (!response?.ok || typeof json.url !== 'string') {
@@ -247,15 +259,46 @@ export function ShopView({ products, notice, paidOrderIds = [], editBase }: { pr
                 )
               })}
             </ul>
-            <div className="mt-6 flex items-baseline justify-between border-t border-white/8 pt-5">
-              <span className="font-sans text-[12px] tracking-[0.3em] text-smoke uppercase">Total</span>
-              <span className="font-sans text-lg text-paper">{euro(total)}</span>
-            </div>
-            <p className="mt-3 font-sans text-[13px] text-smoke">Pick up at the next SOUS SOL event. No shipping.</p>
-            {error && <p role="alert" className="mt-4 font-sans text-sm text-white/70">{error}</p>}
-            <button type="button" onClick={checkout} disabled={paying} className="mt-6 w-full bg-paper py-4 font-sans text-[13px] tracking-[0.25em] text-ink uppercase disabled:opacity-50">
-              {paying ? '…' : `Pay ${euro(total)}`}
-            </button>
+            <form onSubmit={checkout} className="mt-6 flex flex-col">
+              <div className="flex items-baseline justify-between border-t border-white/8 pt-5">
+                <span className="font-sans text-[12px] tracking-[0.3em] text-smoke uppercase">Total</span>
+                <span className="font-sans text-lg text-paper">{euro(total)}</span>
+              </div>
+              <p className="mt-3 font-sans text-[13px] text-smoke">Pick up at the next SOUS SOL event. No shipping.</p>
+              {isGuest && (
+                <div className="mt-5 flex flex-col gap-4">
+                  <label className="flex flex-col gap-1.5">
+                    <span className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">Name *</span>
+                    <input
+                      required
+                      maxLength={200}
+                      autoComplete="name"
+                      value={buyerName}
+                      onChange={(e) => setBuyerName(e.target.value)}
+                      disabled={paying}
+                      className="w-full border-b border-white/30 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/50"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1.5">
+                    <span className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">Email *</span>
+                    <input
+                      type="email"
+                      required
+                      maxLength={200}
+                      autoComplete="email"
+                      value={buyerEmail}
+                      onChange={(e) => setBuyerEmail(e.target.value)}
+                      disabled={paying}
+                      className="w-full border-b border-white/30 bg-transparent py-2 font-sans text-sm font-light text-spark outline-none transition-colors focus:border-white/50"
+                    />
+                  </label>
+                </div>
+              )}
+              {error && <p role="alert" className="mt-4 font-sans text-sm text-white/70">{error}</p>}
+              <button type="submit" disabled={paying} className="mt-6 w-full bg-paper py-4 font-sans text-[13px] tracking-[0.25em] text-ink uppercase disabled:opacity-50">
+                {paying ? '…' : `Pay ${euro(total)}`}
+              </button>
+            </form>
           </>
         )}
       </Sheet>

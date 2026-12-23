@@ -16,6 +16,7 @@ export type MementoFormValues = {
   body: string
   date_label: string
   event_id: string
+  gallery_url: string
   visibility: 'public' | 'outer' | 'inner'
   is_visible: boolean
 }
@@ -27,6 +28,7 @@ const defaultValues: MementoFormValues = {
   body: '',
   date_label: '',
   event_id: '',
+  gallery_url: '',
   is_visible: true,
   visibility: 'outer',
 }
@@ -93,6 +95,7 @@ export function MementoForm({
       body: values.body || null,
       date_label: values.date_label || null,
       event_id: values.event_id || null,
+      gallery_url: values.gallery_url.trim() || null,
       is_visible: values.is_visible,
       visibility: values.visibility,
     }
@@ -243,6 +246,18 @@ export function MementoForm({
             </option>
           ))}
         </select>
+      </Field>
+
+      {/* External photo gallery link (e.g. Picdrop) */}
+      <Field label="Picdrop / Gallery link (optional)">
+        <input
+          type="url"
+          value={values.gallery_url}
+          onChange={(e) => set('gallery_url', e.target.value)}
+          placeholder="https://www.picdrop.com/..."
+          className={inputClass}
+        />
+        <span className="font-sans text-[13px] leading-relaxed text-mist">Paste Tim’s Picdrop share link here. Only Outer + Inner Circle members can click through.</span>
       </Field>
 
       <Field label="Audience">

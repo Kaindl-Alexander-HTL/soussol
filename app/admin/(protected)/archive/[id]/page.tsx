@@ -45,6 +45,7 @@ export default async function EditMementoPage({
           body: signedMemento.body ?? '',
           date_label: signedMemento.date_label ?? '',
           event_id: signedMemento.event_id ?? '',
+          gallery_url: signedMemento.gallery_url ?? '',
           is_visible: signedMemento.is_visible,
           visibility: signedMemento.visibility ?? 'outer',
         }}

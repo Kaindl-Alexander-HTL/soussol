@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { verifyCookie } from '@/lib/access-cookie'
 
-const MEMBER_ONLY = /^\/(shop|passwort)(\/|$)/
+const MEMBER_ONLY = /^\/passwort(\/|$)/
 
 export async function proxy(request: NextRequest) {
   if (MEMBER_ONLY.test(request.nextUrl.pathname)) {

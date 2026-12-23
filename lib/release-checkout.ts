@@ -26,7 +26,7 @@ export async function releaseMemberCheckouts(memberId: string) {
   await Promise.all((data ?? []).map((order) => releaseCheckout('shop_orders', order)))
 }
 
-// Ticket buyers have no account; knowing the random order id proves it is their own checkout.
+// Guests have no account; knowing the random order id proves it is their own checkout.
 export async function releaseTicketCheckout(orderId: string) {
   const { data } = await supabaseAdmin
     .from('ticket_orders')
@@ -36,4 +36,16 @@ export async function releaseTicketCheckout(orderId: string) {
     .not('stripe_checkout_session_id', 'is', null)
     .maybeSingle()
   if (data) await releaseCheckout('ticket_orders', data)
+}
+
+export async function releaseShopCheckout(orderId: string) {
+  const { data } = await supabaseAdmin
+    .from('shop_orders')
+    .select('id, stripe_checkout_session_id')
+    .eq('id', orderId)
+    .eq('status', 'pending')
+    .is('member_id', null)
+    .not('stripe_checkout_session_id', 'is', null)
+    .maybeSingle()
+  if (data) await releaseCheckout('shop_orders', data)
 }

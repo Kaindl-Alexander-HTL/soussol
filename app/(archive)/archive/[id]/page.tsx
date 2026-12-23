@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { MementoCard } from '@/components/MementoCard'
 import { getCurrentMember } from '@/lib/member'
-import { archiveVisibilities } from '@/lib/archive-access'
+import { archiveVisibilities, canOpenGalleryLink, safeGalleryUrl } from '@/lib/archive-access'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { readerGalleryMedia, readerMementoMedia } from '@/lib/archive-reader-media'
 import type { Memento } from '@/lib/types'
@@ -18,13 +18,14 @@ export default async function MementoDetailPage({
 }) {
   const { id } = await params
   const member = await getCurrentMember()
-  const visibilities = archiveVisibilities(member?.role ?? null)
+  const role = member?.role ?? null
+  const visibilities = archiveVisibilities(role)
   const supabase = supabaseAdmin
 
   const [{ data: memento }, { data: photos }] = await Promise.all([
     supabase
       .from('mementos')
-      .select('id, kind, image_url, caption, body, date_label, event_id, x, y, rotation, scale, z_index, is_visible, visibility')
+      .select('*')
       .eq('id', id)
       .eq('is_visible', true)
       .in('visibility', visibilities)
@@ -43,6 +44,8 @@ export default async function MementoDetailPage({
   const signedPhotos = readerGalleryMedia(id, photos ?? [])
 
   const hasGallery = signedPhotos.length > 0
+  const externalGalleryUrl = safeGalleryUrl(signedMemento.gallery_url)
+  const canOpenExternal = canOpenGalleryLink(role)
 
   return (
     <main className="min-h-screen bg-ink px-6 pb-32 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
@@ -64,6 +67,31 @@ export default async function MementoDetailPage({
           <p className="font-serif italic text-[clamp(1.1rem,2vw,1.4rem)] leading-relaxed text-paper/80">
             {memento.body}
           </p>
+        </div>
+      )}
+
+      {/* External Picdrop gallery — URL only sent to Outer + Inner Circle */}
+      {externalGalleryUrl && (
+        <div className="mx-auto mb-12 max-w-2xl">
+          {canOpenExternal ? (
+            <a
+              href={externalGalleryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-secondary group gap-3"
+            >
+              <span>Open photo gallery</span>
+              <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+            </a>
+          ) : (
+            <Link
+              href={`/enter?next=${encodeURIComponent(`/archive/${id}`)}`}
+              className="inline-flex min-h-11 items-center gap-3 font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-paper"
+            >
+              <span>Full photo gallery · Outer Circle</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          )}
         </div>
       )}
 

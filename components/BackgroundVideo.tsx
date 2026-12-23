@@ -14,6 +14,7 @@ function filmFor(portrait: boolean) {
 
 export function BackgroundVideo() {
   const ref = useRef<HTMLVideoElement>(null)
+  const userPaused = useRef(false)
   const [playing, setPlaying] = useState(false)
 
   // Rejected in iOS low power mode: the still image stays and the button offers to play.
@@ -40,8 +41,22 @@ export function BackgroundVideo() {
       if (video.getAttribute('poster') !== poster) video.poster = poster
     }
 
+    const restart = () => {
+      if (reduced || userPaused.current) return
+      if (video.readyState >= 1) video.currentTime = 0
+      play()
+    }
+
     syncPoster()
     if (!reduced) play()
+
+    const onVisibility = () => {
+      if (document.hidden) video.pause()
+      else restart()
+    }
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) restart()
+    }
 
     const onChange = () => {
       syncPoster()
@@ -59,8 +74,24 @@ export function BackgroundVideo() {
     }
 
     portrait.addEventListener('change', onChange)
-    return () => portrait.removeEventListener('change', onChange)
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('pageshow', onPageShow)
+    return () => {
+      portrait.removeEventListener('change', onChange)
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('pageshow', onPageShow)
+    }
   }, [])
+
+  function toggle() {
+    if (playing) {
+      userPaused.current = true
+      ref.current?.pause()
+    } else {
+      userPaused.current = false
+      play()
+    }
+  }
 
   return (
     <>
@@ -80,7 +111,7 @@ export function BackgroundVideo() {
       </div>
       <button
         type="button"
-        onClick={() => (playing ? ref.current?.pause() : play())}
+        onClick={toggle}
         aria-label={playing ? 'Pause background video' : 'Play background video'}
         className="fixed right-6 bottom-6 z-10 flex h-11 w-11 items-center justify-center text-smoke transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-paper sm:right-9"
       >

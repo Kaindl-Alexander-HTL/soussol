@@ -69,7 +69,10 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="max-w-5xl">
-      <h1 className="mb-8 font-serif italic text-3xl text-paper">Sales</h1>
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="font-serif italic text-3xl text-paper">Sales</h1>
+        <Link href="/admin/shop?tab=ledger" className="py-3 text-sm text-ash underline">In-person sales, expenses & Excel →</Link>
+      </div>
 
       <nav aria-label="Period" className="mb-10 flex flex-wrap gap-2">
         {RANGES.map((r) => (

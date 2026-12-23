@@ -26,53 +26,29 @@ export default async function LegalNoticePage() {
         {/* Site owner */}
         <section className="space-y-3">
           <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
-            Site owner & operator
+            Media owner, operator & seller
           </h2>
           <p>
-            {LEGAL_ADDRESS.name}<br />
+            {LEGAL_ADDRESS.name} · Sole proprietor trading as SOUS SOL<br />
             {LEGAL_ADDRESS.street}<br />
             {LEGAL_ADDRESS.postalCode} {LEGAL_ADDRESS.city}<br />
             {LEGAL_ADDRESS.country}
           </p>
+          <p>Phone: <a className="underline" href={`tel:${LEGAL_ADDRESS.phone.replaceAll(' ', '')}`}>{LEGAL_ADDRESS.phone}</a></p>
+          <p>Trade authority: <a className="underline" href="https://www.puchenau.at/Bezirkshauptmannschaft_Urfahr-Umgebung">Bezirkshauptmannschaft Urfahr-Umgebung</a>, Linz</p>
+          <p>Chamber membership: Wirtschaftskammer Oberösterreich · Austria</p>
+          <p>Business reference (Geschäftszahl): {LEGAL_ADDRESS.fileNumber}</p>
           {contactEmail && <p>
             Email: <a href={`mailto:${contactEmail}`} className="text-spark underline underline-offset-2">{contactEmail}</a>
           </p>}
         </section>
 
-        {/* Art des Mediums */}
         <section className="space-y-3">
-          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
-            Nature of this website
-          </h2>
-          <p>
-            SOUS SOL is a private initiative, not a registered association, company, or
-            commercial offering. This website supports communication within a sports community
-            in Linz.
-          </p>
+          <h2 className="text-[12px] tracking-[0.3em] text-mist uppercase">Business and editorial purpose</h2>
+          <p>Tim Tanzer operates SOUS SOL as an Austrian sole proprietorship. This site documents the Linz sports community, organises events and offers event tickets and clothing for sale.</p>
+          <p>Applicable trade rules include the Austrian <a className="underline" href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10007517">Gewerbeordnung 1994</a>.</p>
+          <p><Link className="underline" href="/shop/withdraw">Shop terms and withdrawal</Link> · <Link className="underline" href="/datenschutz">Privacy policy</Link></p>
         </section>
-
-        {/* ECG */}
-        <section className="space-y-3">
-          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
-            Editorial purpose
-          </h2>
-          <p>
-            Documenting and organising sports events for a private community. No commercial
-            purpose.
-          </p>
-        </section>
-
-        {/* Haftung */}
-        <section className="space-y-3">
-          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
-            External links
-          </h2>
-          <p>
-            Despite careful review, we accept no liability for the content of external links.
-            The operators of linked websites are solely responsible for their content.
-          </p>
-        </section>
-
       </div>
     </main>
   )

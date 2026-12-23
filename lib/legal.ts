@@ -2,6 +2,8 @@ import type { SettingsMap } from '@/lib/settings'
 
 export const LEGAL_ADDRESS = {
   name: 'Tim Tanzer',
+  phone: '+43 677 62514667',
+  fileNumber: '1055852',
   street: 'Großambergstraße 31a',
   postalCode: '4048',
   city: 'Puchenau',

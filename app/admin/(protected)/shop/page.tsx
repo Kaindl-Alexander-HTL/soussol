@@ -1,3 +1,4 @@
+import { ShopLedger } from '@/components/admin/ShopLedger'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -11,17 +12,19 @@ export const metadata: Metadata = { title: 'Shop — SOUS SOL Admin' }
 
 
 export default async function ShopAdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const tab = (await searchParams).tab === 'orders' ? 'orders' : 'products'
+  const requested = (await searchParams).tab
+  const tab = requested === 'orders' || requested === 'ledger' ? requested : 'products'
   const supabase = await getAdminClient()
   if (!supabase) redirect('/admin/login')
 
-  const [products, { data: orders }] = await Promise.all([
+  const [products, { data: orders }, ledger] = await Promise.all([
     loadShopProducts(),
     supabase
       .from('shop_orders')
-      .select('id, buyer_name, buyer_email, total_amount_cents, status, created_at, shop_order_items(quantity, product_variants(label, products(name)))')
+      .select('id, buyer_name, stripe_checkout_session_id, total_amount_cents, status, created_at, shop_order_items(quantity, product_variants(label, products(name)))')
       .in('status', ['paid', 'picked_up'])
       .order('created_at', { ascending: false }),
+    tab === 'ledger' ? supabase.from('sales_ledger').select('*').order('recorded_at', { ascending: false }).order('line_id').limit(50) : null,
   ])
 
   const open = (orders ?? []).filter((o) => o.status === 'paid')
@@ -36,8 +39,7 @@ export default async function ShopAdminPage({ searchParams }: { searchParams: Pr
         <Link href="/admin/shop/preview" className="inline-flex min-h-11 items-center font-sans text-[13px] tracking-[0.2em] text-ash uppercase hover:text-paper">Preview shop →</Link>
       </div>
 
-      {/* What we sell vs. what customers bought — two separate tabs. */}
-      <nav aria-label="Shop sections" className="mb-10 flex gap-8 border-b border-white/10">
+      <nav aria-label="Shop sections" className="mb-10 flex flex-wrap gap-x-6 border-b border-white/10">
         <Link href="/admin/shop" aria-current={tab === 'products' ? 'page' : undefined} className={tabClass(tab === 'products')}>
           Products <span className="text-smoke">{products.length}</span>
         </Link>
@@ -45,7 +47,19 @@ export default async function ShopAdminPage({ searchParams }: { searchParams: Pr
           Customer orders
           {open.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-paper px-1.5 text-[11px] tracking-normal text-ink">{open.length}</span>}
         </Link>
+        <Link href="/admin/shop?tab=ledger" aria-current={tab === 'ledger' ? 'page' : undefined} className={tabClass(tab === 'ledger')}>In person & ledger</Link>
       </nav>
+
+      {ledger && (ledger.error ? <p>Ledger unavailable. Check the shop ledger migration.</p> : <>
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5">
+          <p className="max-w-md text-sm text-ash">All shop sales, tickets and manual entries. Changes in Excel stay in your downloaded copy.</p>
+          <a className="inline-flex min-h-11 items-center border border-white/40 px-4 text-sm text-paper" href="/api/admin/shop/ledger/export" download>Export Excel · All time ↓</a>
+        </div>
+        <ShopLedger today={formatVienna(new Date().toISOString(), 'yyyy-MM-dd')} entries={ledger.data}
+          pieces={products.filter(p => p.status === 'live').map(p => ({
+            name: p.name, price: p.price_cents, sizes: p.variants.filter(v => v.is_active),
+          })).filter(p => p.sizes.length)} />
+      </>)}
 
       {tab === 'products' && (
       <section>
@@ -77,7 +91,7 @@ export default async function ShopAdminPage({ searchParams }: { searchParams: Pr
                   </ul>
                 </div>
                 <span className="font-sans text-[13px] text-mist">{(order.total_amount_cents / 100).toFixed(2).replace('.', ',')} € · {formatVienna(order.created_at, 'dd.MM.')}</span>
-                <PickupButton orderId={order.id} pickedUp={order.status === 'picked_up'} />
+                {order.stripe_checkout_session_id && <PickupButton orderId={order.id} pickedUp={order.status === 'picked_up'} />}
               </div>
             ))}
           </div>

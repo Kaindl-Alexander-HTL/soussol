@@ -23,6 +23,7 @@ export async function PATCH(request: NextRequest) {
     .from('shop_orders')
     .update(picked_up ? { status: 'picked_up', picked_up_at: new Date().toISOString() } : { status: 'paid', picked_up_at: null })
     .eq('id', id)
+    .not('stripe_checkout_session_id', 'is', null)
     .eq('status', picked_up ? 'paid' : 'picked_up')
     .select('id, status')
     .maybeSingle()

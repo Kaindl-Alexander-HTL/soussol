@@ -32,3 +32,19 @@ test('legal pages read contact_email past the anon settings allowlist', () => {
     assert.doesNotMatch(source, /getSettings\(\[\s*'contact_email'/)
   }
 })
+
+test('legal notice identifies the sole proprietor without a commercial register suffix', () => {
+  const page = readFileSync(new URL('../app/impressum/page.tsx', import.meta.url), 'utf8')
+  assert.match(page, /sole proprietorship/)
+  assert.doesNotMatch(page, /e\.U\.|private initiative|No commercial/)
+  assert.match(page, /LEGAL_ADDRESS.phone/)
+  assert.match(page, /LEGAL_ADDRESS.fileNumber/)
+})
+
+test('shop has a public withdrawal route and a separate confirmation step', () => {
+  const shop = readFileSync(new URL('../components/ShopView.tsx', import.meta.url), 'utf8')
+  const form = readFileSync(new URL('../components/WithdrawalForm.tsx', import.meta.url), 'utf8')
+  assert.match(shop, /href="\/shop\/withdraw"/)
+  assert.match(form, /Confirm withdrawal/)
+  assert.match(form, /if \(!review\) return setReview\(true\)/)
+})

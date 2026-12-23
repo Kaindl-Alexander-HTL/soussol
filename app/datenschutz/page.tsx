@@ -29,7 +29,7 @@ export default async function PrivacyPolicyPage() {
             Data controller
           </h2>
           <p>
-            {LEGAL_ADDRESS.name}<br />
+            {LEGAL_ADDRESS.name}, sole proprietor trading as SOUS SOL<br />
             {LEGAL_ADDRESS.street}, {LEGAL_ADDRESS.postalCode} {LEGAL_ADDRESS.city}<br />
             {contactEmail && <>Email: <a href={`mailto:${contactEmail}`} className="text-spark underline underline-offset-2">{contactEmail}</a></>}
           </p>
@@ -45,7 +45,7 @@ export default async function PrivacyPolicyPage() {
             Data we process
           </h2>
           <p>
-            We only collect data you actively provide. When you register for an event, we store:
+            When you register for an event, we store:
           </p>
           <ul className="space-y-1 pl-4">
             <li className="list-disc list-outside text-ash">
@@ -66,52 +66,20 @@ export default async function PrivacyPolicyPage() {
           </p>
         </section>
 
-        {/* Zweck */}
         <section className="space-y-3">
-          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
-            Purpose of processing
-          </h2>
-          <p>
-            We use this data solely to organise the relevant event (participant list and capacity
-            planning). We do not share it with third parties or use it for advertising.
-          </p>
-          <p>
-            Legal basis: legitimate interest under Art. 6(1)(f) GDPR (internal event organisation).
-          </p>
+          <h2 className="text-[12px] tracking-[0.3em] text-mist uppercase">Membership, events and orders</h2>
+          <p>We use application and account information to manage access, and event details to coordinate attendance and waiting lists. Our legitimate interests include running the community and protecting accounts against abuse (Art. 6(1)(f) GDPR).</p>
+          <p>For online purchases we need your name and email to process orders, send tickets or pickup details, and handle returns. We record items, sizes, quantities, prices, payment references, status and collection. Without the required details we cannot complete an online order. This processing is necessary for the contract and related requests (Art. 6(1)(b) GDPR).</p>
+          <p>Stripe processes online payments. Resend delivers transactional email, including order and withdrawal confirmations. Admins can record sales in person without customer contact details. Accounting exports contain transaction details and any notes entered by admins.</p>
+          <p>Event photos may appear in the archive. Contact us to request removal. Opening an external Picdrop gallery connects your browser to Picdrop, which receives connection data such as your IP address.</p>
         </section>
-
-        {/* Speicherdauer */}
         <section className="space-y-3">
-          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
-            Retention period
-          </h2>
-          <p>
-            Registration data is deleted after the event and an additional 30-day period.
-          </p>
+          <h2 className="text-[12px] tracking-[0.3em] text-mist uppercase">Retention</h2>
+          <p>Event and application records are needed for coordination, follow-up and handling disputes. Account data is used for the duration of membership. Deleting your account does not erase records needed to meet legal obligations (Art. 6(1)(c) GDPR). Austrian accounting records are generally kept for seven years from the end of the relevant calendar year, longer if required for pending proceedings.</p>
         </section>
-
-        {/* Cookies */}
         <section className="space-y-3">
-          <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
-            Cookies
-          </h2>
-          <p>
-            This website uses exactly two types of cookies:
-          </p>
-          <ul className="space-y-2 pl-4">
-            <li className="list-disc list-outside text-ash">
-              <span className="text-spark">sous_pass</span> — a technically necessary access
-              cookie. It contains a signed access code and enables access to the protected area.
-              It contains no personal data and expires with the access code.
-            </li>
-            <li className="list-disc list-outside text-ash">
-              <span className="text-spark">Supabase Auth cookie</span> — used only in the admin
-              area for Tim to maintain the login session.
-            </li>
-          </ul>
-          <p>
-            We do not show a cookie banner because we use no tracking, analytics, or advertising cookies.
-          </p>
+          <h2 className="text-[12px] tracking-[0.3em] text-mist uppercase">Cookies and local storage</h2>
+          <p>The sous_pass cookie contains a signed member identifier and session version for up to one year. Password recovery uses sous_reset for up to 15 minutes. Supabase cookies maintain admin sessions. Your browser stores the shopping cart and checkout reference locally to restore the cart and handle interrupted payments.</p>
         </section>
 
         {/* Hosting */}
@@ -150,7 +118,7 @@ export default async function PrivacyPolicyPage() {
           </h2>
           <p>
             You have the right to access, correct, delete, restrict processing of, and receive
-            your data (Arts. 15–20 GDPR). Contact{' '}
+            your data (Arts. 15–20 GDPR). You may object to processing based on legitimate interests for reasons relating to your particular situation (Art. 21 GDPR). Contact{' '}
             {contactEmail ? <><a href={`mailto:${contactEmail}`} className="text-spark underline underline-offset-2">{contactEmail}</a>.</> : 'SOUS SOL directly.'}
           </p>
           <p>

@@ -1,3 +1,5 @@
+import { getLegalContactEmail } from '@/lib/legal-contact'
+import { shopTerms } from '@/lib/shop-terms'
 import { Resend } from 'resend'
 import { formatVienna } from '@/lib/date-time'
 import { adminEmails } from '@/lib/admin-emails'
@@ -441,7 +443,8 @@ export async function sendShopOrderConfirmation(params: ShopOrderEmailParams) {
     `Order number: ${orderNumber}`,
     'Pick up at the next SOUS SOL event — just show this number.',
     '',
-    'See you there.',
+    'Withdraw from contract: https://www.soussol-archive.com/shop/withdraw',
+    ...shopTerms(await getLegalContactEmail().catch(() => null)).flatMap(([title, body]) => ['', title, body]),
   ].join('\n')
 
   await send({
@@ -470,4 +473,21 @@ export async function sendShopSaleNotification(params: ShopOrderEmailParams) {
       `Amount:   ${amountStr} €`,
     ].join('\n'),
   })
+}
+
+export async function receiveWithdrawal(name: string, reference: string, email: string, received: string) {
+  const from = 'SOUS SOL <noreply@soussol-archive.com>'
+  const text = [
+    'I withdraw from the following purchase contract.',
+    `Order or goods: ${reference}`, `Name: ${name}`, `Email: ${email}`,
+    `Received: ${formatVienna(received, 'dd MMM yyyy HH:mm:ss XXX')} (Vienna)`,
+  ].join('\n')
+  await send({ from, to: adminRecipients(), subject: 'SOUS SOL · Withdrawal notice', text })
+  try {
+    await send({ from, to: email, subject: 'SOUS SOL · Withdrawal received',
+      text: 'We received your notice. This confirms receipt only.\n\n' + text })
+    return true
+  } catch {
+    return false
+  }
 }

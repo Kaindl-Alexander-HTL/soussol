@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import Image from 'next/image'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { errorMessage } from '@/lib/form-error'
 import { isSoldOut } from '@/lib/shop'
@@ -155,9 +156,14 @@ export function ShopView({ products, notice, paidOrderIds = [], isGuest = false,
     <MotionConfig reducedMotion="user">
     <div className="flex min-h-screen flex-col pt-32 sm:pt-40 pb-40">
       <header className="px-6 text-center">
-        <p className="font-sans text-[12px] tracking-[0.4em] text-smoke uppercase">Members Shop</p>
+        <p className="font-sans text-[12px] tracking-[0.4em] text-smoke uppercase">SOUS SOL Shop</p>
         <h1 className="mt-4 font-serif italic text-5xl text-paper sm:text-6xl">Take your pick.</h1>
         <p className="mt-4 font-sans text-sm text-smoke">Pickup at the next SOUS SOL event.</p>
+        <nav className="mt-3 flex flex-wrap items-center justify-center gap-x-5 text-sm text-ash underline underline-offset-4">
+          <Link className="py-3" href="/shop/withdraw">Withdraw from contract</Link>
+          <Link className="py-3" href="/impressum">Legal notice</Link>
+          <Link className="py-3" href="/datenschutz">Privacy</Link>
+        </nav>
       </header>
 
       {paid && (
@@ -265,6 +271,7 @@ export function ShopView({ products, notice, paidOrderIds = [], isGuest = false,
                 <span className="font-sans text-lg text-paper">{euro(total)}</span>
               </div>
               <p className="mt-3 font-sans text-[13px] text-smoke">Pick up at the next SOUS SOL event. No shipping.</p>
+              <p className="mt-2 text-sm text-ash">Sold by Tim Tanzer · Final prices in EUR. <Link className="underline" href="/shop/withdraw#terms">Terms, warranty and returns</Link> · <Link className="underline" href="/datenschutz">Privacy</Link></p>
               {isGuest && (
                 <div className="mt-5 flex flex-col gap-4">
                   <label className="flex flex-col gap-1.5">

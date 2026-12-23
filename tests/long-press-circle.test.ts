@@ -10,6 +10,7 @@ test('long-press control prevents mobile selection and callouts', () => {
   assert.match(component, /no-touch-selection/)
   assert.match(component, /onContextMenu=/)
   assert.match(component, /touchAction:\s*'none'/)
+  assert.match(component, /addEventListener\('touchstart'.*passive:\s*false/)
   assert.match(styles, /user-select:\s*none/)
   assert.match(styles, /-webkit-user-select:\s*none/)
   assert.match(styles, /-webkit-touch-callout:\s*none/)

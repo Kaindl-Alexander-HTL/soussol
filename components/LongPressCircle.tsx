@@ -17,6 +17,7 @@ type Phase = 'idle' | 'holding' | 'inking'
 export function LongPressCircle({ href = '/apply' }: { href?: string }) {
   const router = useRouter()
   const [phase, setPhase] = useState<Phase>('idle')
+  const btnRef = useRef<HTMLButtonElement>(null)
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const navTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -27,8 +28,36 @@ export function LongPressCircle({ href = '/apply' }: { href?: string }) {
     }
   }, [])
 
-  function begin() {
+  // iOS WebKit still triggers native long-press text selection (blue full-screen highlight)
+  // unless touchstart is cancelled in a non-passive listener on the button itself.
+  useEffect(() => {
+    const el = btnRef.current
+    if (!el) return
+    const stopTouch = (event: TouchEvent) => { event.preventDefault() }
+    el.addEventListener('touchstart', stopTouch, { passive: false })
+    return () => el.removeEventListener('touchstart', stopTouch)
+  }, [])
+
+  const active = phase !== 'idle'
+
+  useEffect(() => {
+    if (!active) return
+    const root = document.documentElement
+    const stopSelect = (event: Event) => event.preventDefault()
+    root.classList.add('no-touch-selection')
+    window.getSelection()?.removeAllRanges()
+    document.addEventListener('selectstart', stopSelect)
+    return () => {
+      root.classList.remove('no-touch-selection')
+      document.removeEventListener('selectstart', stopSelect)
+    }
+  }, [active])
+
+  function begin(event: React.PointerEvent<HTMLButtonElement>) {
     if (phase === 'inking') return
+    event.preventDefault()
+    window.getSelection()?.removeAllRanges()
+    try { event.currentTarget.setPointerCapture(event.pointerId) } catch {}
     // Warm the target while the user holds, so the ink screen doesn't wait on the server.
     router.prefetch(href)
     setPhase('holding')
@@ -48,7 +77,6 @@ export function LongPressCircle({ href = '/apply' }: { href?: string }) {
     setPhase('idle')
   }
 
-  const active = phase !== 'idle'
   // Radius 300px * scale 9 = 2700px — covers every viewport up to 4K using GPU transform instead of clip-path repaint.
   // Anchored to the button's center: bottom-right thumb zone on phones, top-right on desktop.
   const circlePos = 'absolute right-14 bottom-[5.25rem] -mr-[300px] -mb-[300px] h-[600px] w-[600px] rounded-full will-change-transform sm:bottom-auto sm:top-[4.25rem] sm:right-[4.25rem] sm:mb-0 sm:-mt-[300px]'
@@ -56,6 +84,7 @@ export function LongPressCircle({ href = '/apply' }: { href?: string }) {
   return (
     <>
       <button
+        ref={btnRef}
         type="button"
         aria-label="Hold to apply"
         onPointerDown={begin}
@@ -66,7 +95,7 @@ export function LongPressCircle({ href = '/apply' }: { href?: string }) {
         className={`no-touch-selection group fixed right-6 bottom-[3.25rem] z-50 flex h-16 w-16 items-center justify-center rounded-full outline-none transition-colors duration-300 sm:bottom-auto sm:right-9 sm:top-9 ${
           active ? 'text-ink' : 'text-paper'
         }`}
-        style={{ touchAction: 'none' }}
+        style={{ touchAction: 'none', WebkitTapHighlightColor: 'transparent' }}
       >
         {/* Skalierung beim Halten (getrennt von der Rotation) */}
         <span

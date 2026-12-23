@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState, useTransition } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { parseEuro } from '@/lib/money'
 import type { LedgerRow } from '@/lib/ledger-export'
@@ -8,17 +9,17 @@ import type { LedgerRow } from '@/lib/ledger-export'
 const input = 'mt-1 block min-h-11 w-full border-b border-white/30 bg-ink px-1 text-base text-paper focus:border-paper'
 const button = 'min-h-11 border border-paper bg-paper px-5 text-sm text-ink disabled:opacity-40'
 const euro = (cents: number) => (cents / 100).toLocaleString('de-AT', { style: 'currency', currency: 'EUR' })
-type Piece = { name: string; price: number; sizes: { id: string; label: string; remaining: number | null }[] }
+type Piece = { id: string; status: string; name: string; price: number; sizes: { id: string; label: string; remaining: number | null }[] }
 
 export function ShopLedger({ pieces, entries, today }: { pieces: Piece[]; entries: LedgerRow[]; today: string }) {
   const router = useRouter()
   const [pending, refresh] = useTransition()
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
-  const [index, setIndex] = useState(0)
+  const [productId, setProductId] = useState('')
   const request = useRef({ key: '', id: '' })
   const busy = saving || pending
-  const piece = pieces[index] ?? pieces[0]
+  const piece = pieces.find(p => p.id === productId)
 
   async function save(payload: object, success: string) {
     if (busy) return false
@@ -52,8 +53,16 @@ export function ShopLedger({ pieces, entries, today }: { pieces: Piece[]; entrie
       <div>
         <h2 className="mb-2 font-serif text-2xl italic text-paper">Sold in person</h2>
         <p>Already paid and handed over. Each tap records one sale at the shop price. No charge is made.</p>
-        {!piece ? <p className="mt-5">Add a live product with an active size first.</p> :
-          <form key={piece.name + index} className="mt-4 space-y-4" onSubmit={async e => {
+        <label className="mt-4 block">Product
+          <select className={input} value={piece?.id ?? ''} disabled={busy || !pieces.length} onChange={e => setProductId(e.target.value)}>
+            <option value="">{pieces.length ? 'Choose a product' : 'No products yet'}</option>
+            {pieces.map(p => <option key={p.id} value={p.id}>{p.name} · {euro(p.price)} · {p.status}</option>)}
+          </select>
+        </label>
+        {!pieces.length && <Link className="block py-4 underline" href="/admin/shop">Add a product →</Link>}
+        {piece && (piece.status === 'sold_out' || !piece.sizes.length ?
+          <p className="mt-4">{piece.status === 'sold_out' ? 'Marked as sold out.' : 'Add or activate a size first.'} <Link className="underline" href="/admin/shop">Manage products →</Link></p> :
+          <form key={piece.id} className="mt-4 space-y-4" onSubmit={async e => {
             e.preventDefault()
             const form = e.currentTarget
             const submitter = (e.nativeEvent as SubmitEvent).submitter
@@ -65,9 +74,7 @@ export function ShopLedger({ pieces, entries, today }: { pieces: Piece[]; entrie
               (form.elements.namedItem('note') as HTMLInputElement).value = ''
             }
           }}>
-            <label className="block">Product<select className={input} value={pieces.indexOf(piece)} disabled={busy} onChange={e => setIndex(Number(e.target.value))}>
-              {pieces.map((p, i) => <option key={i} value={i}>{p.name} · {euro(p.price)}</option>)}
-            </select></label>
+            {piece.status !== 'live' && <p>In-person only. Recording a sale keeps the current online status.</p>}
             <label className="block">Paid by<select name="method" className={input} disabled={busy}>
               <option>Cash</option><option>Stripe</option><option>Other</option>
             </select></label>
@@ -77,7 +84,7 @@ export function ShopLedger({ pieces, entries, today }: { pieces: Piece[]; entrie
               <span className="break-all">{s.label} · {s.remaining === null ? 'unlimited' : s.remaining + ' left'}</span>
               <button name="variant" value={s.id} disabled={busy || s.remaining === 0} className={button} aria-label={`Record one ${piece.name}, ${s.label}`}>+1 sold</button>
             </div>)}
-          </form>}
+          </form>)}
       </div>
       <div>
         <h2 className="mb-2 font-serif text-2xl italic text-paper">Other income & expenses</h2>

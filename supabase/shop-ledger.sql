@@ -22,16 +22,31 @@ grant select,insert,update on ledger_entries to service_role;
 create or replace function record_counter_sale(
   p_id uuid, p_variant uuid, p_price integer, p_method text, p_note text
 ) returns void language plpgsql security invoker set search_path = public as $$
-declare total integer;
+declare
+  v_size product_variants%rowtype;
+  v_product products%rowtype;
+  v_reserved bigint;
 begin
   if p_method is null or p_method not in ('Cash','Stripe','Other') or length(p_note)>500 then
     raise exception 'shop:invalid_sale';
   end if;
-  total := reserve_guest_shop_order(p_id, 'In person · ' || p_method, 'counter@shop.invalid',
-    jsonb_build_array(jsonb_build_object('variant_id',p_variant,'quantity',1)));
-  if total is distinct from p_price then raise exception 'shop:price_changed'; end if;
-  update shop_orders set status='picked_up', picked_up_at=now(),
-    in_person_method=p_method, sale_note=p_note where id=p_id;
+  -- Only admins can log offline sales of unpublished products. Online checkout
+  -- still requires a live product and locks the same size before counting stock.
+  select * into v_size from product_variants where id=p_variant for update;
+  if not found or not v_size.is_active then raise exception 'shop:unavailable'; end if;
+  select * into v_product from products where id=v_size.product_id for share;
+  if not found or v_product.status='sold_out' then raise exception 'shop:unavailable'; end if;
+  if v_product.price_cents is distinct from p_price then raise exception 'shop:price_changed'; end if;
+  if v_size.stock is not null then
+    select coalesce(sum(i.quantity),0) into v_reserved
+      from shop_order_items i join shop_orders o on o.id=i.order_id
+      where i.variant_id=p_variant and o.status in ('pending','paid','picked_up');
+    if v_reserved >= v_size.stock then raise exception 'shop:sold_out'; end if;
+  end if;
+  insert into shop_orders(id,buyer_name,buyer_email,total_amount_cents,status,picked_up_at,in_person_method,sale_note)
+    values(p_id,'In person · ' || p_method,'counter@shop.invalid',v_product.price_cents,'picked_up',now(),p_method,p_note);
+  insert into shop_order_items(order_id,variant_id,quantity,unit_price_cents)
+    values(p_id,p_variant,1,v_product.price_cents);
 end;
 $$;
 revoke all on function record_counter_sale(uuid,uuid,integer,text,text) from public,anon,authenticated;

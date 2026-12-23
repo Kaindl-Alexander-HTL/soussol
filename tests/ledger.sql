@@ -11,7 +11,14 @@ begin
     perform record_counter_sale(sale,v,2000,'Cash','note');
     raise exception 'stale price accepted';
   exception when others then if sqlerrm <> 'shop:price_changed' then raise; end if; end;
+  update products set status='draft' where id=p;
+  begin
+    perform reserve_guest_shop_order(gen_random_uuid(),'Test','test@example.org',cart);
+    raise exception 'draft available online';
+  exception when others then if sqlerrm <> 'shop:unavailable' then raise; end if; end;
   perform record_counter_sale(sale,v,2500,'Cash','note');
+  assert (select status='draft' from products where id=p);
+  update products set status='live' where id=p;
   assert (select count(*)=1 from sales_ledger where reference=sale and amount_cents=2500 and note='note');
   begin
     perform reserve_guest_shop_order(gen_random_uuid(),'Test','test@example.org',cart);

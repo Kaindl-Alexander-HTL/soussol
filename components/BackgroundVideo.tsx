@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 
 // Homepage film behind the text. Started from code instead of `autoPlay`, so visitors who asked
 // for reduced motion only get the still image and never download the video.
+const portraitQuery = '(orientation: portrait)'
+
 export function BackgroundVideo() {
   const ref = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
@@ -12,7 +14,17 @@ export function BackgroundVideo() {
   const play = () => void ref.current?.play().catch(() => {})
 
   useEffect(() => {
+    const video = ref.current
+    if (!video) return
+    const portrait = window.matchMedia(portraitQuery)
+    const switchFilm = () => {
+      const resume = !video.paused
+      video.load()
+      if (resume) play()
+    }
+    portrait.addEventListener('change', switchFilm)
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) play()
+    return () => portrait.removeEventListener('change', switchFilm)
   }, [])
 
   return (
@@ -20,7 +32,6 @@ export function BackgroundVideo() {
       <div className="fixed inset-0 bg-ink" aria-hidden="true">
         <video
           ref={ref}
-          src="/home.mp4"
           poster="/home.jpg"
           muted
           loop
@@ -29,8 +40,11 @@ export function BackgroundVideo() {
           tabIndex={-1}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
-          className="h-full w-full object-contain opacity-[0.34] sm:object-cover"
-        />
+          className="h-full w-full object-cover opacity-[0.34]"
+        >
+          <source media={portraitQuery} src="/home-portrait.mp4" type="video/mp4" />
+          <source src="/home.mp4" type="video/mp4" />
+        </video>
         <div className="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/20 to-ink/90" />
       </div>
       <button

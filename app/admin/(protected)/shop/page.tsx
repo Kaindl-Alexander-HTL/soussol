@@ -56,9 +56,10 @@ export default async function ShopAdminPage({ searchParams }: { searchParams: Pr
           <a className="inline-flex min-h-11 items-center border border-white/40 px-4 text-sm text-paper" href="/api/admin/shop/ledger/export" download>Export Excel · All time ↓</a>
         </div>
         <ShopLedger today={formatVienna(new Date().toISOString(), 'yyyy-MM-dd')} entries={ledger.data}
-          pieces={products.filter(p => p.status === 'live').map(p => ({
-            name: p.name, price: p.price_cents, sizes: p.variants.filter(v => v.is_active),
-          })).filter(p => p.sizes.length)} />
+          pieces={products.map(p => ({
+            id: p.id, name: p.name, status: p.status, price: p.price_cents,
+            sizes: p.variants.filter(v => v.is_active),
+          }))} />
       </>)}
 
       {tab === 'products' && (

@@ -3,7 +3,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { redirect } from 'next/navigation'
 import { getAdminClient } from '@/lib/admin'
-import { signMementoMedia } from '@/lib/archive-media'
+import { signMementoPreviews } from '@/lib/archive-media'
 
 export const metadata: Metadata = { title: 'Archive — SOUS SOL Admin' }
 
@@ -25,7 +25,7 @@ export default async function AdminArchivePage() {
     .select('id, kind, caption, date_label, image_url, is_visible, visibility, created_at')
     .order('created_at', { ascending: false })
 
-  const signedMementos = await signMementoMedia(mementos ?? [])
+  const signedMementos = await signMementoPreviews(mementos ?? [])
 
   return (
     <div>
@@ -51,7 +51,7 @@ export default async function AdminArchivePage() {
         <p className="font-sans text-sm text-mist">No mementos yet.</p>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {signedMementos.map((m) => (
+          {signedMementos.map((m, index) => (
             <Link
               key={m.id}
               href={`/admin/archive/${m.id}`}
@@ -66,6 +66,7 @@ export default async function AdminArchivePage() {
                     alt={m.caption ?? ''}
                     fill
                     className="object-cover grayscale transition-all duration-500 group-hover:grayscale-0"
+                    loading={index < 5 ? 'eager' : 'lazy'}
                     unoptimized
                   />
                 ) : (

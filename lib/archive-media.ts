@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { displayPath, thumbPath } from '@/lib/display-image'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 
 const BUCKET = 'mementos'
@@ -78,6 +79,17 @@ function resolvedUrl(value: string | null, urls: Map<string, string>): string | 
 export async function signMementoMedia<T extends { image_url: string | null }>(rows: T[]): Promise<T[]> {
   const urls = await signedUrlMap(rows.map((row) => row.image_url))
   return rows.map((row) => ({ ...row, image_url: resolvedUrl(row.image_url, urls) }))
+}
+
+// Resolve small copies in one storage request. Older uploads may only have an original.
+export async function signMementoPreviews<T extends { image_url: string | null }>(rows: T[]): Promise<T[]> {
+  const paths = rows.map(row => archiveObjectPath(row.image_url))
+  const urls = await signedUrlMap(paths.flatMap(path => path ? [thumbPath(path), displayPath(path), path] : []))
+  return rows.map((row, i) => {
+    const path = paths[i]
+    const preview = path ? urls.get(thumbPath(path)) ?? urls.get(displayPath(path)) : null
+    return { ...row, image_url: preview ?? resolvedUrl(row.image_url, urls) }
+  })
 }
 
 export async function signGalleryMedia<T extends { url: string }>(rows: T[]): Promise<T[]> {

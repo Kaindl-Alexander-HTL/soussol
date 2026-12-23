@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getAdminClient } from '@/lib/admin'
-import { signMementoMedia } from '@/lib/archive-media'
+import { signMementoPreviews } from '@/lib/archive-media'
 import { AdminCanvas } from '@/components/admin/AdminCanvas'
 import type { Memento } from '@/lib/types'
 
@@ -22,7 +22,7 @@ export default async function AdminCanvasPage() {
       .select('id, from_memento_id, to_memento_id'),
   ])
 
-  const mementos = await signMementoMedia((data ?? []) as Memento[])
+  const mementos = await signMementoPreviews((data ?? []) as Memento[])
   const connections = connData ?? []
 
   if (!mementos.length) {

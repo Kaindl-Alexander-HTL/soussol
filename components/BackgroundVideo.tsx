@@ -2,29 +2,64 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-// Homepage film behind the text. Started from code instead of `autoPlay`, so visitors who asked
-// for reduced motion only get the still image and never download the video.
-const portraitQuery = '(orientation: portrait)'
+// Pick the portrait or landscape film in JS instead of `<source media>`, which Chrome ignores
+// on `<video>` and iOS Safari evaluates unreliably with `preload="none"`.
+const PORTRAIT_QUERY = '(orientation: portrait)'
+
+function filmFor(portrait: boolean) {
+  return portrait
+    ? { src: '/home-portrait.mp4', poster: '/home-portrait.jpg' }
+    : { src: '/home.mp4', poster: '/home.jpg' }
+}
 
 export function BackgroundVideo() {
   const ref = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
 
   // Rejected in iOS low power mode: the still image stays and the button offers to play.
-  const play = () => void ref.current?.play().catch(() => {})
+  const play = () => {
+    const video = ref.current
+    if (!video) return
+    const { src, poster } = filmFor(window.matchMedia(PORTRAIT_QUERY).matches)
+    if (video.getAttribute('poster') !== poster) video.poster = poster
+    if (video.getAttribute('src') !== src) {
+      video.src = src
+      video.load()
+    }
+    void video.play().catch(() => {})
+  }
 
   useEffect(() => {
     const video = ref.current
     if (!video) return
-    const portrait = window.matchMedia(portraitQuery)
-    const switchFilm = () => {
-      const resume = !video.paused
-      video.load()
-      if (resume) play()
+    const portrait = window.matchMedia(PORTRAIT_QUERY)
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    const syncPoster = () => {
+      const { poster } = filmFor(portrait.matches)
+      if (video.getAttribute('poster') !== poster) video.poster = poster
     }
-    portrait.addEventListener('change', switchFilm)
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) play()
-    return () => portrait.removeEventListener('change', switchFilm)
+
+    syncPoster()
+    if (!reduced) play()
+
+    const onChange = () => {
+      syncPoster()
+      if (!video.getAttribute('src')) return
+      const { src } = filmFor(portrait.matches)
+      if (video.getAttribute('src') === src) return
+      const time = video.currentTime
+      const wasPlaying = !video.paused
+      video.src = src
+      video.load()
+      if (time > 0) {
+        video.addEventListener('loadedmetadata', () => { video.currentTime = Math.min(time, video.duration || time) }, { once: true })
+      }
+      if (wasPlaying) void video.play().catch(() => {})
+    }
+
+    portrait.addEventListener('change', onChange)
+    return () => portrait.removeEventListener('change', onChange)
   }, [])
 
   return (
@@ -41,10 +76,7 @@ export function BackgroundVideo() {
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           className="h-full w-full object-cover opacity-[0.34]"
-        >
-          <source media={portraitQuery} src="/home-portrait.mp4" type="video/mp4" />
-          <source src="/home.mp4" type="video/mp4" />
-        </video>
+        />
         <div className="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/20 to-ink/90" />
       </div>
       <button

@@ -25,7 +25,7 @@ export function LandingPage({
   const footerDelay = enterDelay + 0.2
 
   return (
-    <main className="relative flex min-h-[max(100dvh,600px)] flex-col justify-between bg-ink px-6 pb-6 pt-10 sm:px-12 sm:pb-8 sm:pt-12 md:px-20 lg:px-32">
+    <main className="relative flex min-h-[max(100dvh,600px)] flex-col justify-between bg-ink px-6 pb-4 pt-8 sm:px-12 sm:pb-8 sm:pt-12 md:px-20 lg:px-32">
       <BackgroundVideo />
       <LongPressCircle href="/apply" />
 

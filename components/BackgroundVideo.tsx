@@ -113,7 +113,7 @@ export function BackgroundVideo() {
         type="button"
         onClick={toggle}
         aria-label={playing ? 'Pause background video' : 'Play background video'}
-        className="fixed right-6 bottom-6 z-10 flex h-11 w-11 items-center justify-center text-smoke transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-paper sm:right-9"
+        className="fixed top-5 right-4 z-10 flex h-11 w-11 items-center justify-center text-smoke transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-paper sm:top-auto sm:bottom-6 sm:right-9"
       >
         <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
           {playing ? <path d="M2 1h3v12H2zM9 1h3v12H9z" /> : <path d="M3 1l10 6-10 6z" />}

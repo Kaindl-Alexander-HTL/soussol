@@ -50,7 +50,8 @@ export function LongPressCircle({ href = '/apply' }: { href?: string }) {
 
   const active = phase !== 'idle'
   // Radius 300px * scale 9 = 2700px — covers every viewport up to 4K using GPU transform instead of clip-path repaint.
-  const circlePos = 'absolute right-14 top-14 -mr-[300px] -mt-[300px] h-[600px] w-[600px] rounded-full will-change-transform sm:right-[4.25rem] sm:top-[4.25rem]'
+  // Anchored to the button's center: bottom-right thumb zone on phones, top-right on desktop.
+  const circlePos = 'absolute right-14 bottom-[5.25rem] -mr-[300px] -mb-[300px] h-[600px] w-[600px] rounded-full will-change-transform sm:bottom-auto sm:top-[4.25rem] sm:right-[4.25rem] sm:mb-0 sm:-mt-[300px]'
 
   return (
     <>
@@ -62,7 +63,7 @@ export function LongPressCircle({ href = '/apply' }: { href?: string }) {
         onPointerLeave={cancel}
         onPointerCancel={cancel}
         onContextMenu={(event) => event.preventDefault()}
-        className={`no-touch-selection group fixed right-6 top-6 z-50 flex h-16 w-16 items-center justify-center rounded-full outline-none transition-colors duration-300 sm:right-9 sm:top-9 ${
+        className={`no-touch-selection group fixed right-6 bottom-[3.25rem] z-50 flex h-16 w-16 items-center justify-center rounded-full outline-none transition-colors duration-300 sm:bottom-auto sm:right-9 sm:top-9 ${
           active ? 'text-ink' : 'text-paper'
         }`}
         style={{ touchAction: 'none' }}

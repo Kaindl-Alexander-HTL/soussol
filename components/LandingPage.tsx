@@ -64,7 +64,7 @@ export function LandingPage({
       {/* Bottom zone — sits below the video's subtitle band */}
       <div className="relative mt-auto pt-6">
         <motion.div
-          className="flex flex-wrap items-center gap-x-10 gap-y-2"
+          className="flex flex-wrap items-center gap-x-8 gap-y-2 pr-20 sm:gap-x-10 sm:pr-0"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: enterDelay, ease }}
@@ -87,7 +87,7 @@ export function LandingPage({
         </motion.div>
 
         <motion.footer
-          className="mt-2 pr-10 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/10 pt-2"
+          className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/10 pt-2 sm:pr-10"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: footerDelay }}

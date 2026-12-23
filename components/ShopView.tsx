@@ -159,10 +159,10 @@ export function ShopView({ products, notice, paidOrderIds = [], isGuest = false,
         <p className="font-sans text-[12px] tracking-[0.4em] text-smoke uppercase">SOUS SOL Shop</p>
         <h1 className="mt-4 font-serif italic text-5xl text-paper sm:text-6xl">Take your pick.</h1>
         <p className="mt-4 font-sans text-sm text-smoke">Pickup at the next SOUS SOL event.</p>
-        <nav className="mt-3 flex flex-wrap items-center justify-center gap-x-5 text-sm text-ash underline underline-offset-4">
-          <Link className="py-3" href="/shop/withdraw">Withdraw from contract</Link>
-          <Link className="py-3" href="/impressum">Legal notice</Link>
-          <Link className="py-3" href="/datenschutz">Privacy</Link>
+        <nav className="mt-3 flex flex-wrap items-center justify-center gap-x-4 text-[11px] tracking-[0.12em] text-mist uppercase underline underline-offset-4">
+          <Link className="py-2 hover:text-paper" href="/shop/withdraw">Withdraw from contract</Link>
+          <Link className="py-2 hover:text-paper" href="/impressum">Legal notice</Link>
+          <Link className="py-2 hover:text-paper" href="/datenschutz">Privacy</Link>
         </nav>
       </header>
 

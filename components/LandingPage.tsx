@@ -87,21 +87,21 @@ export function LandingPage({
         </motion.div>
 
         <motion.footer
-          className="mt-3 pr-12 flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-white/10 pt-3"
+          className="mt-2 pr-10 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/10 pt-2"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: footerDelay }}
         >
-          <nav className="flex flex-wrap gap-x-6 gap-y-1" aria-label="Legal">
+          <nav className="flex flex-wrap gap-x-3.5 sm:gap-x-5 gap-y-0.5" aria-label="Legal">
             <Link
               href="/impressum"
-              className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-paper"
+              className="inline-flex items-center py-1.5 font-sans text-[9px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.2em] text-mist/80 uppercase transition-colors hover:text-paper"
             >
               Legal notice
             </Link>
             <Link
               href="/datenschutz"
-              className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-paper"
+              className="inline-flex items-center py-1.5 font-sans text-[9px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.2em] text-mist/80 uppercase transition-colors hover:text-paper"
             >
               Privacy
             </Link>
@@ -110,7 +110,7 @@ export function LandingPage({
                 href={stravaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-paper"
+                className="inline-flex items-center py-1.5 font-sans text-[9px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.2em] text-mist/80 uppercase transition-colors hover:text-paper"
               >
                 Strava
               </a>
@@ -120,14 +120,14 @@ export function LandingPage({
                 href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-paper"
+                className="inline-flex items-center py-1.5 font-sans text-[9px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.2em] text-mist/80 uppercase transition-colors hover:text-paper"
               >
                 Instagram
               </a>
             )}
           </nav>
           {footerCredit && (
-            <span className="ml-auto font-sans text-[12px] tracking-[0.2em] text-smoke uppercase">
+            <span className="ml-auto font-sans text-[9px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.2em] text-mist/80 uppercase">
               {footerCredit}
             </span>
           )}

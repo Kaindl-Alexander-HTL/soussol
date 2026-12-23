@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { BackButton } from '@/components/BackButton'
 import { getUpcomingEvents } from '@/lib/events'
 import { formatVienna, viennaMonthKey } from '@/lib/date-time'
 import { eventWeather } from '@/lib/weather'
@@ -30,7 +31,8 @@ export default async function UpcomingPage() {
   }
 
   return (
-    <div className="px-6 pb-32 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
+    <div className="px-6 pb-32 pt-28 sm:pt-36 sm:px-12 md:px-20 lg:px-32">
+      <BackButton fallback="/" className="mb-6" />
       <h1 className="sr-only">Upcoming events</h1>
       {!events?.length ? (
         <p className="font-serif italic text-2xl text-smoke">Soon.</p>

@@ -5,6 +5,7 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { BackButton } from '@/components/BackButton'
 import { errorMessage } from '@/lib/form-error'
 import { isSoldOut } from '@/lib/shop'
 import { useBackFromCheckout } from '@/lib/use-back-from-checkout'
@@ -154,7 +155,12 @@ export function ShopView({ products, notice, paidOrderIds = [], isGuest = false,
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="flex min-h-screen flex-col pt-32 sm:pt-40 pb-40">
+    <div className="flex min-h-screen flex-col pt-28 sm:pt-36 pb-40">
+      {!editBase && (
+        <div className="px-6 sm:px-12 md:px-20 lg:px-32 mb-4">
+          <BackButton fallback="/" />
+        </div>
+      )}
       <header className="px-6 text-center">
         <p className="font-sans text-[12px] tracking-[0.4em] text-smoke uppercase">SOUS SOL Shop</p>
         <h1 className="mt-4 font-serif italic text-5xl text-paper sm:text-6xl">Take your pick.</h1>

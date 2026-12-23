@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { BackButton } from '@/components/BackButton'
 import { getLegalContactEmail } from '@/lib/legal-contact'
 import { LEGAL_ADDRESS } from '@/lib/legal'
 
@@ -13,7 +14,7 @@ export default async function PrivacyPolicyPage() {
   return (
     <main className="min-h-screen bg-ink px-6 pb-24 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
       <nav aria-label="Site" className="mb-8 flex gap-8">
-        <Link href="/" className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash">← SOUS SOL</Link>
+        <BackButton fallback="/" />
         <Link href="/shop" className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash">Shop</Link>
       </nav>
 

@@ -1,6 +1,7 @@
 import { getAdminUser } from '@/lib/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { BackButton } from '@/components/BackButton'
 import { GatedNav } from '@/components/GatedNav'
 import { PublicNav } from '@/components/PublicNav'
 import { ApplicationForm } from '@/components/ApplicationForm'
@@ -28,6 +29,7 @@ export default async function ApplyPage() {
     <div className="min-h-screen bg-ink">
       {isMember ? <GatedNav memberName={member!.name} isAdmin={!!admin} /> : <PublicNav isAdmin={!!admin} />}
       <main className="px-6 pb-32 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
+        <BackButton fallback="/" className="mb-8" />
         <h1 className="opsz-display mb-6 font-serif italic text-[clamp(1.8rem,6vw,4rem)] leading-[1.1] text-paper">
           {headline}
         </h1>

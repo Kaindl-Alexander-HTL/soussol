@@ -1,12 +1,13 @@
 import Link from 'next/link'
+import { BackButton } from '@/components/BackButton'
 import { getLegalContactEmail } from '@/lib/legal-contact'
 import { shopTerms } from '@/lib/shop-terms'
 import { WithdrawalForm } from '@/components/WithdrawalForm'
 
 export default async function WithdrawalPage() {
   const email = await getLegalContactEmail()
-  return <div className="mx-auto max-w-2xl px-6 pt-32 pb-24 font-sans text-sm leading-relaxed text-ash">
-    <Link href="/shop" className="underline">← Shop</Link>
+  return <div className="mx-auto max-w-2xl px-6 pt-28 sm:pt-36 pb-24 font-sans text-sm leading-relaxed text-ash">
+    <BackButton fallback="/shop" label="Shop" />
     <h1 className="my-6 font-serif text-4xl italic text-paper">Withdraw from contract</h1>
     <p>For online goods orders. Identify your purchase by order number or describe the items and purchase date. No reason is required.</p>
     <WithdrawalForm />

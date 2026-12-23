@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { BackButton } from '@/components/BackButton'
 import { errorMessage } from '@/lib/form-error'
 
 const MIN_LENGTH = 10 // mirrors PASSWORD_MIN_LENGTH in lib/password.ts (not imported: it pulls in node crypto)
@@ -42,6 +43,7 @@ export function SetPasswordForm({ email, hasPassword, needsCurrent, next = '/arc
   return (
     <div className="flex min-h-screen items-center justify-center px-6 pt-20 pb-28">
       <form onSubmit={submit} className="w-full max-w-xs">
+        <BackButton fallback={next} className="mb-6" />
         <h1 className="font-serif italic text-3xl text-paper">{hasPassword ? 'New password.' : 'Set a password.'}</h1>
         <p className="mt-3 font-sans text-[12px] leading-relaxed text-smoke">
           {hasPassword

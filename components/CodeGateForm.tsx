@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useRef, useCallback } from 'react'
+import { BackButton } from '@/components/BackButton'
 import { safeAppRedirect } from '@/lib/safe-redirect'
 
 export function CodeGateForm({ next, initialCode }: { next: string; initialCode?: string }) {
@@ -105,6 +106,7 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
   return (
     <main className="flex min-h-screen items-center justify-center bg-ink px-6">
       <div className="w-full max-w-sm">
+        <BackButton fallback="/" className="mb-6" />
         <h1 className="mb-12 font-serif text-[13px] tracking-[0.4em] text-mist uppercase">
           <Link href="/" className="-my-3.5 inline-block py-3.5 transition-colors hover:text-ash">SOUS SOL</Link> — Members
         </h1>

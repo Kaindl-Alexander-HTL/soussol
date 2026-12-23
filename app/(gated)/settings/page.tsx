@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { BackButton } from '@/components/BackButton'
 import { DeleteAccount } from '@/components/DeleteAccount'
 import { LeaveButton } from '@/components/LeaveButton'
 import { formatVienna } from '@/lib/date-time'
@@ -26,6 +27,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-6 pt-32 sm:pt-40 pb-24 sm:px-12">
+      <BackButton fallback="/archive" className="mb-8" />
       <h1 className="mb-12 font-serif italic text-4xl text-paper sm:text-5xl">Settings.</h1>
 
       <section className="mb-12">

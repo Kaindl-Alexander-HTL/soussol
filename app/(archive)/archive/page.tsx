@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { headers } from 'next/headers'
 import { ArchiveCanvas } from '@/components/ArchiveCanvas'
+import { BackButton } from '@/components/BackButton'
 import { MementoCard } from '@/components/MementoCard'
 import { getCurrentMember } from '@/lib/member'
 import { archiveVisibilities, canOpenGalleryLink, safeGalleryUrl } from '@/lib/archive-access'
@@ -78,7 +79,8 @@ export default async function ArchivePage({
 
   if (isGrid) {
     return (
-      <div className="px-6 pb-24 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
+      <div className="px-6 pb-24 pt-28 sm:pt-36 sm:px-12 md:px-20 lg:px-32">
+        <BackButton fallback="/" className="mb-4" />
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <p className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
             {mementos.length} Mementos
@@ -113,11 +115,10 @@ export default async function ArchivePage({
   // Canvas view
   return (
     <>
-      {picdropAction && (
-        <div className="fixed left-6 z-40 sm:left-12" style={{ top: 60 }}>
-          {picdropAction}
-        </div>
-      )}
+      <div className="fixed left-6 z-40 flex items-center gap-6 sm:left-12" style={{ top: 60 }}>
+        <BackButton fallback="/" />
+        {picdropAction}
+      </div>
       {mementos.length === 0 ? (
         <div className="flex h-screen items-center justify-center">
           <p className="font-serif italic text-2xl text-mist">Soon.</p>

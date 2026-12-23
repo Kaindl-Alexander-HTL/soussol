@@ -75,9 +75,8 @@ export function BackgroundVideo() {
           tabIndex={-1}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
-          className="h-full w-full object-cover opacity-[0.34]"
+          className="h-full w-full object-cover opacity-[0.30]"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/20 to-ink/90" />
       </div>
       <button
         type="button"

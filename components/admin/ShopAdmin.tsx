@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { errorMessage } from '@/lib/form-error'
+import { IMAGE_ACCEPT, uploadImage } from '@/lib/upload-image'
 import { AnimatePresence, motion } from 'framer-motion'
 import { DialogFooter, EditDialog } from './EditDialog'
 import { isSoldOut } from '@/lib/shop'
@@ -42,12 +43,9 @@ const removeXClass = 'absolute top-1.5 left-1.5 flex h-7 w-7 items-center justif
 async function uploadImages(files: FileList | File[]): Promise<{ paths: string[]; error: string }> {
   const paths: string[] = []
   for (const file of Array.from(files)) {
-    const fd = new FormData()
-    fd.append('file', file)
-    const response = await fetch('/api/admin/upload', { method: 'POST', body: fd })
-    const json = await response.json().catch(() => ({}))
-    if (!response.ok) return { paths, error: errorMessage(json.error, 'Upload fehlgeschlagen.') }
-    paths.push(json.path)
+    const uploaded = await uploadImage(file)
+    if ('error' in uploaded) return { paths, error: uploaded.error }
+    paths.push(uploaded.path)
   }
   return { paths, error: '' }
 }
@@ -104,7 +102,7 @@ export function NewProductForm() {
       <label className="mt-5 flex cursor-pointer items-center gap-3 font-sans text-[13px] text-mist">
         <span className="btn-secondary">+ Choose photos</span>
         <span>{files.length ? `${files.length} photo${files.length === 1 ? '' : 's'} — the first one shows in the wardrobe` : 'optional, max. 12'}</span>
-        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => {
+        <input type="file" accept={IMAGE_ACCEPT} multiple hidden onChange={(e) => {
           const chosen = Array.from(e.target.files ?? [])
           setFiles((current) => [...current, ...chosen].slice(0, 12))
           e.target.value = ''
@@ -115,7 +113,7 @@ export function NewProductForm() {
           {previews.map((url, i) => (
             <div key={url} className="group relative aspect-square bg-white/[0.03]">
               {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
-              <img src={url} alt={files[i]?.name ?? ''} className="h-full w-full object-cover" />
+              <img src={url} alt={files[i]?.name ?? ''} className="h-full w-full object-cover font-sans text-[11px] text-mist" />
               <button type="button" disabled={loading} onClick={() => setFiles((current) => current.filter((_, j) => j !== i))} className={removeXClass} aria-label={`Remove ${files[i]?.name ?? 'photo'}`}>✕</button>
             </div>
           ))}
@@ -318,7 +316,7 @@ function PhotoSection({ title, hint, paths, urls, loading, setLoading, setError,
       <div className="mb-5 flex items-center justify-between gap-4">
         <h2 className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">{title} ({paths.length})</h2>
         <button type="button" onClick={() => fileRef.current?.click()} disabled={loading || paths.length >= 12} className="btn-secondary">+ Upload</button>
-        <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => upload(e.target.files)} />
+        <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} multiple hidden onChange={(e) => upload(e.target.files)} />
       </div>
       {urls.length > 0 && (
         <div className="grid grid-cols-3 gap-3">

@@ -9,14 +9,14 @@ const roleEnum = z.enum(['surrounding', 'outer', 'inner'])
 
 const createSchema = z.object({
   name: z.string().min(1).max(200),
-  email: z.string().email().max(200),
+  email: z.string().trim().toLowerCase().email().max(200),
   role: roleEnum,
 })
 
 const patchSchema = z.object({
   id: z.guid(),
   name: z.string().min(1).max(200).optional(),
-  email: z.string().email().max(200).optional(),
+  email: z.string().trim().toLowerCase().email().max(200).optional(),
   role: roleEnum.optional(),
   is_active: z.boolean().optional(),
   action: z.enum(['renew', 'resend']).optional(),

@@ -67,6 +67,7 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
       }
     } catch {
       setLoading(false)
+      setError('No connection. Please try again.')
       triggerShake()
     }
   }, [code, loading, next, router, triggerShake])
@@ -86,7 +87,10 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
         return
       }
     } catch {
-      // fall through to the shake
+      setLoading(false)
+      setError('No connection. Please try again.')
+      triggerShake()
+      return
     }
     setPassword('')
     setLoading(false)
@@ -101,9 +105,9 @@ export function CodeGateForm({ next, initialCode }: { next: string; initialCode?
   return (
     <main className="flex min-h-screen items-center justify-center bg-ink px-6">
       <div className="w-full max-w-sm">
-        <p className="mb-12 font-serif text-[13px] tracking-[0.4em] text-mist uppercase">
-          <Link href="/" className="transition-colors hover:text-ash">SOUS SOL</Link> — Members
-        </p>
+        <h1 className="mb-12 font-serif text-[13px] tracking-[0.4em] text-mist uppercase">
+          <Link href="/" className="-my-3.5 inline-block py-3.5 transition-colors hover:text-ash">SOUS SOL</Link> — Members
+        </h1>
 
         <form
           onSubmit={(e) => { e.preventDefault(); if (mode === 'password') login(); else submit() }}

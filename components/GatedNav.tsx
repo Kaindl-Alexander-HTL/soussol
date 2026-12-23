@@ -20,7 +20,7 @@ export function GatedNav({ memberName, isAdmin = false }: { memberName: string; 
         <Link
           href="/"
           aria-label="SOUS SOL — website"
-          className="whitespace-nowrap font-serif text-[13px] tracking-[0.3em] sm:tracking-[0.4em] text-paper/80 uppercase transition-colors hover:text-paper"
+          className="-my-3.5 whitespace-nowrap py-3.5 font-serif text-[13px] tracking-[0.3em] sm:tracking-[0.4em] text-paper/80 uppercase transition-colors hover:text-paper"
         >
           SOUS SOL
         </Link>
@@ -30,7 +30,7 @@ export function GatedNav({ memberName, isAdmin = false }: { memberName: string; 
           <nav className="hidden sm:flex items-center gap-8">
             <Link
               href="/archive"
-              className={`font-sans text-[12px] tracking-[0.12em] sm:tracking-[0.3em] uppercase transition-colors ${
+              className={`-my-3.5 py-3.5 font-sans text-[12px] tracking-[0.12em] sm:tracking-[0.3em] uppercase transition-colors ${
                 isArchive ? 'text-paper' : 'text-smoke hover:text-ash'
               }`}
             >
@@ -38,7 +38,7 @@ export function GatedNav({ memberName, isAdmin = false }: { memberName: string; 
             </Link>
             <Link
               href="/upcoming"
-              className={`font-sans text-[12px] tracking-[0.12em] sm:tracking-[0.3em] uppercase transition-colors ${
+              className={`-my-3.5 py-3.5 font-sans text-[12px] tracking-[0.12em] sm:tracking-[0.3em] uppercase transition-colors ${
                 isUpcoming ? 'text-paper' : 'text-smoke hover:text-ash'
               }`}
             >
@@ -46,13 +46,13 @@ export function GatedNav({ memberName, isAdmin = false }: { memberName: string; 
             </Link>
             <Link
               href="/shop"
-              className={`font-sans text-[12px] tracking-[0.12em] sm:tracking-[0.3em] uppercase transition-colors ${
+              className={`-my-3.5 py-3.5 font-sans text-[12px] tracking-[0.12em] sm:tracking-[0.3em] uppercase transition-colors ${
                 isShop ? 'text-paper' : 'text-smoke hover:text-ash'
               }`}
             >
               Shop
             </Link>
-            {isAdmin && <Link href="/admin" className="font-sans text-[12px] tracking-[0.12em] sm:tracking-[0.3em] text-spark uppercase transition-opacity hover:opacity-70">Admin</Link>}
+            {isAdmin && <Link href="/admin" className="-my-3.5 py-3.5 font-sans text-[12px] tracking-[0.12em] sm:tracking-[0.3em] text-spark uppercase transition-opacity hover:opacity-70">Admin</Link>}
           </nav>
 
           {/* Wer ist eingeloggt — Name und Abmelden liegen im Dropdown */}

@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAdminUser } from '@/lib/admin'
 import { z } from 'zod'
@@ -36,5 +37,6 @@ export async function PATCH(request: NextRequest) {
     .upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' })
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  revalidateTag('settings', { expire: 0 })
   return NextResponse.json({ ok: true })
 }

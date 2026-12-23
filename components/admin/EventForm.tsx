@@ -154,14 +154,15 @@ export function EventForm({ initial, onClose }: { initial?: Partial<EventFormVal
       </Field>
 
       {/* Sport */}
-      <Field label="Sport">
+      <Field label="Sport" group>
         <div className="flex gap-2 flex-wrap">
           {SPORTS.map(({ value, label }) => (
             <button
               key={value}
               type="button"
+              aria-pressed={values.sport === value}
               onClick={() => set('sport', value)}
-              className={`px-3 py-1.5 font-sans text-[12px] tracking-[0.2em] uppercase transition-colors ${
+              className={`min-h-11 px-3 font-sans text-[12px] tracking-[0.2em] uppercase transition-colors ${
                 values.sport === value
                   ? 'border border-white/40 text-spark'
                   : 'border border-white/10 text-mist hover:border-white/25 hover:text-ash'
@@ -238,11 +239,11 @@ export function EventForm({ initial, onClose }: { initial?: Partial<EventFormVal
       </Field>
 
       {/* Registration enabled */}
-      <Field label="Ticket sales">
+      <Field label="Ticket sales" group>
         <button
           type="button"
           onClick={() => set('ticketing_enabled', !values.ticketing_enabled)}
-          className={`flex items-center gap-2 font-sans text-[13px] tracking-[0.15em] uppercase transition-colors ${
+          className={`flex min-h-11 items-center gap-2 font-sans text-[13px] tracking-[0.15em] uppercase transition-colors ${
             values.ticketing_enabled ? 'text-spark' : 'text-mist'
           }`}
         >
@@ -257,11 +258,11 @@ export function EventForm({ initial, onClose }: { initial?: Partial<EventFormVal
       </Field>
 
       {/* Registration enabled */}
-      <Field label="Registration">
+      <Field label="Registration" group>
         <button
           type="button"
           onClick={() => set('registration_enabled', !values.registration_enabled)}
-          className={`flex items-center gap-2 font-sans text-[13px] tracking-[0.15em] uppercase transition-colors ${
+          className={`flex min-h-11 items-center gap-2 font-sans text-[13px] tracking-[0.15em] uppercase transition-colors ${
             values.registration_enabled ? 'text-spark' : 'text-mist'
           }`}
         >
@@ -275,11 +276,11 @@ export function EventForm({ initial, onClose }: { initial?: Partial<EventFormVal
       </Field>
 
       {/* Sichtbarkeit */}
-      <Field label="Visibility">
+      <Field label="Visibility" group>
         <button
           type="button"
           onClick={() => set('visibility', values.visibility === 'outer' ? 'public' : 'outer')}
-          className={`flex items-center gap-2 font-sans text-[13px] tracking-[0.15em] uppercase transition-colors ${
+          className={`flex min-h-11 items-center gap-2 font-sans text-[13px] tracking-[0.15em] uppercase transition-colors ${
             values.visibility === 'outer' ? 'text-spark' : 'text-mist'
           }`}
         >
@@ -299,14 +300,15 @@ export function EventForm({ initial, onClose }: { initial?: Partial<EventFormVal
 
       {/* Status — only in edit mode */}
       {isEdit && (
-        <Field label="Status">
+        <Field label="Status" group>
           <div className="flex gap-2 flex-wrap">
             {STATUSES.map(({ value, label }) => (
               <button
                 key={value}
                 type="button"
-                onClick={() => set('status', value)}
-                className={`px-3 py-1.5 font-sans text-[12px] tracking-[0.2em] uppercase transition-colors ${
+                aria-pressed={values.status === value}
+              onClick={() => set('status', value)}
+                className={`min-h-11 px-3 font-sans text-[12px] tracking-[0.2em] uppercase transition-colors ${
                   values.status === value
                     ? 'border border-white/40 text-spark'
                     : 'border border-white/10 text-mist hover:border-white/25 hover:text-ash'
@@ -319,7 +321,7 @@ export function EventForm({ initial, onClose }: { initial?: Partial<EventFormVal
         </Field>
       )}
 
-      {error && <p className="font-sans text-[13px] text-white/60">{error}</p>}
+      {error && <p role="alert" className="font-sans text-[13px] text-white/60">{error}</p>}
 
       {onClose ? (
         <>
@@ -353,12 +355,14 @@ export function EventForm({ initial, onClose }: { initial?: Partial<EventFormVal
   )
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+// `group` for buttons: a <label> would pass every click on to the first one.
+function Field({ label, group = false, children }: { label: string; group?: boolean; children: React.ReactNode }) {
+  const Tag = group ? 'div' : 'label'
   return (
-    <div className="flex flex-col gap-2">
-      <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">{label}</label>
+    <Tag className="flex flex-col gap-2" {...(group && { role: 'group', 'aria-label': label })}>
+      <span className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">{label}</span>
       {children}
-    </div>
+    </Tag>
   )
 }
 

@@ -61,7 +61,7 @@ export function SetPasswordForm({ email, hasPassword, needsCurrent, next = '/arc
         <button type="submit" disabled={loading || !password || !repeat || (needsCurrent && !current)} className="mt-10 w-full btn-primary">
           {loading ? '…' : 'Save'}
         </button>
-        <Link href={next} className="mt-6 block text-center font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-spark">
+        <Link href={next} className="mt-3 block py-3.5 text-center font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-spark">
           Later
         </Link>
       </form>

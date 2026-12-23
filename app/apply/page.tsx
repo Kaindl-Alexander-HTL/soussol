@@ -27,7 +27,7 @@ export default async function ApplyPage() {
   return (
     <div className="min-h-screen bg-ink">
       {isMember ? <GatedNav memberName={member!.name} isAdmin={!!admin} /> : <PublicNav isAdmin={!!admin} />}
-      <div className="px-6 pb-32 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
+      <main className="px-6 pb-32 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
         <h1 className="opsz-display mb-6 font-serif italic text-[clamp(1.8rem,6vw,4rem)] leading-[1.1] text-paper">
           {headline}
         </h1>
@@ -57,7 +57,7 @@ export default async function ApplyPage() {
                 Already a member?{' '}
                 <Link
                   href="/enter"
-                  className="tracking-[0.15em] text-ash uppercase transition-colors hover:text-paper"
+                  className="inline-flex min-h-11 items-center tracking-[0.15em] text-ash uppercase transition-colors hover:text-paper"
                 >
                   Enter with a code →
                 </Link>
@@ -65,7 +65,7 @@ export default async function ApplyPage() {
             </div>
           </>
         )}
-      </div>
+      </main>
     </div>
   )
 }

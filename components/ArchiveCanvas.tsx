@@ -221,8 +221,8 @@ export function ArchiveCanvas({ mementos, connections = [] }: { mementos: Mement
       {/* Reset button */}
       <button
         onClick={resetView}
-        className="fixed right-6 z-40 font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-paper sm:right-12"
-        style={{ top: 72 }}
+        className="fixed right-6 z-40 min-h-11 font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-paper sm:right-12"
+        style={{ top: 60 }}
         aria-label="Reset view"
       >
         Reset

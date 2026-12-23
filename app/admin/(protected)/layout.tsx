@@ -22,7 +22,7 @@ export default async function ProtectedAdminLayout({
   return (
     <div className="min-h-screen bg-ink">
       <AdminNav badges={{ applications: applications ?? 0, pickups: pickups ?? 0 }} />
-      <div className="px-5 pt-8 pb-28 sm:px-10 lg:ml-60 lg:px-14 lg:py-14 xl:px-20">{children}</div>
+      <main className="px-5 pt-8 pb-28 sm:px-10 lg:ml-60 lg:px-14 lg:py-14 xl:px-20">{children}</main>
     </div>
   )
 }

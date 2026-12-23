@@ -120,7 +120,7 @@ export function AdminNav({ badges }: { badges: Badges }) {
 
       {/* ── Phone: top bar + bottom tab bar ─────────────────────── */}
       <header className="sticky top-0 z-30 flex h-14 items-center border-b border-white/10 bg-ink/95 px-5 backdrop-blur-md lg:hidden">
-        <Link href="/admin" className="font-serif text-[13px] tracking-[0.3em] text-paper uppercase">
+        <Link href="/admin" className="-my-3.5 py-3.5 font-serif text-[13px] tracking-[0.3em] text-paper uppercase">
           Sous Sol <span className="text-smoke">Admin</span>
         </Link>
       </header>

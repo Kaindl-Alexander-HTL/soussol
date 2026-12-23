@@ -2,6 +2,7 @@ import { randomBytes, randomUUID } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { checkRateLimits, rateLimited, rateLimitUnavailable } from '@/lib/rate-limit'
+import { releaseTicketCheckout } from '@/lib/release-checkout'
 import { RequestBodyError, readJsonBody } from '@/lib/request-body'
 import { getStripe } from '@/lib/stripe'
 import { supabaseAdmin } from '@/lib/supabase/admin'
@@ -13,6 +14,8 @@ const schema = z.object({
   quantity: z.number().int().min(1).max(20),
   buyer_name: z.string().trim().min(1).max(200),
   buyer_email: z.string().trim().toLowerCase().email().max(200),
+  // Order of this buyer's previous attempt; its seats are given back first.
+  replaces: z.guid().optional(),
 })
 
 export async function POST(request: NextRequest) {
@@ -37,7 +40,7 @@ export async function POST(request: NextRequest) {
   const parsed = schema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 })
 
-  const { event_id, ticket_type_id, quantity, buyer_name, buyer_email } = parsed.data
+  const { event_id, ticket_type_id, quantity, buyer_name, buyer_email, replaces } = parsed.data
   const [{ data: event }, { data: ticketType }] = await Promise.all([
     supabaseAdmin
       .from('events')
@@ -58,6 +61,8 @@ export async function POST(request: NextRequest) {
   if (!ticketType || ticketType.event_id !== event_id || !ticketType.is_active) {
     return NextResponse.json({ error: 'Ticket type unavailable.' }, { status: 404 })
   }
+
+  if (replaces) await releaseTicketCheckout(replaces)
 
   const orderId = randomUUID()
   const totalAmountCents = ticketType.price_cents * quantity
@@ -96,7 +101,7 @@ export async function POST(request: NextRequest) {
         }],
         metadata: { order_id: orderId, event_id, ticket_type_id },
         success_url: `${request.nextUrl.origin}/event/${event.slug}/done`,
-        cancel_url: `${request.nextUrl.origin}/event/${event.slug}?ticket=cancelled`,
+        cancel_url: `${request.nextUrl.origin}/event/${event.slug}?ticket=cancelled&order=${orderId}`,
         expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
         integration_identifier: integrationIdentifier,
       },
@@ -111,7 +116,7 @@ export async function POST(request: NextRequest) {
       .eq('id', orderId)
     if (updateError) throw updateError
 
-    return NextResponse.json({ url: session.url })
+    return NextResponse.json({ url: session.url, order_id: orderId })
   } catch (error) {
     await supabaseAdmin.from('ticket_orders').update({ status: 'failed' }).eq('id', orderId)
     console.error('[ticket-checkout] Stripe-Session fehlgeschlagen:', error instanceof Error ? error.message : error)

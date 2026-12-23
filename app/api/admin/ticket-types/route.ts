@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getAdminUser } from '@/lib/admin'
@@ -36,6 +37,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 })
   const { data, error } = await supabaseAdmin.from('ticket_types').insert(parsed.data).select().single()
   if (error) return NextResponse.json({ error: 'Could not save.' }, { status: 500 })
+  revalidateTag('events', { expire: 0 })
   return NextResponse.json(data, { status: 201 })
 }
 
@@ -48,5 +50,6 @@ export async function PATCH(request: NextRequest) {
   const { id, ...updates } = parsed.data
   const { data, error } = await supabaseAdmin.from('ticket_types').update(updates).eq('id', id).select().single()
   if (error) return NextResponse.json({ error: 'Could not save.' }, { status: 500 })
+  revalidateTag('events', { expire: 0 })
   return NextResponse.json(data)
 }

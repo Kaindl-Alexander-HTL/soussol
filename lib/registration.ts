@@ -15,7 +15,7 @@ const guestSchema = z.object({
   instagram_handle: z.string().max(100).transform((v) => v.replace(/^@/, '')).optional(),
   strava_handle: z.string().max(100).optional(),
   phone: z.string().max(30).optional(),
-  email: z.string().email().max(200).optional(),
+  email: z.string().trim().toLowerCase().email().max(200).optional(),
   notes: z.string().max(1000).optional(),
 }).refine(
   (d) => d.instagram_handle || d.strava_handle || d.phone || d.email,

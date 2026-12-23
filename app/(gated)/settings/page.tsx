@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { DeleteAccount } from '@/components/DeleteAccount'
 import { LeaveButton } from '@/components/LeaveButton'
 import { formatVienna } from '@/lib/date-time'
 import { getCurrentMember, hasArchiveAccess } from '@/lib/member'
@@ -54,6 +55,14 @@ export default async function SettingsPage() {
         <h2 className={`${label} mb-4`}>This device</h2>
         <p className="mb-5 font-sans text-sm leading-relaxed text-ash">You stay signed in here for a year unless you log out.</p>
         <LeaveButton />
+      </section>
+
+      <section className="mt-12">
+        <h2 className={`${label} mb-4`}>Delete account</h2>
+        <p className="mb-5 font-sans text-sm leading-relaxed text-ash">
+          Removes your profile, your application and your event sign-ups. Paid orders are kept as long as the law requires.
+        </p>
+        <DeleteAccount hasPassword={!!data?.password_hash} />
       </section>
     </div>
   )

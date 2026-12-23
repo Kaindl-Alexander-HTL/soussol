@@ -34,13 +34,13 @@ export default async function AdminArchivePage() {
         <div className="flex items-center gap-6">
           <Link
             href="/admin/archive/canvas"
-            className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
+            className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
           >
-            Canvas-Layout →
+            Canvas layout →
           </Link>
           <Link
             href="/admin/archive/new"
-            className="font-sans text-[13px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
+            className="inline-flex min-h-11 items-center font-sans text-[13px] tracking-[0.3em] text-ash uppercase transition-colors hover:text-spark"
           >
             + New
           </Link>

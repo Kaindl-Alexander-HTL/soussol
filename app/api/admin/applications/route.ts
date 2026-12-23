@@ -44,12 +44,14 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'Application not found.' }, { status: 404 })
   }
 
+  // Applications from before addresses were lowercased on save.
+  const email = application.email.trim().toLowerCase()
   const access_token = generateAccessToken()
   const { data: member, error: insertError } = await supabaseAdmin
     .from('members')
     .insert({
       name: application.name,
-      email: application.email,
+      email,
       role: 'outer',
       access_token,
       is_active: true,
@@ -65,7 +67,7 @@ export async function PATCH(request: NextRequest) {
       const { data: existing } = await supabaseAdmin
         .from('members')
         .update({ is_active: true })
-        .eq('email', application.email)
+        .eq('email', email)
         .select('name, email, access_token')
         .single()
       if (existing) {

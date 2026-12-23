@@ -1,7 +1,8 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { errorMessage } from '@/lib/form-error'
+import { useBackFromCheckout } from '@/lib/use-back-from-checkout'
 
 export type TicketTypeWithAvailability = {
   id: string
@@ -22,6 +23,8 @@ export function TicketPurchaseForm({ eventId, ticketTypes }: { eventId: string; 
   const [buyerEmail, setBuyerEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const lastOrderId = useRef<string | undefined>(undefined)
+  useBackFromCheckout(() => setLoading(false))
   const selected = ticketTypes.find((type) => type.id === ticketTypeId)
   const maxQuantity = selected?.remaining === null
     ? 20
@@ -42,14 +45,16 @@ export function TicketPurchaseForm({ eventId, ticketTypes }: { eventId: string; 
         quantity,
         buyer_name: buyerName,
         buyer_email: buyerEmail,
+        replaces: lastOrderId.current,
       }),
-    })
-    const json = await response.json().catch(() => ({}))
-    if (!response.ok || typeof json.url !== 'string') {
-      setError(errorMessage(json.error, 'Could not start checkout.'))
+    }).catch(() => null)
+    const json = await response?.json().catch(() => ({}))
+    if (!response?.ok || typeof json.url !== 'string') {
+      setError(errorMessage(json?.error, 'Could not start checkout. Check your connection and try again.'))
       setLoading(false)
       return
     }
+    lastOrderId.current = json.order_id
     window.location.assign(json.url)
   }
 

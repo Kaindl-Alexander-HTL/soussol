@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { errorMessage } from '@/lib/form-error'
 import { isSoldOut } from '@/lib/shop'
+import { useBackFromCheckout } from '@/lib/use-back-from-checkout'
 import type { ProductStatus } from '@/lib/types'
 
 type Variant = { id: string; label: string; is_active: boolean; remaining: number | null }
@@ -24,6 +25,7 @@ type CartLine = { variantId: string; quantity: number }
 const STATUS_LABEL: Record<ProductStatus, string> = { draft: 'Draft · hidden', teaser: 'Teaser', live: 'Live', sold_out: 'Sold out' }
 
 export const CART_KEY = 'soussol-cart'
+export const CHECKOUT_KEY = 'soussol-checkout' // order id of the last checkout started here
 const MAX_PER_LINE = 10
 
 function euro(cents: number) {
@@ -50,7 +52,7 @@ function CartIcon() {
 }
 
 // editBase: admin preview — every piece (drafts and teasers too) links to its editor, no cart.
-export function ShopView({ products, notice, editBase }: { products: Product[]; notice: 'success' | 'cancelled' | null; editBase?: string }) {
+export function ShopView({ products, notice, paidOrderIds = [], editBase }: { products: Product[]; notice: 'cancelled' | null; paidOrderIds?: string[]; editBase?: string }) {
   const variants = new Map(
     products.flatMap((product) => product.variants.map((variant) => [variant.id, { product, variant }] as const)),
   )
@@ -69,15 +71,20 @@ export function ShopView({ products, notice, editBase }: { products: Product[]; 
   }, [added])
   const [error, setError] = useState('')
   const [paying, setPaying] = useState(false)
+  const [paid, setPaid] = useState(false)
+  useBackFromCheckout(() => setPaying(false))
 
-  // Cart survives a cancelled Stripe checkout; after a successful one it is cleared.
+  // Cart survives a cancelled Stripe checkout; after a paid one it is cleared — also when the buyer
+  // lost signal and never saw the thank-you page, so nobody pays for the same cart twice.
   useEffect(() => {
-    if (notice === 'success') {
+    if (paidOrderIds.includes(localStorage.getItem(CHECKOUT_KEY) ?? '')) {
       localStorage.removeItem(CART_KEY)
+      localStorage.removeItem(CHECKOUT_KEY)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time hydration from localStorage
+      setPaid(true)
     } else {
       try {
         const stored = JSON.parse(localStorage.getItem(CART_KEY) ?? '[]') as CartLine[]
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time hydration from localStorage
         setCart(stored.filter((line) => variants.has(line.variantId)))
       } catch {
         localStorage.removeItem(CART_KEY)
@@ -121,13 +128,14 @@ export function ShopView({ products, notice, editBase }: { products: Product[]; 
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ items: cart.map((line) => ({ variant_id: line.variantId, quantity: line.quantity })) }),
-    })
-    const json = await response.json().catch(() => ({}))
-    if (!response.ok || typeof json.url !== 'string') {
-      setError(errorMessage(json.error, 'Could not start checkout.'))
+    }).catch(() => null)
+    const json = await response?.json().catch(() => ({}))
+    if (!response?.ok || typeof json.url !== 'string') {
+      setError(errorMessage(json?.error, 'Could not start checkout. Check your connection and try again.'))
       setPaying(false)
       return
     }
+    localStorage.setItem(CHECKOUT_KEY, json.order_id)
     window.location.assign(json.url)
   }
 
@@ -140,7 +148,7 @@ export function ShopView({ products, notice, editBase }: { products: Product[]; 
         <p className="mt-4 font-sans text-sm text-smoke">Pickup at the next SOUS SOL event.</p>
       </header>
 
-      {notice === 'success' && (
+      {paid && (
         <p role="status" className="mx-auto mt-8 max-w-md border border-white/10 px-5 py-3 text-center font-sans text-sm text-ash">
           Thank you! Your order is paid — confirmation with your order number will arrive by email.
         </p>

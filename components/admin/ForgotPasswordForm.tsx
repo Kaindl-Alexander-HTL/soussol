@@ -85,7 +85,7 @@ export function ForgotPasswordForm() {
               />
             </div>
 
-            {error && <p className="font-sans text-[13px] text-white/60">{error}</p>}
+            {error && <p role="alert" className="font-sans text-[13px] text-white/60">{error}</p>}
 
             <button
               type="submit"

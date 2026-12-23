@@ -34,12 +34,12 @@ export function RegistrationForm({ eventId, member = null, registered = null }: 
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ event_id: eventId, ...payload }),
-    })
+    }).catch(() => null)
 
-    const json = await res.json().catch(() => ({}))
+    const json = await res?.json().catch(() => ({}))
 
-    if (!res.ok) {
-      setErrorMsg(errorMessage(json.error, 'Something went wrong.'))
+    if (!res?.ok) {
+      setErrorMsg(errorMessage(json?.error, 'Something went wrong. Check your connection and try again.'))
       setState('error')
       return
     }
@@ -88,7 +88,7 @@ export function RegistrationForm({ eventId, member = null, registered = null }: 
           Signed in as <span className="text-paper">{member.name}</span>
         </p>
         {state === 'error' && (
-          <p className="mb-5 font-sans text-[13px] text-white/60">{errorMsg}</p>
+          <p role="alert" className="mb-5 font-sans text-[13px] text-white/60">{errorMsg}</p>
         )}
         <button
           type="button"
@@ -109,11 +109,13 @@ export function RegistrationForm({ eventId, member = null, registered = null }: 
       </p>
       <form onSubmit={submit} className="flex max-w-sm flex-col gap-7">
         <div className="flex flex-col gap-2">
-          <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
+          <label htmlFor="registration-name" className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
             Name *
           </label>
           <input
+            id="registration-name"
             type="text"
+            autoComplete="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -123,13 +125,13 @@ export function RegistrationForm({ eventId, member = null, registered = null }: 
         </div>
 
         {/* Kontakt — mindestens eines erforderlich */}
-        <div className="flex flex-col gap-4">
-          <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
-            Contact * <span className="normal-case tracking-normal text-white/50">(at least one)</span>
-          </label>
+        <div role="group" aria-labelledby="registration-contact" className="flex flex-col gap-4">
+          <span id="registration-contact" className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
+            Contact * <span className="normal-case tracking-normal text-mist">(at least one)</span>
+          </span>
 
           <div className="flex flex-col gap-px">
-            <div className="flex items-center gap-3 border-b border-white/10 py-2 focus-within:border-white/30">
+            <label className="flex min-h-11 items-center gap-3 border-b border-white/30 py-2 focus-within:border-paper">
               <span className="w-24 shrink-0 font-sans text-[11px] tracking-[0.2em] text-mist uppercase">Instagram</span>
               <input
                 type="text"
@@ -139,8 +141,8 @@ export function RegistrationForm({ eventId, member = null, registered = null }: 
                 disabled={state === 'loading'}
                 className={inlineInputClass}
               />
-            </div>
-            <div className="flex items-center gap-3 border-b border-white/10 py-2 focus-within:border-white/30">
+            </label>
+            <label className="flex min-h-11 items-center gap-3 border-b border-white/30 py-2 focus-within:border-paper">
               <span className="w-24 shrink-0 font-sans text-[11px] tracking-[0.2em] text-mist uppercase">Strava</span>
               <input
                 type="text"
@@ -150,37 +152,40 @@ export function RegistrationForm({ eventId, member = null, registered = null }: 
                 disabled={state === 'loading'}
                 className={inlineInputClass}
               />
-            </div>
-            <div className="flex items-center gap-3 border-b border-white/10 py-2 focus-within:border-white/30">
+            </label>
+            <label className="flex min-h-11 items-center gap-3 border-b border-white/30 py-2 focus-within:border-paper">
               <span className="w-24 shrink-0 font-sans text-[11px] tracking-[0.2em] text-mist uppercase">Phone</span>
               <input
                 type="tel"
+                autoComplete="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+43 ..."
                 disabled={state === 'loading'}
                 className={inlineInputClass}
               />
-            </div>
-            <div className="flex items-center gap-3 border-b border-white/10 py-2 focus-within:border-white/30">
+            </label>
+            <label className="flex min-h-11 items-center gap-3 border-b border-white/30 py-2 focus-within:border-paper">
               <span className="w-24 shrink-0 font-sans text-[11px] tracking-[0.2em] text-mist uppercase">Email</span>
               <input
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
                 disabled={state === 'loading'}
                 className={inlineInputClass}
               />
-            </div>
+            </label>
           </div>
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
+          <label htmlFor="registration-note" className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
             Note
           </label>
           <textarea
+            id="registration-note"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
@@ -190,7 +195,7 @@ export function RegistrationForm({ eventId, member = null, registered = null }: 
         </div>
 
         {state === 'error' && (
-          <p className="font-sans text-[13px] text-white/60">{errorMsg}</p>
+          <p role="alert" className="font-sans text-[13px] text-white/60">{errorMsg}</p>
         )}
 
         <button

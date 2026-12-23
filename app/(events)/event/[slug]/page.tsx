@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import { z } from 'zod'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { getEventAccess } from '@/lib/events'
-import { expirePastEvents } from '@/lib/expire-events'
+import { getEventPage } from '@/lib/events'
 import { getCurrentMember } from '@/lib/member'
 import { findRegistrationByEmail } from '@/lib/registration'
+import { releaseTicketCheckout } from '@/lib/release-checkout'
 import { RegistrationForm } from '@/components/RegistrationForm'
-import { TicketPurchaseForm, type TicketTypeWithAvailability } from '@/components/TicketPurchaseForm'
-import { getRemainingTicketSpots } from '@/lib/tickets'
+import { TicketPurchaseForm } from '@/components/TicketPurchaseForm'
 import { formatVienna } from '@/lib/date-time'
 import { eventWeather } from '@/lib/weather'
 import { WeatherIcon } from '@/components/WeatherBackdrop'
@@ -26,14 +26,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
-  const { db, visibilities } = await getEventAccess()
-  const { data } = await db
-    .from('events')
-    .select('title')
-    .eq('slug', slug)
-    .in('visibility', visibilities)
-    .single()
-  return { title: data ? `${data.title} — SOUS SOL` : 'SOUS SOL' }
+  const page = await getEventPage(slug)
+  return { title: page ? `${page.event.title} — SOUS SOL` : 'SOUS SOL' }
 }
 
 export default async function EventPage({
@@ -41,58 +35,16 @@ export default async function EventPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>
-  searchParams: Promise<{ ticket?: string }>
+  searchParams: Promise<{ ticket?: string; order?: string }>
 }) {
   const { slug } = await params
-  const { ticket } = await searchParams
-  await expirePastEvents()
-  // Outer-Circle-Events sind auch über die direkte URL nicht erreichbar:
-  // Gäste bekommen 404 statt eines Hinweises, dass es das Event gibt.
-  const { db, visibilities } = await getEventAccess()
-  const { data: event } = await db
-    .from('events')
-    .select('*')
-    .eq('slug', slug)
-    .eq('status', 'upcoming')
-    .in('visibility', visibilities)
-    .single()
-
-  if (!event) notFound()
-
+  const { ticket, order } = await searchParams
+  // Back from a cancelled checkout: free the seats before counting them, and skip the guest cache.
+  if (ticket === 'cancelled' && z.guid().safeParse(order).success) await releaseTicketCheckout(order!)
+  const page = await getEventPage(slug, ticket !== undefined)
+  if (!page) notFound()
+  const { event, ticketTypes, spotsLeft } = page
   const registrationOpen = event.registration_enabled
-
-  let ticketTypes: TicketTypeWithAvailability[] = []
-  if (event.ticketing_enabled) {
-    const { data: types } = await supabaseAdmin
-      .from('ticket_types')
-      .select('id, name, price_cents, capacity_per_ticket, max_tickets')
-      .eq('event_id', event.id)
-      .eq('is_active', true)
-      .order('price_cents')
-    const { data: orders } = await supabaseAdmin
-      .from('ticket_orders')
-      .select('ticket_type_id, quantity, status')
-      .eq('event_id', event.id)
-      .in('status', ['pending', 'paid'])
-    ticketTypes = (types ?? []).map((type) => ({
-      ...type,
-      remaining: getRemainingTicketSpots(
-        type.max_tickets,
-        type.capacity_per_ticket,
-        (orders ?? []).filter((order) => order.ticket_type_id === type.id),
-      ),
-    }))
-  }
-
-  let spotsLeft: number | null = null
-  if (registrationOpen && event.max_participants !== null) {
-    const { count } = await supabaseAdmin
-      .from('registrations')
-      .select('*', { count: 'exact', head: true })
-      .eq('event_id', event.id)
-      .eq('is_waitlist', false)
-    spotsLeft = Math.max(0, event.max_participants - (count ?? 0))
-  }
 
   // Signed-in members get a one-click sign-up instead of the guest form.
   const member = await getCurrentMember()
@@ -127,7 +79,7 @@ export default async function EventPage({
         <span className="font-sans text-[12px] tracking-[0.22em] text-smoke uppercase">
           {SPORT_LABELS[event.sport] ?? event.sport}
         </span>
-        <span className="font-sans text-[12px] tracking-[0.15em] text-ash">
+        <span className="font-sans text-[12px] tracking-[0.04em] text-ash">
           {dateStr} · {timeStr}{endsStr ? `–${endsStr}` : ''}
         </span>
         {event.meeting_point && (
@@ -163,7 +115,7 @@ export default async function EventPage({
       {weather && weather.hours.length > 0 && (
         <section aria-labelledby="event-weather" className="mb-16 max-w-2xl">
           <h2 id="event-weather" className="mb-3 font-sans text-[12px] tracking-[0.3em] text-smoke uppercase">Weather on the day</h2>
-          <ol className="flex gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.04] p-2 [scrollbar-width:none]">
+          <ol tabIndex={0} aria-labelledby="event-weather" className="flex gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.04] p-2 [scrollbar-width:none]">
             {weather.hours.map((hour) => {
               const during = hour.time >= eventStartHour && hour.time <= eventEndHour
               return (
@@ -182,7 +134,7 @@ export default async function EventPage({
           </ol>
           <p className="mt-2 font-sans text-[12px] text-smoke">
             Highlighted: during the event. Forecast by Open-Meteo.{' '}
-            <Link href="/weather" className="text-ash underline-offset-4 hover:text-paper hover:underline">Full forecast →</Link>
+            <Link href="/weather" className="inline-block py-2 text-ash underline underline-offset-4 hover:text-paper">Full forecast →</Link>
           </p>
         </section>
       )}

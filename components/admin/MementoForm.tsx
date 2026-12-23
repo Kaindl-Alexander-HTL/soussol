@@ -1,6 +1,7 @@
 'use client'
 
 import { errorMessage } from '@/lib/form-error'
+import { IMAGE_ACCEPT, uploadImage } from '@/lib/upload-image'
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
@@ -72,17 +73,9 @@ export function MementoForm({
     setUploading(true)
     setUploadError('')
 
-    const fd = new FormData()
-    fd.append('file', file)
-
-    const res = await fetch('/api/admin/upload', { method: 'POST', body: fd })
-    const json = await res.json().catch(() => ({}))
-
-    if (!res.ok) {
-      setUploadError(errorMessage(json.error, 'Upload fehlgeschlagen.'))
-    } else {
-      set('image_url', json.url)
-    }
+    const uploaded = await uploadImage(file)
+    if ('error' in uploaded) setUploadError(uploaded.error)
+    else set('image_url', uploaded.url)
     setUploading(false)
   }
 
@@ -137,14 +130,15 @@ export function MementoForm({
   return (
     <form onSubmit={submit} className="flex max-w-3xl flex-col gap-8">
       {/* Kind */}
-      <Field label="Art">
+      <Field label="Kind" group>
         <div className="flex flex-wrap gap-2">
           {KINDS.map(({ value, label }) => (
             <button
               key={value}
               type="button"
+              aria-pressed={values.kind === value}
               onClick={() => set('kind', value)}
-              className={`px-3 py-1.5 font-sans text-[12px] tracking-[0.2em] uppercase transition-colors ${
+              className={`min-h-11 px-3 font-sans text-[12px] tracking-[0.2em] uppercase transition-colors ${
                 values.kind === value
                   ? 'border border-white/40 text-spark'
                   : 'border border-white/10 text-mist hover:border-white/25 hover:text-ash'
@@ -157,13 +151,13 @@ export function MementoForm({
       </Field>
 
       {/* Image upload */}
-      <Field label="Image">
+      <Field label="Image" group>
         <div className="flex flex-col gap-3">
           {values.image_url && (
             <div className="relative h-40 w-40 overflow-hidden">
               <Image
                 src={values.image_url}
-                alt="Vorschau"
+                alt="Preview"
                 fill
                 className="object-cover grayscale"
                 unoptimized
@@ -175,7 +169,7 @@ export function MementoForm({
               type="button"
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
-              className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash disabled:opacity-40"
+              className="min-h-11 font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash disabled:opacity-40"
             >
               {uploading ? 'Uploading...' : values.image_url ? 'Replace' : 'Upload'}
             </button>
@@ -183,7 +177,7 @@ export function MementoForm({
               <button
                 type="button"
                 onClick={() => set('image_url', '')}
-                className="font-sans text-[12px] tracking-[0.2em] text-smoke uppercase transition-colors hover:text-spark"
+                className="min-h-11 font-sans text-[12px] tracking-[0.2em] text-smoke uppercase transition-colors hover:text-spark"
               >
                 Remove
               </button>
@@ -192,12 +186,12 @@ export function MementoForm({
           <input
             ref={fileRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
+            accept={IMAGE_ACCEPT}
             onChange={handleFileChange}
             className="hidden"
           />
           {uploadError && (
-            <p className="font-sans text-[13px] text-white/60">{uploadError}</p>
+            <p role="alert" className="font-sans text-[13px] text-white/60">{uploadError}</p>
           )}
         </div>
       </Field>
@@ -208,7 +202,7 @@ export function MementoForm({
           type="text"
           value={values.caption}
           onChange={(e) => set('caption', e.target.value)}
-          placeholder="Kurze Bildunterschrift"
+          placeholder="Short caption"
           className={inputClass}
         />
       </Field>
@@ -230,7 +224,7 @@ export function MementoForm({
           type="text"
           value={values.date_label}
           onChange={(e) => set('date_label', e.target.value)}
-          placeholder="z.B. Mai '25"
+          placeholder="e.g. May '25"
           className={inputClass}
         />
       </Field>
@@ -257,15 +251,15 @@ export function MementoForm({
           <option value="outer">Outer + Inner Circle</option>
           <option value="inner">Inner Circle only</option>
         </select>
-        <p className="font-sans text-[13px] leading-relaxed text-mist">Also applies to all photos in this entry’s gallery. Hidden entries remain hidden for everyone.</p>
+        <span className="font-sans text-[13px] leading-relaxed text-mist">Also applies to all photos in this entry’s gallery. Hidden entries remain hidden for everyone.</span>
       </Field>
 
       {/* Visibility */}
-      <Field label="Sichtbarkeit">
+      <Field label="Visible in the archive" group>
         <button
           type="button"
           onClick={() => set('is_visible', !values.is_visible)}
-          className={`flex items-center gap-2 font-sans text-[13px] tracking-[0.15em] uppercase transition-colors ${
+          className={`flex min-h-11 items-center gap-2 font-sans text-[13px] tracking-[0.15em] uppercase transition-colors ${
             values.is_visible ? 'text-spark' : 'text-mist'
           }`}
         >
@@ -274,11 +268,11 @@ export function MementoForm({
               values.is_visible ? 'border-spark bg-spark/20' : 'border-white/20 bg-transparent'
             }`}
           />
-          {values.is_visible ? 'Sichtbar' : 'Versteckt'}
+          {values.is_visible ? 'Visible' : 'Hidden'}
         </button>
       </Field>
 
-      {error && <p className="font-sans text-[13px] text-white/60">{error}</p>}
+      {error && <p role="alert" className="font-sans text-[13px] text-white/60">{error}</p>}
 
       {/* Actions */}
       <div className="flex items-center gap-6 border-t border-white/8 pt-6">
@@ -304,12 +298,14 @@ export function MementoForm({
   )
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+// `group` for buttons: a <label> would pass every click on to the first one.
+function Field({ label, group = false, children }: { label: string; group?: boolean; children: React.ReactNode }) {
+  const Tag = group ? 'div' : 'label'
   return (
-    <div className="flex flex-col gap-2">
-      <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">{label}</label>
+    <Tag className="flex flex-col gap-2" {...(group && { role: 'group', 'aria-label': label })}>
+      <span className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">{label}</span>
       {children}
-    </div>
+    </Tag>
   )
 }
 

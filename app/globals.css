@@ -69,10 +69,20 @@
 
 html,
 body {
+  color-scheme: dark; /* native date and select icons in light on dark */
   background-color: #0A0A0A;
   color: rgba(255, 255, 255, 0.7);
   min-height: 100%;
 }
+
+/* Unlayered, so it wins over the `outline-none focus:border-*` utilities: a focused field must be easy to spot. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  border-color: var(--color-paper);
+}
+::placeholder { color: var(--color-mist); }
+p, li { text-wrap: pretty; }
 
 /* ── Cursor ───────────────────────────────────────────────────────────────── */
 @media (pointer: fine) {

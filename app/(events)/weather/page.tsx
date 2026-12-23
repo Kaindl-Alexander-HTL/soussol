@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { getEventAccess } from '@/lib/events'
+import { getUpcomingEvents } from '@/lib/events'
 import { formatVienna } from '@/lib/date-time'
 import { eventWeather, linzForecast } from '@/lib/weather'
 import { WeatherView, type DayEvent } from '@/components/WeatherView'
@@ -7,16 +7,7 @@ import { WeatherView, type DayEvent } from '@/components/WeatherView'
 export const metadata: Metadata = { title: 'Weather — SOUS SOL' }
 
 export default async function WeatherPage() {
-  const { db, visibilities } = await getEventAccess()
-  const [forecast, { data: events }] = await Promise.all([
-    linzForecast(),
-    db
-      .from('events')
-      .select('slug, title, starts_at, ends_at')
-      .eq('status', 'upcoming')
-      .in('visibility', visibilities)
-      .order('starts_at', { ascending: true }),
-  ])
+  const [forecast, events] = await Promise.all([linzForecast(), getUpcomingEvents()])
 
   if (!forecast) {
     return (

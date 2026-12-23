@@ -60,7 +60,7 @@ export default async function EventEditPage({
       <div className="mb-10 flex items-center gap-4">
         <Link
           href="/admin/events"
-          className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
+          className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
         >
           ← Events
         </Link>
@@ -114,7 +114,7 @@ export default async function EventEditPage({
               <a
                 href={csvHref}
                 download={`${event.slug}-registrations.csv`}
-                className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
+                className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
               >
                 CSV ↓
               </a>

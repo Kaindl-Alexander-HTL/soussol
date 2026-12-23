@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
+import { IMAGE_ACCEPT, uploadImage } from '@/lib/upload-image'
 
 type GalleryPhoto = {
   id: string
@@ -30,16 +31,12 @@ export function GalleryUploader({
     setUploadError('')
 
     for (const file of Array.from(files)) {
-      const fd = new FormData()
-      fd.append('file', file)
-
-      const upRes = await fetch('/api/admin/upload', { method: 'POST', body: fd })
-      if (!upRes.ok) {
-        const j = await upRes.json().catch(() => ({}))
-        setUploadError(j.error ?? 'Upload fehlgeschlagen.')
+      const uploaded = await uploadImage(file)
+      if ('error' in uploaded) {
+        setUploadError(`${file.name}: ${uploaded.error}`)
         continue
       }
-      const { url } = await upRes.json()
+      const { url } = uploaded
 
       const saveRes = await fetch('/api/admin/gallery', {
         method: 'POST',
@@ -77,14 +74,14 @@ export function GalleryUploader({
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
-          className="font-sans text-[12px] tracking-[0.25em] text-ash uppercase transition-colors hover:text-spark disabled:opacity-30"
+          className="min-h-11 font-sans text-[12px] tracking-[0.25em] text-ash uppercase transition-colors hover:text-spark disabled:opacity-30"
         >
           {uploading ? 'Uploading...' : '+ Add photos'}
         </button>
         <input
           ref={fileRef}
           type="file"
-          accept="image/*"
+          accept={IMAGE_ACCEPT}
           multiple
           className="hidden"
           onChange={(e) => handleFiles(e.target.files)}
@@ -92,22 +89,24 @@ export function GalleryUploader({
       </div>
 
       {uploadError && (
-        <p className="mb-4 font-sans text-[13px] text-white/60">{uploadError}</p>
+        <p role="alert" className="mb-4 font-sans text-[13px] text-white/60">{uploadError}</p>
       )}
 
       {photos.length === 0 ? (
-        <div
+        <button
+          type="button"
           onClick={() => fileRef.current?.click()}
-          className="flex cursor-pointer items-center justify-center border border-dashed border-white/10 py-12 transition-colors hover:border-white/25"
+          disabled={uploading}
+          className="flex w-full items-center justify-center border border-dashed border-white/10 py-12 transition-colors hover:border-white/25"
         >
           <span className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">
-            Drop photos here or click to upload
+            Click to upload photos
           </span>
-        </div>
+        </button>
       ) : (
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
           {photos.map((photo) => (
-            <div key={photo.id} className="group relative aspect-square overflow-hidden bg-white/5">
+            <div key={photo.id} className="relative aspect-square overflow-hidden bg-white/5">
               <Image
                 src={photo.url}
                 alt={photo.caption ?? ''}
@@ -116,8 +115,10 @@ export function GalleryUploader({
                 sizes="(max-width: 640px) 33vw, 25vw"
               />
               <button
+                type="button"
                 onClick={() => deletePhoto(photo.id)}
-                className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center bg-ink/80 font-sans text-[13px] text-white/50 opacity-0 transition-opacity group-hover:opacity-100 hover:text-white"
+                aria-label="Delete photo"
+                className="absolute top-0 right-0 flex h-11 w-11 items-center justify-center bg-ink/80 font-sans text-base text-ash transition-colors hover:text-spark"
               >
                 ×
               </button>
@@ -127,6 +128,7 @@ export function GalleryUploader({
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={uploading}
+            aria-label="Add photos"
             className="flex aspect-square items-center justify-center border border-dashed border-white/10 transition-colors hover:border-white/25"
           >
             <span className="font-sans text-[18px] text-mist">+</span>

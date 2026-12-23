@@ -12,13 +12,10 @@ export default async function PrivacyPolicyPage() {
   const contactEmail = await getLegalContactEmail()
   return (
     <main className="min-h-screen bg-ink px-6 pb-24 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
-      <Link
-        href="/"
-        className="mb-12 inline-block font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
-      >
-        ← SOUS SOL
-      </Link>
-      <Link href="/shop" className="mb-12 ml-8 inline-block font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash">Shop</Link>
+      <nav aria-label="Site" className="mb-8 flex gap-8">
+        <Link href="/" className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash">← SOUS SOL</Link>
+        <Link href="/shop" className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash">Shop</Link>
+      </nav>
 
       <h1 className="mb-12 font-serif italic text-[clamp(2rem,5vw,3.5rem)] leading-tight text-spark">
         Privacy policy
@@ -38,6 +35,7 @@ export default async function PrivacyPolicyPage() {
           </p>
           <p>
             Contact us by email to request access to, correction of, or deletion of your stored data.
+            Members can delete their account themselves under Settings.
           </p>
         </section>
 
@@ -163,7 +161,7 @@ export default async function PrivacyPolicyPage() {
 
         <section className="border-t border-white/5 pt-8">
           <p className="font-sans text-[12px] text-white/50">
-            Last updated: May 2026
+            Last updated: December 2026
           </p>
         </section>
 

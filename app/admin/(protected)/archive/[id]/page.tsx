@@ -29,7 +29,7 @@ export default async function EditMementoPage({
       <div className="mb-10 flex items-center gap-4">
         <Link
           href="/admin/archive"
-          className="font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
+          className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.2em] text-mist uppercase transition-colors hover:text-ash"
         >
           ← Archive
         </Link>

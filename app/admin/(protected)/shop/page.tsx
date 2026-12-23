@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { format } from 'date-fns'
 import { getAdminClient } from '@/lib/admin'
+import { formatVienna } from '@/lib/date-time'
 import { orderNumber } from '@/lib/shop'
 import { loadShopProducts } from '@/lib/shop-data'
 import { NewProductForm, PickupButton, ProductList } from '@/components/admin/ShopAdmin'
@@ -76,7 +76,7 @@ export default async function ShopAdminPage({ searchParams }: { searchParams: Pr
                     })}
                   </ul>
                 </div>
-                <span className="font-sans text-[13px] text-mist">{(order.total_amount_cents / 100).toFixed(2).replace('.', ',')} € · {format(new Date(order.created_at), 'dd.MM.')}</span>
+                <span className="font-sans text-[13px] text-mist">{(order.total_amount_cents / 100).toFixed(2).replace('.', ',')} € · {formatVienna(order.created_at, 'dd.MM.')}</span>
                 <PickupButton orderId={order.id} pickedUp={order.status === 'picked_up'} />
               </div>
             ))}

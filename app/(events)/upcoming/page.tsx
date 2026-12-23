@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { getEventAccess } from '@/lib/events'
-import { expirePastEvents } from '@/lib/expire-events'
+import { getUpcomingEvents } from '@/lib/events'
 import { formatVienna, viennaMonthKey } from '@/lib/date-time'
 import { eventWeather } from '@/lib/weather'
 import { WeatherIcon } from '@/components/WeatherBackdrop'
@@ -16,15 +15,7 @@ const SPORT_LABELS: Record<string, string> = {
 }
 
 export default async function UpcomingPage() {
-  await expirePastEvents()
-  const { db, visibilities } = await getEventAccess()
-
-  const { data: events } = await db
-    .from('events')
-    .select('id, slug, title, sport, starts_at, meeting_point, description, registration_enabled, visibility')
-    .eq('status', 'upcoming')
-    .in('visibility', visibilities)
-    .order('starts_at', { ascending: true })
+  const events = await getUpcomingEvents()
 
   const weather = new Map(await Promise.all((events ?? []).map(async (e) => [e.id, await eventWeather(e.starts_at)] as const)))
   const groups: { monthKey: string; events: NonNullable<typeof events> }[] = []
@@ -40,6 +31,7 @@ export default async function UpcomingPage() {
 
   return (
     <div className="px-6 pb-32 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
+      <h1 className="sr-only">Upcoming events</h1>
       {!events?.length ? (
         <p className="font-serif italic text-2xl text-smoke">Soon.</p>
       ) : (
@@ -90,7 +82,7 @@ export default async function UpcomingPage() {
                           {weather.get(event.id) && (
                             <>
                               <span className="text-mist">·</span>
-                              <Link href="/weather" title="Open the full forecast" className="relative z-10 font-sans text-[11px] tracking-[0.12em] text-ash underline-offset-4 transition-colors hover:text-paper hover:underline">
+                              <Link href="/weather" title="Open the full forecast" className="relative z-10 -my-2 py-2 font-sans text-[11px] tracking-[0.12em] text-ash underline-offset-4 transition-colors hover:text-paper hover:underline">
                                 <WeatherIcon kind={weather.get(event.id)!.kind} isDay={weather.get(event.id)!.isDay} className="mr-1 inline h-4 w-4 -translate-y-px align-middle text-paper" />{weather.get(event.id)!.temperature}°C {weather.get(event.id)!.label}
                               </Link>
                             </>
@@ -139,7 +131,7 @@ export default async function UpcomingPage() {
                           {weather.get(event.id) && (
                             <>
                               <span className="text-mist">·</span>
-                              <Link href="/weather" title="Open the full forecast" className="relative z-10 font-sans text-[12px] tracking-[0.15em] text-ash underline-offset-4 transition-colors hover:text-paper hover:underline">
+                              <Link href="/weather" title="Open the full forecast" className="relative z-10 -my-2 py-2 font-sans text-[12px] tracking-[0.15em] text-ash underline-offset-4 transition-colors hover:text-paper hover:underline">
                                 <WeatherIcon kind={weather.get(event.id)!.kind} isDay={weather.get(event.id)!.isDay} className="mr-1 inline h-4 w-4 -translate-y-px align-middle text-paper" />{weather.get(event.id)!.temperature}°C {weather.get(event.id)!.label}
                               </Link>
                             </>

@@ -32,3 +32,8 @@ test('finds an existing registration by email regardless of case and spaces', ()
   assert.deepEqual(findRegistrationByEmail(regs, 'tim@example.com'), regs[1])
   assert.equal(findRegistrationByEmail(regs, 'other@example.com'), undefined)
 })
+
+test('capital letters in an email are saved in lower case', () => {
+  const parsed = registrationSchema.safeParse({ event_id: EVENT_ID, guest_name: "Ryan O'Neill", email: ' Ryan@Gmail.com ' })
+  assert.equal(parsed.success && !('as_member' in parsed.data) && parsed.data.email, 'ryan@gmail.com')
+})

@@ -56,7 +56,7 @@ export function MembersManager({
 
   return (
     <div className="flex flex-col gap-24">
-      {error && <p className="font-sans text-[13px] text-white/60">{error}</p>}
+      {error && <p role="alert" className="font-sans text-[13px] text-white/60">{error}</p>}
 
       {/* ── Bewerbungen ─────────────────────────────────────────── */}
       <section>
@@ -67,7 +67,7 @@ export function MembersManager({
           onClick={() => setShowApplications((v) => !v)}
           aria-expanded={showApplications}
           disabled={initialApplications.length === 0}
-          className="mb-8 flex items-center gap-3 font-sans text-[12px] tracking-[0.3em] text-mist uppercase transition-colors hover:text-ash disabled:hover:text-mist"
+          className="mb-5 flex min-h-11 items-center gap-3 font-sans text-[12px] tracking-[0.3em] text-mist uppercase transition-colors hover:text-ash disabled:hover:text-mist"
         >
           {initialApplications.length > 0 && (
             <span

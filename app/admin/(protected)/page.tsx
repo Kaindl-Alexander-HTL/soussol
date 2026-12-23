@@ -99,7 +99,7 @@ export default async function AdminDashboard() {
       <section>
         <div className="mb-4 flex items-center justify-between">
           <h2 className={label}>Next events</h2>
-          <Link href="/admin/events" className={`${label} hover:text-spark`}>All events →</Link>
+          <Link href="/admin/events" className={`${label} inline-flex min-h-11 items-center hover:text-spark`}>All events →</Link>
         </div>
         {!nextEvents?.length ? (
           <p className="border border-white/15 p-8 font-sans text-sm text-smoke">

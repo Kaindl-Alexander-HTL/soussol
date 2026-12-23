@@ -35,7 +35,7 @@ export function WeatherView({ forecast, today, dayNames, eventsByDay }: {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease }}
         >
-          <p className="font-sans text-[12px] tracking-[0.4em] text-smoke uppercase">Linz</p>
+          <h1 className="font-sans text-[12px] tracking-[0.4em] text-smoke uppercase">Linz<span className="sr-only"> weather</span></h1>
           <p className="mt-2 font-serif text-[clamp(5rem,20vw,8rem)] leading-none text-paper [font-variant-numeric:lining-nums]">
             {forecast.now.temperature}°
           </p>
@@ -90,7 +90,7 @@ export function WeatherView({ forecast, today, dayNames, eventsByDay }: {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.15, ease }}
         >
-          <ol className="flex snap-x gap-1 overflow-x-auto pb-1 [scrollbar-width:none]">
+          <ol tabIndex={0} aria-label="Hourly forecast" className="flex snap-x gap-1 overflow-x-auto pb-1 [scrollbar-width:none]">
             {forecast.hours.map((hour, i) => (
               <motion.li
                 key={hour.time}

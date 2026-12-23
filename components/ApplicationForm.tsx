@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { errorMessage } from '@/lib/form-error'
 
 type State = 'idle' | 'loading' | 'success' | 'error'
 
@@ -25,11 +26,11 @@ export function ApplicationForm() {
         email: email.trim(),
         message: message.trim() || undefined,
       }),
-    })
+    }).catch(() => null)
 
-    if (!res.ok) {
-      const json = await res.json().catch(() => ({}))
-      setErrorMsg(typeof json.error === 'string' ? json.error : 'Something went wrong.')
+    if (!res?.ok) {
+      const json = await res?.json().catch(() => ({}))
+      setErrorMsg(errorMessage(json?.error, 'Something went wrong. Check your connection and try again.'))
       setState('error')
       return
     }
@@ -98,7 +99,7 @@ export function ApplicationForm() {
           />
         </div>
 
-        {errorMsg && <p className="font-sans text-[13px] text-white/60">{errorMsg}</p>}
+        {errorMsg && <p role="alert" className="font-sans text-[13px] text-white/60">{errorMsg}</p>}
 
         <button
           type="submit"

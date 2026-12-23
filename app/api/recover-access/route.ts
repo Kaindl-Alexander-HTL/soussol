@@ -7,7 +7,7 @@ import { RequestBodyError, readJsonBody } from '@/lib/request-body'
 import { checkRateLimits, rateLimitUnavailable } from '@/lib/rate-limit'
 
 const schema = z.object({
-  email: z.string().email().max(200),
+  email: z.string().trim().toLowerCase().email().max(200),
 })
 
 export async function POST(request: NextRequest) {
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
   const ok = NextResponse.json({ ok: true })
   if (!parsed.success) return ok
 
-  const email = parsed.data.email.toLowerCase().trim()
+  const { email } = parsed.data
   try {
     const limit = await checkRateLimits(request, [
       { bucket: 'recover:email', identity: email, maxRequests: 3, windowSeconds: 60 * 60 },

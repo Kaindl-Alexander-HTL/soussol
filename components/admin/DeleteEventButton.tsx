@@ -24,7 +24,8 @@ export function DeleteEventButton({ id, title }: { id: string; title: string }) 
     <button
       onClick={handleDelete}
       disabled={deleting}
-      className="font-sans text-[12px] tracking-[0.15em] text-smoke uppercase transition-colors hover:text-spark disabled:opacity-30"
+      aria-label={`Delete ${title}`}
+      className="min-h-11 min-w-11 font-sans text-[12px] tracking-[0.15em] text-smoke uppercase transition-colors hover:text-spark disabled:opacity-30"
     >
       {deleting ? '...' : '×'}
     </button>

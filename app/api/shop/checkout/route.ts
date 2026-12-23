@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getCurrentMember, hasArchiveAccess } from '@/lib/member'
 import { checkRateLimits, rateLimited, rateLimitUnavailable } from '@/lib/rate-limit'
+import { releaseMemberCheckouts } from '@/lib/release-checkout'
 import { RequestBodyError, readJsonBody } from '@/lib/request-body'
 import { reserveErrorResponse } from '@/lib/shop'
 import { getStripe } from '@/lib/stripe'
@@ -40,6 +41,9 @@ export async function POST(request: NextRequest) {
   }
   const parsed = schema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: 'Invalid cart.' }, { status: 400 })
+
+  // One open checkout per member: a second tap or a retry replaces the first, it never adds a second payable one.
+  await releaseMemberCheckouts(member!.id)
 
   const orderId = randomUUID()
   const { error: reserveError } = await supabaseAdmin.rpc('reserve_shop_order', {
@@ -93,7 +97,7 @@ export async function POST(request: NextRequest) {
       .eq('id', orderId)
     if (updateError) throw updateError
 
-    return NextResponse.json({ url: session.url })
+    return NextResponse.json({ url: session.url, order_id: orderId })
   } catch (error) {
     await supabaseAdmin.from('shop_orders').update({ status: 'failed' }).eq('id', orderId)
     console.error('[shop-checkout] Stripe-Session fehlgeschlagen:', error instanceof Error ? error.message : error)

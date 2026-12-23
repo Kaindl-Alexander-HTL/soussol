@@ -70,7 +70,7 @@ export function AdminLoginForm() {
           </div>
 
           {error && (
-            <p className="font-sans text-[13px] text-white/60">{error}</p>
+            <p role="alert" className="font-sans text-[13px] text-white/60">{error}</p>
           )}
 
           <button

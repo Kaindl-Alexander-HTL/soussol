@@ -71,7 +71,7 @@ export default async function EventsPage({
           <Link
             key={value}
             href={`/admin/events?tab=${value}`}
-            className={`pb-3 font-sans text-[12px] tracking-[0.25em] uppercase transition-colors ${
+            className={`-mt-3.5 pt-3.5 pb-3 font-sans text-[12px] tracking-[0.25em] uppercase transition-colors ${
               activeTab === value
                 ? 'border-b border-spark text-spark'
                 : 'text-mist hover:text-ash'
@@ -88,15 +88,15 @@ export default async function EventsPage({
       ) : (
         <div className="flex flex-col divide-y divide-white/5">
           {events.map((event) => (
-            <div key={event.id} className="group flex items-center gap-6 py-4">
+            <div key={event.id} className="group flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
               <Link
                 href={`/admin/events/${event.id}`}
-                className="flex flex-1 items-center gap-6 transition-colors"
+                className="flex min-h-11 basis-full flex-wrap items-center gap-x-6 gap-y-1 transition-colors lg:flex-1 lg:basis-0 lg:flex-nowrap"
               >
                 <span className="w-28 shrink-0 font-sans text-[13px] text-mist">
                   {formatVienna(event.starts_at, 'd MMM yyyy')}
                 </span>
-                <span className="flex-1 font-sans text-sm font-light text-ash group-hover:text-spark transition-colors">
+                <span className="basis-full font-sans text-sm font-light text-ash lg:flex-1 lg:basis-0 group-hover:text-spark transition-colors">
                   {event.title}
                 </span>
                 <span className="font-sans text-[12px] tracking-[0.15em] text-white/55 uppercase">

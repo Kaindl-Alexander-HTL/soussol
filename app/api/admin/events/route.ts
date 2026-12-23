@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAdminUser } from '@/lib/admin'
 import { z } from 'zod'
@@ -76,6 +77,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
 
+  revalidateTag('events', { expire: 0 })
   return NextResponse.json(data, { status: 201 })
 }
 
@@ -106,6 +108,7 @@ export async function PATCH(request: NextRequest) {
     .single()
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  revalidateTag('events', { expire: 0 })
   return NextResponse.json(data)
 }
 
@@ -123,5 +126,6 @@ export async function DELETE(request: NextRequest) {
     .eq('id', parsed.data.id)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  revalidateTag('events', { expire: 0 })
   return NextResponse.json({ ok: true })
 }

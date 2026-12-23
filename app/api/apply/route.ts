@@ -7,7 +7,7 @@ import { checkRateLimits, rateLimited, rateLimitUnavailable } from '@/lib/rate-l
 
 const schema = z.object({
   name: z.string().min(1).max(200),
-  email: z.string().email().max(200),
+  email: z.string().trim().toLowerCase().email().max(200),
   message: z.string().max(2000).optional(),
 })
 

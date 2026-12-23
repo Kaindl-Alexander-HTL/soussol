@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect } from 'react'
 import { motion, MotionConfig } from 'framer-motion'
-import { CART_KEY } from '@/components/ShopView'
+import { CART_KEY, CHECKOUT_KEY } from '@/components/ShopView'
 
 const SPARKS = Array.from({ length: 12 }, (_, i) => (i / 12) * Math.PI * 2)
 
@@ -12,7 +12,10 @@ type DoneLink = { href: string; label: string }
 
 export function OrderDone({ message, primary, secondary, clearCart = false }: { message: string; primary: DoneLink; secondary: DoneLink; clearCart?: boolean }) {
   useEffect(() => {
-    if (clearCart) localStorage.removeItem(CART_KEY)
+    if (clearCart) {
+      localStorage.removeItem(CART_KEY)
+      localStorage.removeItem(CHECKOUT_KEY)
+    }
     navigator.vibrate?.([12, 60, 24])
   }, [clearCart])
 

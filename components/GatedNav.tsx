@@ -57,8 +57,8 @@ export function GatedNav({ memberName, isAdmin = false }: { memberName: string; 
 
           {/* Wer ist eingeloggt — Name und Abmelden liegen im Dropdown */}
           <MemberMenu name={memberName} isAdmin={isAdmin} />
-          {/* Room for the shop's cart button; reserved on every page so nothing shifts. */}
-          <span className="h-10 w-10 shrink-0" aria-hidden="true" />
+          {/* Room for the shop's cart button — only on /shop so the avatar sits flush right elsewhere. */}
+          {pathname === '/shop' && <span className="h-10 w-10 shrink-0" aria-hidden="true" />}
         </div>
       </header>
 

@@ -74,6 +74,7 @@ export function PublicNav({
             <MemberMenu name={memberName} isAdmin={isAdmin} />
           </>
         ) : null}
+        {pathname === '/shop' && <span className="h-10 w-10 shrink-0" aria-hidden="true" />}
       </nav>
     </header>
   )

@@ -20,6 +20,7 @@ export default async function AdminSettingsPage() {
   const instagramUrl = (get('instagram_url') as string) ?? ''
   const stravaClubUrl = (get('strava_club_url') as string) ?? ''
   const contactEmail = (get('contact_email') as string) ?? ''
+  const archivePicdropUrl = (get('archive_picdrop_url') as string) ?? ''
 
   // Nur die Metadaten der Font-Paare ins Client-Bundle — lib/fonts.ts selbst
   // lädt next/font und gehört in den Server-Graph.
@@ -38,6 +39,7 @@ export default async function AdminSettingsPage() {
       instagramUrl={instagramUrl}
       stravaClubUrl={stravaClubUrl}
       contactEmail={contactEmail}
+      archivePicdropUrl={archivePicdropUrl}
       fontThemes={fontThemes}
       fontTheme={fontTheme}
       applyHeadline={(get('apply_headline') as string) ?? ''}

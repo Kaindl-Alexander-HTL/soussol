@@ -4,7 +4,7 @@ import { headers } from 'next/headers'
 import { ArchiveCanvas } from '@/components/ArchiveCanvas'
 import { MementoCard } from '@/components/MementoCard'
 import { getCurrentMember } from '@/lib/member'
-import { archiveVisibilities } from '@/lib/archive-access'
+import { archiveVisibilities, canOpenGalleryLink, safeGalleryUrl } from '@/lib/archive-access'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { readerMementoMedia } from '@/lib/archive-reader-media'
 import type { Memento } from '@/lib/types'
@@ -27,10 +27,11 @@ export default async function ArchivePage({
   const isGrid = view === 'grid' || (isMobileUA(ua) && view !== 'canvas')
 
   const member = await getCurrentMember()
-  const visibilities = archiveVisibilities(member?.role ?? null)
+  const role = member?.role ?? null
+  const visibilities = archiveVisibilities(role)
   const supabase = supabaseAdmin
 
-  const [{ data }, { data: connData }] = await Promise.all([
+  const [{ data }, { data: connData }, { data: picdropRow }] = await Promise.all([
     supabase
       .from('mementos')
       .select('id, kind, image_url, caption, body, date_label, event_id, x, y, rotation, scale, z_index, is_visible, visibility')
@@ -40,25 +41,57 @@ export default async function ArchivePage({
     supabase
       .from('memento_connections')
       .select('id, from_memento_id, to_memento_id'),
+    supabase
+      .from('settings')
+      .select('value')
+      .eq('key', 'archive_picdrop_url')
+      .maybeSingle(),
   ])
 
   const mementos = ((data ?? []) as Memento[]).map(readerMementoMedia)
   const visibleIds = new Set(mementos.map((memento) => memento.id))
   const connections = (connData ?? []).filter((connection) => visibleIds.has(connection.from_memento_id) && visibleIds.has(connection.to_memento_id))
+  const picdropUrl = safeGalleryUrl(typeof picdropRow?.value === 'string' ? picdropRow.value : null)
+  const canOpenPicdrop = canOpenGalleryLink(role)
+
+  const picdropAction = picdropUrl ? (
+    canOpenPicdrop ? (
+      <a
+        href={picdropUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex min-h-11 items-center gap-2 font-sans text-[12px] tracking-[0.25em] text-paper uppercase transition-colors hover:text-spark"
+      >
+        <span>Photo gallery</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    ) : (
+      <Link
+        href="/enter?next=%2Farchive"
+        className="inline-flex min-h-11 items-center gap-2 font-sans text-[12px] tracking-[0.25em] text-smoke uppercase transition-colors hover:text-paper"
+      >
+        <span>Photo gallery · Outer Circle</span>
+        <span aria-hidden="true">→</span>
+      </Link>
+    )
+  ) : null
 
   if (isGrid) {
     return (
       <div className="px-6 pb-24 pt-32 sm:pt-40 sm:px-12 md:px-20 lg:px-32">
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <p className="font-sans text-[12px] tracking-[0.3em] text-mist uppercase">
             {mementos.length} Mementos
           </p>
-          <Link
-            href="/archive?view=canvas"
-            className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
-          >
-            Canvas →
-          </Link>
+          <div className="flex items-center gap-6">
+            {picdropAction}
+            <Link
+              href="/archive?view=canvas"
+              className="inline-flex min-h-11 items-center font-sans text-[12px] tracking-[0.25em] text-mist uppercase transition-colors hover:text-ash"
+            >
+              Canvas →
+            </Link>
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-3 md:grid-cols-4">
           {mementos.map((m) => (
@@ -80,6 +113,11 @@ export default async function ArchivePage({
   // Canvas view
   return (
     <>
+      {picdropAction && (
+        <div className="fixed left-6 z-40 sm:left-12" style={{ top: 60 }}>
+          {picdropAction}
+        </div>
+      )}
       {mementos.length === 0 ? (
         <div className="flex h-screen items-center justify-center">
           <p className="font-serif italic text-2xl text-mist">Soon.</p>

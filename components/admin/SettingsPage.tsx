@@ -18,6 +18,7 @@ type Props = {
   instagramUrl: string
   stravaClubUrl: string
   contactEmail: string
+  archivePicdropUrl: string
   fontThemes: FontThemeOption[]
   fontTheme: string
   applyHeadline: string
@@ -306,25 +307,29 @@ function LinksSection({
   initialInstagram,
   initialStrava,
   initialEmail,
+  initialPicdrop,
 }: {
   initialInstagram: string
   initialStrava: string
   initialEmail: string
+  initialPicdrop: string
 }) {
   const [instagram, setInstagram] = useState(initialInstagram)
   const [strava, setStrava] = useState(initialStrava)
   const [email, setEmail] = useState(initialEmail)
+  const [picdrop, setPicdrop] = useState(initialPicdrop)
   const { state, trigger } = useSaveState()
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
     await trigger(async () => {
-      const [r1, r2, r3] = await Promise.all([
+      const [r1, r2, r3, r4] = await Promise.all([
         saveSetting('instagram_url', instagram),
         saveSetting('strava_club_url', strava),
         saveSetting('contact_email', email),
+        saveSetting('archive_picdrop_url', picdrop),
       ])
-      return r1 && r2 && r3
+      return r1 && r2 && r3 && r4
     })
   }
 
@@ -332,6 +337,19 @@ function LinksSection({
     <section>
       <h2 className="mb-8 font-sans text-[12px] tracking-[0.3em] text-mist uppercase">Links</h2>
       <form onSubmit={onSubmit} className="flex max-w-sm flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">Archive Picdrop URL</label>
+          <input
+            type="url"
+            value={picdrop}
+            onChange={(e) => setPicdrop(e.target.value)}
+            placeholder="https://www.picdrop.com/..."
+            className={inputClass}
+          />
+          <p className="font-sans text-[12px] text-white/50">
+            Shown on /archive. Only Outer + Inner Circle members can click through.
+          </p>
+        </div>
         <div className="flex flex-col gap-2">
           <label className="font-sans text-[12px] tracking-[0.25em] text-mist uppercase">Instagram URL</label>
           <input
@@ -375,6 +393,7 @@ export function SettingsPage({
   instagramUrl,
   stravaClubUrl,
   contactEmail,
+  archivePicdropUrl,
   fontThemes,
   fontTheme,
   applyHeadline,
@@ -398,6 +417,7 @@ export function SettingsPage({
           initialInstagram={instagramUrl}
           initialStrava={stravaClubUrl}
           initialEmail={contactEmail}
+          initialPicdrop={archivePicdropUrl}
         />
       </div>
     </div>

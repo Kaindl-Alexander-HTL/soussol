@@ -46,8 +46,10 @@ type Event = { id: string; title: string }
 
 export function MementoForm({
   initial,
+  initialPreview,
   events,
 }: {
+  initialPreview?: string | null
   initial?: Partial<MementoFormValues> & { id?: string }
   events: Event[]
 }) {
@@ -159,7 +161,7 @@ export function MementoForm({
           {values.image_url && (
             <div className="relative h-40 w-40 overflow-hidden">
               <Image
-                src={values.image_url}
+                src={values.image_url === initial?.image_url && initialPreview ? initialPreview : values.image_url}
                 alt="Preview"
                 fill
                 className="object-cover grayscale"

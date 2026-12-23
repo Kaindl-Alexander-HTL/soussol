@@ -1,3 +1,4 @@
+import { ArchiveWarmup } from '@/components/ArchiveWarmup'
 import type { Metadata, Viewport } from 'next'
 import { fontVariables, resolveFontTheme } from '@/lib/fonts'
 import { getSettings } from '@/lib/settings'
@@ -62,6 +63,7 @@ export default async function RootLayout({
     >
       <body className="min-h-full font-sans font-light text-ash antialiased">
         <RecoveryRedirect />
+        <ArchiveWarmup />
         <GrainOverlay />
         <PageTransition>{children}</PageTransition>
       </body>

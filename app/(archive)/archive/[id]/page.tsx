@@ -1,3 +1,4 @@
+import { thumbnailUrl } from '@/lib/archive-loading'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -102,7 +103,7 @@ export default async function MementoDetailPage({
             {signedPhotos.map((photo) => (
               <div key={photo.id} className="relative aspect-square overflow-hidden bg-white/5">
                 <Image
-                  src={photo.url}
+                  src={thumbnailUrl(photo.url)}
                   unoptimized
                   alt={photo.caption ?? ''}
                   fill

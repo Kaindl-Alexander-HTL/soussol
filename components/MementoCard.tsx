@@ -1,12 +1,8 @@
+import { thumbnailUrl } from '@/lib/archive-loading'
 import type { Memento } from '@/lib/types'
 
-// Cards are ~200px: ask the media route for its small copy instead of the 1600px one.
-function cardImage(url: string | null) {
-  return url?.startsWith('/api/archive-media/') ? `${url}${url.includes('?') ? '&' : '?'}thumb` : url
-}
-
 export function MementoCard({ memento: raw }: { memento: Memento }) {
-  const memento = { ...raw, image_url: cardImage(raw.image_url) }
+  const memento = { ...raw, image_url: raw.image_url ? thumbnailUrl(raw.image_url) : null }
   switch (memento.kind) {
     case 'polaroid':
       return <Polaroid m={memento} />
@@ -43,7 +39,7 @@ function Polaroid({ m }: { m: Memento }) {
             alt={m.caption ?? ''}
             className="h-full w-full object-cover"
             style={{ filter: 'grayscale(1) contrast(1.1)' }}
-            loading="eager"
+            loading="lazy" decoding="async"
             draggable={false}
           />
         ) : (
@@ -159,7 +155,7 @@ function Scan({ m }: { m: Memento }) {
           alt={m.caption ?? ''}
           className="mb-3 w-full object-cover"
           style={{ filter: 'grayscale(0.4) contrast(1.05) sepia(0.15)' }}
-          loading="eager"
+          loading="lazy" decoding="async"
           draggable={false}
         />
       ) : (
@@ -209,7 +205,7 @@ function StravaCard({ m }: { m: Memento }) {
           alt={m.caption ?? ''}
           className="mb-3 w-full object-cover"
           style={{ filter: 'grayscale(1) contrast(1.15)', height: 100 }}
-          loading="eager"
+          loading="lazy" decoding="async"
           draggable={false}
         />
       )}
@@ -244,7 +240,7 @@ function OtherCard({ m }: { m: Memento }) {
           alt={m.caption ?? ''}
           className="mb-3 w-full object-cover"
           style={{ filter: 'grayscale(1)', height: 120 }}
-          loading="eager"
+          loading="lazy" decoding="async"
           draggable={false}
         />
       )}

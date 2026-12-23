@@ -109,6 +109,7 @@ export function GalleryUploader({
             <div key={photo.id} className="relative aspect-square overflow-hidden bg-white/5">
               <Image
                 src={photo.url}
+                unoptimized
                 alt={photo.caption ?? ''}
                 fill
                 className="object-cover"

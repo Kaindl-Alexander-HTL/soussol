@@ -13,6 +13,8 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(new URL(`/enter?next=${next}`, request.url))
     }
   }
+  // These endpoints authenticate readers independently using the membership cookie.
+  if (request.nextUrl.pathname.startsWith('/api/archive-media/')) return NextResponse.next()
   return refreshAdminSession(request)
 }
 

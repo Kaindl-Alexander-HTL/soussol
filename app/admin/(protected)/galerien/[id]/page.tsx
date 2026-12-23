@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getAdminClient } from '@/lib/admin'
-import { signGalleryMedia } from '@/lib/archive-media'
+import { signGalleryPreviews } from '@/lib/archive-media'
 import { GalleryUploader } from '@/components/admin/GalleryUploader'
 
 export const metadata: Metadata = { title: 'Galerie — SOUS SOL Admin' }
@@ -26,7 +26,7 @@ export default async function GalerieEditPage({
   ])
 
   if (!memento) notFound()
-  const signedPhotos = await signGalleryMedia(photos ?? [])
+  const signedPhotos = await signGalleryPreviews(photos ?? [])
 
   return (
     <div className="max-w-4xl">

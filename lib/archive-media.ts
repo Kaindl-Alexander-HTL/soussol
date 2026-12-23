@@ -1,5 +1,7 @@
 import 'server-only'
 
+import { unstable_cache } from 'next/cache'
+import { PREVIEW_LIMIT } from '@/lib/archive-loading'
 import { displayPath, thumbPath } from '@/lib/display-image'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 
@@ -81,15 +83,41 @@ export async function signMementoMedia<T extends { image_url: string | null }>(r
   return rows.map((row) => ({ ...row, image_url: resolvedUrl(row.image_url, urls) }))
 }
 
-// Resolve small copies in one storage request. Older uploads may only have an original.
-export async function signMementoPreviews<T extends { image_url: string | null }>(rows: T[]): Promise<T[]> {
-  const paths = rows.map(row => archiveObjectPath(row.image_url))
-  const urls = await signedUrlMap(paths.flatMap(path => path ? [thumbPath(path), displayPath(path), path] : []))
-  return rows.map((row, i) => {
-    const path = paths[i]
+// A new signature on every navigation would defeat the browser image cache.
+// Only admins use these URLs. Rotate the key well before the one-hour expiry.
+async function previewBatch(paths: string[]) {
+  return Array.from((await signedUrlMap(paths)).entries())
+}
+
+async function previewUrls(values: (string | null)[]) {
+  const paths = values.map(archiveObjectPath)
+  const unique = [...new Set(paths.filter((path): path is string => !!path))].sort()
+  const candidates = unique.flatMap(path => [thumbPath(path), displayPath(path), path])
+  const period = String(Math.floor(Date.now() / 900000))
+  // Next includes callback source in its key. Binding keeps that source identical
+  // across separately minified route and page bundles. Version the key explicitly.
+  const signed = unstable_cache(previewBatch.bind(null), ['admin-archive-previews-v1', period], { revalidate: 900 })
+  const urls = new Map(candidates.length ? await signed(candidates) : [])
+  return paths.map((path, i) => {
     const preview = path ? urls.get(thumbPath(path)) ?? urls.get(displayPath(path)) : null
-    return { ...row, image_url: preview ?? resolvedUrl(row.image_url, urls) }
+    return preview ?? resolvedUrl(values[i], urls)
   })
+}
+
+export async function signGalleryPreviews<T extends { url: string }>(rows: T[]): Promise<T[]> {
+  const urls = await previewUrls(rows.map(row => row.url))
+  return rows.map((row, i) => ({ ...row, url: urls[i] ?? '' }))
+}
+
+export async function signMementoPreviews<T extends { image_url: string | null }>(rows: T[]): Promise<T[]> {
+  // Keep the first batch identical to the dashboard warmup as the archive grows.
+  const values = rows.map(row => row.image_url)
+  const [first, rest] = await Promise.all([
+    previewUrls(values.slice(0, PREVIEW_LIMIT)),
+    previewUrls(values.slice(PREVIEW_LIMIT)),
+  ])
+  const urls = first.concat(rest)
+  return rows.map((row, i) => ({ ...row, image_url: urls[i] }))
 }
 
 export async function signGalleryMedia<T extends { url: string }>(rows: T[]): Promise<T[]> {

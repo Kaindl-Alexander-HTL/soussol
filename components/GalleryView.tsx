@@ -1,5 +1,6 @@
 'use client'
 
+import { thumbnailUrl } from '@/lib/archive-loading'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 
@@ -85,11 +86,12 @@ export function GalleryView({ photos }: { photos: Photo[] }) {
               <div className="group relative overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={photo.url}
+                  src={thumbnailUrl(photo.url)}
                   alt={photo.caption ?? ''}
                   onClick={() => open(i)}
-                  className="block w-full h-auto cursor-pointer transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
-                  loading={i < 4 ? 'eager' : 'lazy'}
+                  className="block w-full h-auto [aspect-ratio:auto_4/3] cursor-pointer transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
+                  loading={i < 2 ? 'eager' : 'lazy'}
+                  decoding="async"
                   draggable={false}
                 />
                 {/* Hover overlay — non-interactive */}

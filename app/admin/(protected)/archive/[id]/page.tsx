@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getAdminClient } from '@/lib/admin'
-import { signMementoMedia } from '@/lib/archive-media'
+import { signMementoPreviews } from '@/lib/archive-media'
 import { MementoForm } from '@/components/admin/MementoForm'
 
 export const metadata: Metadata = { title: 'Edit memento — SOUS SOL Admin' }
@@ -22,7 +22,7 @@ export default async function EditMementoPage({
   ])
 
   if (!memento) notFound()
-  const [signedMemento] = await signMementoMedia([memento])
+  const [signedMemento] = await signMementoPreviews([memento])
 
   return (
     <div className="max-w-3xl">
@@ -37,10 +37,11 @@ export default async function EditMementoPage({
       </div>
       <MementoForm
         events={events ?? []}
+        initialPreview={signedMemento.image_url}
         initial={{
           id: signedMemento.id,
           kind: signedMemento.kind,
-          image_url: signedMemento.image_url ?? '',
+          image_url: memento.image_url ?? '',
           caption: signedMemento.caption ?? '',
           body: signedMemento.body ?? '',
           date_label: signedMemento.date_label ?? '',
